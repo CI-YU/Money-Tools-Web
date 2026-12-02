@@ -4,6 +4,7 @@ import NumberField from '../../components/calc/NumberField.astro';
 import SelectField from '../../components/calc/SelectField.astro';
 import CurrencyField from '../../components/calc/CurrencyField.astro';
 import Stat from '../../components/calc/Stat.astro';
+import Icon from '../../components/Icon.astro';
 import type { Locale } from '../../i18n/locales';
 import { DEFAULT_DEBTS, strings } from './i18n';
 
@@ -27,10 +28,10 @@ const s = strings(lang);
 				<label class="debt-cell"><span class="cell-label">{s.balance}</span><span class="input-wrap"><span class="affix" data-currency-symbol>$</span><input data-k="balance" type="number" inputmode="decimal" min="0" max="100000000" step="any" /></span></label>
 				<label class="debt-cell"><span class="cell-label">{s.apr}</span><span class="input-wrap"><input data-k="apr" type="number" inputmode="decimal" min="0" max="100" step="any" /><span class="affix">%</span></span></label>
 				<label class="debt-cell"><span class="cell-label">{s.minPayment}</span><span class="input-wrap"><span class="affix" data-currency-symbol>$</span><input data-k="min" type="number" inputmode="decimal" min="0" max="10000000" step="any" /></span></label>
-				<button type="button" class="btn remove" data-remove aria-label={s.remove}>✕</button>
+				<button type="button" class="btn remove" data-remove aria-label={s.remove}><Icon name="close" /><span class="remove-text">{s.remove}</span></button>
 			</div>
 		</template>
-		<button type="button" class="btn" data-add>{s.add}</button>
+		<button type="button" class="btn" data-add><Icon name="plus" />{s.add}</button>
 	</fieldset>
 
 	<div class="field-grid" style="margin-top:16px">
@@ -57,7 +58,7 @@ const s = strings(lang);
 		<p class="calc-callout" data-out="compare"></p>
 		<p class="muted small calc-note" data-out="minimum"></p>
 
-		<h3>{s.chartTitle}</h3>
+		<h2 class="calc-h">{s.chartTitle}</h2>
 		<div class="legend">
 			<span><i style="background:var(--chart-a)"></i>{s.avalanche}</span>
 			<span><i style="background:var(--chart-b)"></i>{s.snowball}</span>
@@ -65,7 +66,7 @@ const s = strings(lang);
 		</div>
 		<div class="chart" data-out="chart" role="img" aria-label={s.chartTitle}></div>
 
-		<h3>{s.order}</h3>
+		<h2 class="calc-h">{s.order}</h2>
 		<div class="table-scroll">
 			<table class="data">
 				<thead>
@@ -94,7 +95,7 @@ const s = strings(lang);
 	.debt-list-grid,
 	:global(.debt-row) {
 		display: grid;
-		grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1fr) 40px;
+		grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1fr) 44px;
 		gap: 8px;
 		align-items: end;
 	}
@@ -115,7 +116,20 @@ const s = strings(lang);
 		width: 100%;
 	}
 	:global(.debt-row .cell-label) {
-		display: none;
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
+	}
+	:global(.debt-row .remove-text) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
 	}
 	:global(.debt-row input[data-k='name']) {
 		width: 100%;
@@ -148,6 +162,11 @@ const s = strings(lang);
 			border-radius: 10px;
 		}
 		:global(.debt-row .cell-label) {
+			position: static;
+			width: auto;
+			height: auto;
+			overflow: visible;
+			clip: auto;
 			display: block;
 			font-size: 0.8rem;
 			font-weight: 600;
@@ -158,7 +177,17 @@ const s = strings(lang);
 		}
 		:global(.debt-row .remove) {
 			grid-column: 1 / -1;
+			justify-self: start;
 			height: auto;
+			padding: 8px 14px;
+			color: var(--ink-soft);
+		}
+		:global(.debt-row .remove-text) {
+			position: static;
+			width: auto;
+			height: auto;
+			overflow: visible;
+			clip: auto;
 		}
 	}
 </style>
@@ -186,9 +215,16 @@ const s = strings(lang);
 		set('balance', d.balance);
 		set('apr', d.apr);
 		set('min', d.minPayment);
-		row.querySelector('[data-remove]')!.addEventListener('click', () => {
+		const removeBtn = row.querySelector<HTMLButtonElement>('[data-remove]')!;
+		const nameInput = row.querySelector<HTMLInputElement>('[data-k="name"]')!;
+		const syncName = () => removeBtn.setAttribute('aria-label', `${s.remove} ${nameInput.value.trim() || s.newDebt}`);
+		syncName();
+		nameInput.addEventListener('input', syncName);
+		removeBtn.addEventListener('click', () => {
+			const next = row.nextElementSibling ?? row.previousElementSibling;
 			row.remove();
 			calc?.update();
+			(next?.querySelector('[data-k="name"]') as HTMLInputElement | null)?.focus();
 		});
 		list.append(row);
 	}

@@ -1,115 +1,74 @@
 ---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import SelectField from '../../components/calc/SelectField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
 import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
 import { FREQUENCIES, MAX_YEARS } from './calc';
-import { CURRENCIES, DEFAULT_CURRENCY, strings } from './i18n';
+import { strings } from './i18n';
 
 interface Props {
 	lang: Locale;
 }
 const { lang } = Astro.props;
 const s = strings(lang);
-const defaultCurrency = DEFAULT_CURRENCY[lang] ?? 'USD';
-const config = { strings: s, currencies: CURRENCIES, defaultCurrency, maxYears: MAX_YEARS };
+const c = calcStrings(lang);
 ---
 
-<form class="ci" id="ci-form" novalidate>
-	<script type="application/json" id="ci-config" set:html={JSON.stringify(config)} />
+<CalcForm id="ci-form" lang={lang} strings={s}>
 	<div class="field-grid">
-		<div class="field">
-			<label for="ci-principal">{s.principal}</label>
-			<div class="input-wrap">
-				<span class="affix" data-currency-symbol>$</span>
-				<input id="ci-principal" name="principal" type="number" inputmode="decimal" min="0" max="1000000000" step="any" value="10000" />
-			</div>
-		</div>
-		<div class="field">
-			<label for="ci-monthly">{s.monthly}</label>
-			<div class="input-wrap">
-				<span class="affix" data-currency-symbol>$</span>
-				<input id="ci-monthly" name="monthly" type="number" inputmode="decimal" min="0" max="100000000" step="any" value="500" />
-			</div>
-		</div>
-		<div class="field">
-			<label for="ci-rate">{s.rate}</label>
-			<div class="input-wrap">
-				<input id="ci-rate" name="rate" type="number" inputmode="decimal" min="0" max="100" step="any" value="7" />
-				<span class="affix">%</span>
-			</div>
-			<span class="hint">{s.rateHint}</span>
-		</div>
-		<div class="field">
-			<label for="ci-years">{s.years}</label>
-			<div class="input-wrap">
-				<input id="ci-years" name="years" type="number" inputmode="numeric" min="1" max={MAX_YEARS} step="1" value="20" />
-				<span class="affix">yrs</span>
-			</div>
-		</div>
-		<div class="field">
-			<label for="ci-frequency">{s.frequency}</label>
-			<select class="plain" id="ci-frequency" name="frequency">
-				{
-					(Object.keys(FREQUENCIES) as (keyof typeof FREQUENCIES)[]).map((f) => (
-						<option value={f} selected={f === 'monthly'}>
-							{s.frequencies[f]}
-						</option>
-					))
-				}
-			</select>
-		</div>
-		<div class="field">
-			<label for="ci-currency">{s.currency}</label>
-			<select class="plain" id="ci-currency" name="currency">
-				{CURRENCIES.map((c) => <option value={c.code} selected={c.code === defaultCurrency}>{c.code}</option>)}
-			</select>
-		</div>
+		<NumberField id="ci-principal" name="principal" label={s.principal} value={10000} min={0} max={1000000000} prefix="currency" />
+		<NumberField id="ci-monthly" name="monthly" label={s.monthly} value={500} min={0} max={100000000} prefix="currency" />
+		<NumberField id="ci-rate" name="rate" label={s.rate} hint={s.rateHint} value={7} min={0} max={100} suffix="%" />
+		<NumberField id="ci-years" name="years" label={s.years} value={20} min={1} max={MAX_YEARS} integer suffix={c.years} />
+		<SelectField
+			id="ci-frequency"
+			name="frequency"
+			label={s.frequency}
+			value="monthly"
+			options={(Object.keys(FREQUENCIES) as (keyof typeof FREQUENCIES)[]).map((f) => ({ value: f, label: s.frequencies[f] }))}
+		/>
+		<CurrencyField id="ci-currency" lang={lang} />
 	</div>
 
-	<details class="ci-advanced">
+	<details class="calc-advanced">
 		<summary>{s.advanced}</summary>
 		<div class="field-grid">
-			<div class="field">
-				<label for="ci-timing">{s.timing}</label>
-				<select class="plain" id="ci-timing" name="timing">
-					<option value="end" selected>{s.timingEnd}</option>
-					<option value="start">{s.timingStart}</option>
-				</select>
-			</div>
-			<div class="field">
-				<label for="ci-growth">{s.growth}</label>
-				<div class="input-wrap">
-					<input id="ci-growth" name="growth" type="number" inputmode="decimal" min="0" max="100" step="any" value="0" />
-					<span class="affix">%</span>
-				</div>
-			</div>
-			<div class="field">
-				<label for="ci-inflation">{s.inflation}</label>
-				<div class="input-wrap">
-					<input id="ci-inflation" name="inflation" type="number" inputmode="decimal" min="0" max="50" step="any" value="2.5" />
-					<span class="affix">%</span>
-				</div>
-				<span class="hint">{s.inflationHint}</span>
-			</div>
+			<SelectField
+				id="ci-timing"
+				name="timing"
+				label={s.timing}
+				value="end"
+				options={[
+					{ value: 'end', label: s.timingEnd },
+					{ value: 'start', label: s.timingStart },
+				]}
+			/>
+			<NumberField id="ci-growth" name="growth" label={s.growth} value={0} min={0} max={100} suffix="%" />
+			<NumberField id="ci-inflation" name="inflation" label={s.inflation} hint={s.inflationHint} value={2.5} min={0} max={50} suffix="%" />
 		</div>
 	</details>
 
-	<div class="results" aria-live="polite">
+	<Fragment slot="results">
 		<div class="stat-row">
-			<div class="stat primary"><span class="label">{s.finalBalance}</span><span class="value" data-out="final">–</span></div>
-			<div class="stat"><span class="label">{s.totalContributions}</span><span class="value" data-out="contrib">–</span></div>
-			<div class="stat"><span class="label">{s.totalInterest}</span><span class="value" data-out="interest">–</span></div>
-			<div class="stat"><span class="label">{s.realBalance}</span><span class="value" data-out="real">–</span></div>
+			<Stat primary label={s.finalBalance} out="final" />
+			<Stat label={s.totalContributions} out="contrib" />
+			<Stat label={s.totalInterest} out="interest" />
+			<Stat label={s.realBalance} out="real" />
 		</div>
-		<p class="muted small ci-summary" data-out="summary"></p>
+		<p class="muted small calc-note" data-out="summary"></p>
 
-		<h3>{s.chartTitle}</h3>
+		<h2 class="calc-h">{s.chartTitle}</h2>
 		<div class="legend">
 			<span><i style="background:var(--chart-b)"></i>{s.legendContrib}</span>
 			<span><i style="background:var(--chart-a)"></i>{s.legendInterest}</span>
 		</div>
-		<div class="ci-chart" data-out="chart" role="img" aria-label={s.chartTitle}></div>
+		<div class="chart" data-out="chart" role="img" aria-label={s.chartTitle}></div>
 
-		<details class="ci-table" open>
-			<summary><h3>{s.table}</h3></summary>
+		<details class="table-wrap" open>
+			<summary class="table-toggle">{s.table}</summary>
 			<div class="table-scroll">
 				<table class="data">
 					<thead>
@@ -119,250 +78,53 @@ const config = { strings: s, currencies: CURRENCIES, defaultCurrency, maxYears: 
 				</table>
 			</div>
 		</details>
-
-		<div class="ci-actions">
-			<button type="button" class="btn" data-action="copy">🔗 <span>{s.copyLink}</span></button>
-			<button type="button" class="btn" data-action="reset">↺ {s.reset}</button>
-		</div>
-	</div>
-</form>
-
-<style>
-	.ci-advanced {
-		margin-top: 16px;
-	}
-	.ci-advanced > summary {
-		cursor: pointer;
-		font-weight: 600;
-		color: var(--brand);
-		font-size: 0.9rem;
-		margin-bottom: 12px;
-	}
-	.ci-summary {
-		margin: 12px 0 0;
-	}
-	.ci-chart {
-		width: 100%;
-		margin-top: 4px;
-	}
-	.ci-chart :global(svg) {
-		display: block;
-		width: 100%;
-		height: auto;
-	}
-	.ci-chart :global(text) {
-		fill: var(--ink-soft);
-		font-size: 11px;
-		font-family: var(--font);
-	}
-	.ci-chart :global(.grid) {
-		stroke: var(--rule);
-		stroke-width: 1;
-	}
-	.ci-chart :global(rect.bar:hover) {
-		opacity: 0.8;
-	}
-	.ci-table {
-		margin-top: 8px;
-	}
-	.ci-table > summary {
-		cursor: pointer;
-	}
-	.ci-table > summary h3 {
-		display: inline;
-	}
-	.ci-actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 8px;
-		margin-top: 16px;
-	}
-	input:invalid,
-	.input-wrap:has(input[aria-invalid='true']) {
-		border-color: var(--danger);
-	}
-</style>
+	</Fragment>
+</CalcForm>
 
 <script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { stackedBars } from '../../lib/charts';
 	import { calculate, doublingYears, effectiveAnnualRate, FREQUENCIES, type Frequency } from './calc';
 	import type { CompoundStrings } from './i18n';
-	import { track, trackFirstUse } from '../../lib/analytics';
 
-	interface Config {
-		strings: CompoundStrings;
-		currencies: { code: string; locale: string }[];
-		defaultCurrency: string;
-		maxYears: number;
-	}
+	const NUM = ['principal', 'monthly', 'rate', 'years', 'growth', 'inflation'] as const;
 
-	const form = document.getElementById('ci-form') as HTMLFormElement;
-	const cfg = JSON.parse(document.getElementById('ci-config')!.textContent!) as Config;
-	const s = cfg.strings;
-	const root = form.closest<HTMLElement>('[data-tool-id]');
-	const toolId = root?.dataset.toolId ?? 'compound-interest';
-	const category = root?.dataset.toolCategory ?? 'personal-finance';
-	const markUsed = trackFirstUse(toolId, category);
-
-	const out = (name: string) => form.querySelector<HTMLElement>(`[data-out="${name}"]`)!;
-	const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
-	const NUMERIC = ['principal', 'monthly', 'rate', 'years', 'growth', 'inflation'] as const;
-	const DEFAULTS: Record<string, string> = {};
-	for (const el of Array.from(form.elements) as HTMLInputElement[]) if (el.name) DEFAULTS[el.name] = el.value;
-
-	function formatters() {
-		const code = field('currency').value;
-		const locale = cfg.currencies.find((c) => c.code === code)?.locale ?? 'en-US';
-		const money = new Intl.NumberFormat(locale, { style: 'currency', currency: code, maximumFractionDigits: 0 });
-		const compact = new Intl.NumberFormat(locale, { style: 'currency', currency: code, notation: 'compact', maximumFractionDigits: 1 });
-		const symbol = money.formatToParts(0).find((p) => p.type === 'currency')?.value ?? code;
-		return { money: (n: number) => money.format(n), compact: (n: number) => compact.format(n), symbol };
-	}
-
-	function readNumber(name: (typeof NUMERIC)[number]): number | null {
-		const el = field(name) as HTMLInputElement;
-		const v = el.value.trim() === '' ? NaN : Number(el.value);
-		const min = Number(el.min);
-		const max = Number(el.max);
-		const ok = Number.isFinite(v) && v >= min && v <= max;
-		el.setAttribute('aria-invalid', ok ? 'false' : 'true');
-		const wrap = el.closest('.field')!;
-		let msg = wrap.querySelector('.field-error');
-		if (!ok) {
-			if (!msg) {
-				msg = document.createElement('p');
-				msg.className = 'field-error';
-				wrap.append(msg);
-			}
-			msg.textContent = s.invalid.replace('{min}', String(min)).replace('{max}', String(max));
-		} else msg?.remove();
-		return ok ? v : null;
-	}
-
-	function renderChart(rows: ReturnType<typeof calculate>['rows'], principal: number, fmt: ReturnType<typeof formatters>) {
-		const el = out('chart');
-		if (!rows.length) {
-			el.innerHTML = '';
-			return;
-		}
-		// Keep at most ~40 bars so it stays readable on phones.
-		const step = Math.ceil(rows.length / 40);
-		const shown = rows.filter((_r, i) => (rows.length - 1 - i) % step === 0);
-		const W = 640, H = 260, padL = 56, padR = 8, padT = 10, padB = 24;
-		const max = Math.max(...shown.map((r) => r.balance), principal, 1);
-		const niceMax = (() => {
-			const p = Math.pow(10, Math.floor(Math.log10(max)));
-			for (const m of [1, 1.25, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10]) if (m * p >= max) return m * p;
-			return 10 * p;
-		})();
-		const y = (v: number) => padT + (H - padT - padB) * (1 - v / niceMax);
-		const slot = (W - padL - padR) / shown.length;
-		const bw = Math.max(2, slot * 0.7);
-		let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
-		for (let i = 0; i <= 4; i++) {
-			const v = (niceMax / 4) * i;
-			svg += `<line class="grid" x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}"/>`;
-			svg += `<text x="${padL - 6}" y="${y(v) + 4}" text-anchor="end">${fmt.compact(v)}</text>`;
-		}
-		const labelEvery = Math.ceil(shown.length / 10);
-		shown.forEach((r, i) => {
-			const x = padL + i * slot + (slot - bw) / 2;
-			const contribTop = y(r.totalContributions);
-			const balTop = y(r.balance);
-			const title = `${s.year} ${r.year}: ${fmt.money(r.balance)} (${s.legendContrib} ${fmt.money(r.totalContributions)}, ${s.legendInterest} ${fmt.money(r.totalInterest)})`;
-			svg += `<g><title>${title}</title>`;
-			svg += `<rect class="bar" x="${x}" y="${contribTop}" width="${bw}" height="${Math.max(0, y(0) - contribTop)}" fill="var(--chart-b)" rx="1"/>`;
-			svg += `<rect class="bar" x="${x}" y="${balTop}" width="${bw}" height="${Math.max(0, contribTop - balTop)}" fill="var(--chart-a)" rx="1"/>`;
-			svg += `</g>`;
-			if ((shown.length - 1 - i) % labelEvery === 0) svg += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${r.year}</text>`;
-		});
-		svg += `</svg>`;
-		el.innerHTML = svg;
-	}
-
-	function update() {
-		const fmt = formatters();
-		form.querySelectorAll('[data-currency-symbol]').forEach((n) => (n.textContent = fmt.symbol));
-		const v = Object.fromEntries(NUMERIC.map((n) => [n, readNumber(n)])) as Record<(typeof NUMERIC)[number], number | null>;
-		if (Object.values(v).some((x) => x === null)) return;
-		const frequency = field('frequency').value as Frequency;
-		const result = calculate({
-			principal: v.principal!,
-			monthlyContribution: v.monthly!,
-			annualRate: v.rate!,
-			years: v.years!,
-			frequency: frequency in FREQUENCIES ? frequency : 'monthly',
-			inflation: v.inflation!,
-			contributionGrowth: v.growth!,
-			contributeAtStart: field('timing').value === 'start',
-		});
-		out('final').textContent = fmt.money(result.finalBalance);
-		out('contrib').textContent = fmt.money(result.totalContributions);
-		out('interest').textContent = fmt.money(result.totalInterest);
-		out('real').textContent = fmt.money(result.realBalance);
-		const dbl = doublingYears(v.rate!, frequency);
-		out('summary').textContent = dbl
-			? s.summary
-					.replace('{apy}', `${effectiveAnnualRate(v.rate!, frequency).toFixed(2)}%`)
-					.replace('{double}', dbl.toFixed(1))
-			: s.summaryNoGrowth;
-		out('rows').innerHTML = result.rows
-			.map(
-				(r) =>
-					`<tr><td>${r.year}</td><td>${fmt.money(r.contributions)}</td><td>${fmt.money(r.interest)}</td><td>${fmt.money(r.balance)}</td></tr>`,
-			)
-			.join('');
-		renderChart(result.rows, v.principal!, fmt);
-	}
-
-	// ---- URL state: ?principal=10000&monthly=500&rate=7 ... (only non-defaults) ----
-	function loadFromUrl() {
-		const params = new URLSearchParams(location.search);
-		for (const [k, val] of params) {
-			const el = form.elements.namedItem(k) as HTMLInputElement | HTMLSelectElement | null;
-			if (!el || !(k in DEFAULTS)) continue;
-			if (el instanceof HTMLSelectElement && ![...el.options].some((o) => o.value === val)) continue;
-			el.value = val;
-		}
-		if ([...params.keys()].some((k) => k !== 'currency' && k in DEFAULTS)) form.querySelector('details.ci-advanced')?.setAttribute('open', '');
-	}
-	function urlWithState() {
-		const params = new URLSearchParams();
-		for (const [k, def] of Object.entries(DEFAULTS)) {
-			const val = field(k).value;
-			if (val !== def) params.set(k, val);
-		}
-		const qs = params.toString();
-		return `${location.pathname}${qs ? `?${qs}` : ''}`;
-	}
-
-	let urlTimer: number | undefined;
-	form.addEventListener('input', () => {
-		markUsed();
-		update();
-		clearTimeout(urlTimer);
-		urlTimer = window.setTimeout(() => history.replaceState(null, '', urlWithState()), 400);
+	initCalculator<(typeof NUM)[number], CompoundStrings>({
+		formId: 'ci-form',
+		numeric: NUM,
+		update(v, { fmt, strings: s, out, select }) {
+			const f = select('frequency') as Frequency;
+			const frequency = f in FREQUENCIES ? f : 'monthly';
+			const r = calculate({
+				principal: v.principal,
+				monthlyContribution: v.monthly,
+				annualRate: v.rate,
+				years: v.years,
+				frequency,
+				inflation: v.inflation,
+				contributionGrowth: v.growth,
+				contributeAtStart: select('timing') === 'start',
+			});
+			out('final').textContent = fmt.money(r.finalBalance);
+			out('contrib').textContent = fmt.money(r.totalContributions);
+			out('interest').textContent = fmt.money(r.totalInterest);
+			out('real').textContent = fmt.money(r.realBalance);
+			const dbl = doublingYears(v.rate, frequency);
+			out('summary').textContent = dbl
+				? s.summary.replace('{apy}', `${effectiveAnnualRate(v.rate, frequency).toFixed(2)}%`).replace('{double}', dbl.toFixed(1))
+				: s.summaryNoGrowth;
+			stackedBars(out('chart'), {
+				xs: r.rows.map((row) => row.year),
+				xName: s.year,
+				compact: fmt.compact,
+				full: fmt.money,
+				bottom: { label: s.legendContrib, color: 'var(--chart-b)', values: r.rows.map((row) => row.totalContributions) },
+				top: { label: s.legendInterest, color: 'var(--chart-a)', values: r.rows.map((row) => row.totalInterest) },
+			});
+			renderRows(
+				out('rows'),
+				r.rows.map((row) => [row.year, fmt.money(row.contributions), fmt.money(row.interest), fmt.money(row.balance)]),
+			);
+		},
 	});
-	form.addEventListener('submit', (e) => e.preventDefault());
-
-	form.querySelector('[data-action="copy"]')!.addEventListener('click', async (e) => {
-		const btn = e.currentTarget as HTMLButtonElement;
-		const url = `${location.origin}${urlWithState()}`;
-		try {
-			await navigator.clipboard.writeText(url);
-		} catch {
-			window.prompt(s.copyLink, url);
-		}
-		const label = btn.querySelector('span')!;
-		label.textContent = s.copied;
-		setTimeout(() => (label.textContent = s.copyLink), 1800);
-		track('tool_share', { tool_name: toolId, tool_category: category });
-	});
-	form.querySelector('[data-action="reset"]')!.addEventListener('click', () => {
-		for (const [k, def] of Object.entries(DEFAULTS)) field(k).value = def;
-		history.replaceState(null, '', location.pathname);
-		update();
-	});
-
-	loadFromUrl();
-	update();
 </script>

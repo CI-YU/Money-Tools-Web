@@ -42,7 +42,7 @@ const c = calcStrings(lang);
 		<p class="muted small calc-note" data-out="monthlyIncome"></p>
 		<p class="muted small calc-note" data-out="summary"></p>
 
-		<h3>{s.chartTitle}</h3>
+		<h2 class="calc-h">{s.chartTitle}</h2>
 		<div class="legend">
 			<span><i style="background:var(--chart-c)"></i>{s.nominal}</span>
 			<span><i style="background:var(--chart-a)"></i>{s.realLine}</span>
@@ -51,7 +51,7 @@ const c = calcStrings(lang);
 		<div class="chart" data-out="chart" role="img" aria-label={s.chartTitle}></div>
 
 		<details class="table-wrap">
-			<summary><h3>{s.table}</h3></summary>
+			<summary class="table-toggle">{s.table}</summary>
 			<div class="table-scroll">
 				<table class="data">
 					<thead><tr><th scope="col">{s.ageCol}</th><th scope="col">{s.nominal}</th><th scope="col">{s.realLine}</th><th scope="col">{s.contributedLine}</th></tr></thead>

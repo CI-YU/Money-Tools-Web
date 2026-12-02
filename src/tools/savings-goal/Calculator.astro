@@ -34,14 +34,14 @@ const c = calcStrings(lang);
 		</div>
 		<p class="muted small calc-note" data-out="summary"></p>
 
-		<h3>{s.chartTitle}</h3>
+		<h2 class="calc-h">{s.chartTitle}</h2>
 		<div class="legend">
 			<span><i style="background:var(--chart-a)"></i>{s.balance}</span>
 			<span><i style="background:var(--chart-b)"></i>{s.contributed}</span>
 		</div>
 		<div class="chart" data-out="chart" role="img" aria-label={s.chartTitle}></div>
 
-		<h3>{s.timesTitle}</h3>
+		<h2 class="calc-h">{s.timesTitle}</h2>
 		<div class="table-scroll">
 			<table class="data">
 				<thead><tr><th scope="col">{s.timeCol}</th><th scope="col">{s.monthly}</th><th scope="col">{s.interest}</th></tr></thead>

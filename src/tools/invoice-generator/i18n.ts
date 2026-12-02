@@ -15,7 +15,7 @@ const en = {
 	qty: 'Qty',
 	unitPrice: 'Unit price',
 	amount: 'Amount',
-	addItem: '+ Add line',
+	addItem: 'Add line',
 	remove: 'Remove line',
 	taxLabel: 'Tax name',
 	taxRate: 'Tax rate',

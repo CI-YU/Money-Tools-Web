@@ -7,7 +7,7 @@ const en = {
 	apr: 'APR',
 	minPayment: 'Minimum / month',
 	remove: 'Remove',
-	add: '+ Add a debt',
+	add: 'Add a debt',
 	newDebt: 'Debt',
 	extra: 'Extra you can pay each month',
 	extraHint: 'On top of all the minimum payments',

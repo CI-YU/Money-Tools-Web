@@ -52,14 +52,14 @@ const c = calcStrings(lang);
 		<p class="calc-callout warn" data-out="vsmin"></p>
 		<p class="muted small calc-note" data-out="tip"></p>
 
-		<h3>{s.chartTitle}</h3>
+		<h2 class="calc-h">{s.chartTitle}</h2>
 		<div class="legend">
 			<span><i style="background:var(--chart-a)"></i>{s.yourPlan}</span>
 			<span><i style="background:var(--chart-c)"></i>{s.minimums}</span>
 		</div>
 		<div class="chart" data-out="chart" role="img" aria-label={s.chartTitle}></div>
 
-		<h3>{s.optionsTitle}</h3>
+		<h2 class="calc-h">{s.optionsTitle}</h2>
 		<div class="table-scroll">
 			<table class="data">
 				<thead><tr><th scope="col">{s.paymentCol}</th><th scope="col">{s.timeCol}</th><th scope="col">{s.interestCol}</th></tr></thead>

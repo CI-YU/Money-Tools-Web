@@ -1,7 +1,6 @@
 import type { Locale } from '../../i18n/locales';
 
 const en = {
-	currency: 'Currency',
 	principal: 'Initial deposit',
 	monthly: 'Monthly contribution',
 	rate: 'Annual interest rate',
@@ -36,14 +35,9 @@ const en = {
 	yearContrib: 'Added',
 	yearInterest: 'Interest',
 	balance: 'Balance',
-	copyLink: 'Copy link to this result',
-	copied: 'Link copied',
-	reset: 'Reset',
-	invalid: 'Enter a number between {min} and {max}',
 };
 
 export type CompoundStrings = typeof en;
 const STRINGS: Partial<Record<Locale, CompoundStrings>> = { en };
 export const strings = (lang: Locale): CompoundStrings => STRINGS[lang] ?? en;
 
-export { CURRENCIES, DEFAULT_CURRENCY } from '../../lib/currency';

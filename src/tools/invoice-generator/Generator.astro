@@ -3,6 +3,7 @@ import type { Locale } from '../../i18n/locales';
 import { CURRENCIES, DEFAULT_CURRENCY } from '../../lib/currency';
 import { calcStrings } from '../../i18n/calc';
 import { strings } from './i18n';
+import Icon from '../../components/Icon.astro';
 
 interface Props {
 	lang: Locale;
@@ -49,10 +50,10 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 					<input data-i="description" type="text" maxlength="200" aria-label={s.description} placeholder={s.description} />
 					<input data-i="quantity" type="number" inputmode="decimal" step="any" min="0" aria-label={s.qty} />
 					<input data-i="unitPrice" type="number" inputmode="decimal" step="any" aria-label={s.unitPrice} />
-					<button type="button" class="btn" data-remove aria-label={s.remove}>✕</button>
+					<button type="button" class="btn" data-remove aria-label={s.remove}><Icon name="close" /></button>
 				</div>
 			</template>
-			<button type="button" class="btn" data-add-item>{s.addItem}</button>
+			<button type="button" class="btn" data-add-item><Icon name="plus" />{s.addItem}</button>
 		</fieldset>
 
 		<div class="field-grid inv-meta">
@@ -63,14 +64,14 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 		<label class="inv-label">{s.notes}<textarea data-f="notes" rows="3" maxlength="1500" placeholder={s.notesPlaceholder}></textarea></label>
 
 		<div class="calc-actions">
-			<button type="button" class="btn btn-primary" data-print>🖨 {s.print}</button>
-			<button type="button" class="btn" data-clear>↺ {s.clear}</button>
+			<button type="button" class="btn btn-primary" data-print><Icon name="print" />{s.print}</button>
+			<button type="button" class="btn" data-clear><Icon name="reset" />{s.clear}</button>
 			<span class="muted small inv-saved" data-saved hidden>✓ {s.saved}</span>
 		</div>
 		<p class="muted small">{s.privacy}</p>
 	</form>
 
-	<h3 class="inv-preview-title">{s.preview}</h3>
+	<h2 class="calc-h inv-preview-title">{s.preview}</h2>
 	<article class="invoice-sheet" aria-label={s.invoice}>
 		<header class="sheet-head">
 			<div>
@@ -406,9 +407,16 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 		(row.querySelector('[data-i="description"]') as HTMLInputElement).value = item.description;
 		(row.querySelector('[data-i="quantity"]') as HTMLInputElement).value = String(item.quantity);
 		(row.querySelector('[data-i="unitPrice"]') as HTMLInputElement).value = String(item.unitPrice);
-		row.querySelector('[data-remove]')!.addEventListener('click', () => {
+		const removeBtn = row.querySelector<HTMLButtonElement>('[data-remove]')!;
+		const desc = row.querySelector<HTMLInputElement>('[data-i="description"]')!;
+		const syncName = () => removeBtn.setAttribute('aria-label', `${s.remove}: ${desc.value.trim() || s.description}`);
+		syncName();
+		desc.addEventListener('input', syncName);
+		removeBtn.addEventListener('click', () => {
+			const next = row.nextElementSibling ?? row.previousElementSibling;
 			row.remove();
 			changed();
+			(next?.querySelector('input') as HTMLInputElement | null)?.focus();
 		});
 		list.append(row);
 	}

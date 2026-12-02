@@ -54,14 +54,14 @@ const items = [
 		</div>
 		<p class="muted small calc-note" data-out="summary"></p>
 
-		<h3>{s.chartTitle}</h3>
+		<h2 class="calc-h">{s.chartTitle}</h2>
 		<div class="legend">
 			<span><i style="background:var(--chart-a)"></i>{s.balance}</span>
 			<span><i style="background:var(--chart-c)"></i>{s.targetLine}</span>
 		</div>
 		<div class="chart" data-out="chart" role="img" aria-label={s.chartTitle}></div>
 
-		<h3>{s.coverTitle}</h3>
+		<h2 class="calc-h">{s.coverTitle}</h2>
 		<div class="table-scroll">
 			<table class="data">
 				<thead><tr><th scope="col">{s.coverCol}</th><th scope="col">{s.targetCol}</th><th scope="col">{s.timeCol}</th></tr></thead>

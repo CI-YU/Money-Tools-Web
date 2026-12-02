@@ -8,6 +8,16 @@ export interface Series {
 	dashed?: boolean;
 }
 
+/**
+ * Size the SVG's coordinate system to the element's real width, so 1 unit ≈ 1 CSS px
+ * and the 12px axis text stays 12px on a phone instead of being scaled down.
+ */
+export function chartSize(el: HTMLElement) {
+	const W = Math.round(Math.min(Math.max(el.clientWidth || 640, 280), 960));
+	const H = W < 520 ? Math.round(Math.max(200, W * 0.66)) : 280;
+	return { W, H };
+}
+
 function niceCeil(v: number) {
 	if (v <= 0) return 1;
 	const p = Math.pow(10, Math.floor(Math.log10(v)));
@@ -27,7 +37,8 @@ export function lineChart(
 		el.innerHTML = '';
 		return;
 	}
-	const W = 640, H = 260, padL = 60, padR = 12, padT = 10, padB = 26;
+	const { W, H } = chartSize(el);
+	const padL = 60, padR = 12, padT = 10, padB = 26;
 	const all = series.flatMap((s) => s.values).filter(Number.isFinite);
 	const rawMax = Math.max(0, ...all);
 	const rawMin = Math.min(0, ...all);
@@ -44,7 +55,7 @@ export function lineChart(
 		svg += `<text x="${padL - 6}" y="${y(v) + 4}" text-anchor="end">${escapeHtml(opts.compact(v))}</text>`;
 	}
 	if (min < 0) svg += `<line class="zero" x1="${padL}" x2="${W - padR}" y1="${y(0)}" y2="${y(0)}"/>`;
-	const labelEvery = Math.ceil(xs.length / 10);
+	const labelEvery = Math.ceil(xs.length / Math.max(3, Math.floor((W - padL) / 56)));
 	xs.forEach((xv, i) => {
 		if ((xs.length - 1 - i) % labelEvery === 0) svg += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${xv}</text>`;
 	});
@@ -53,7 +64,7 @@ export function lineChart(
 		svg += `<polyline fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"${s.dashed ? ' stroke-dasharray="6 5"' : ''} points="${pts.join(' ')}"/>`;
 	}
 	// Hover targets (one per x) listing every series value.
-	const step = Math.ceil(xs.length / 60);
+	const step = Math.ceil(xs.length / Math.max(10, Math.floor((W - padL) / 10)));
 	xs.forEach((xv, i) => {
 		if (i % step !== 0 && i !== xs.length - 1) return;
 		const title = `${opts.xName} ${xv}: ` + series.map((s) => `${s.label} ${Number.isFinite(s.values[i]!) ? opts.full(s.values[i]!) : '–'}`).join(' · ');
@@ -61,6 +72,56 @@ export function lineChart(
 	});
 	svg += `</svg>`;
 	el.innerHTML = svg;
+}
+
+/**
+ * Stacked bars (bottom part + top part) per x, e.g. contributions + interest by year.
+ * Shows at most ~one bar per 14px so it stays readable on phones.
+ */
+export function stackedBars(
+	el: HTMLElement,
+	opts: {
+		xs: number[];
+		bottom: { label: string; color: string; values: number[] };
+		top: { label: string; color: string; values: number[] };
+		compact: (n: number) => string;
+		full: (n: number) => string;
+		xName: string;
+	},
+) {
+	const n = opts.xs.length;
+	if (!n) {
+		el.innerHTML = '';
+		return;
+	}
+	const { W, H } = chartSize(el);
+	const padL = 60, padR = 8, padT = 10, padB = 26;
+	const step = Math.ceil(n / Math.max(8, Math.floor((W - padL) / 14)));
+	const idx = Array.from({ length: n }, (_, i) => i).filter((i) => (n - 1 - i) % step === 0);
+	const totals = idx.map((i) => opts.bottom.values[i]! + opts.top.values[i]!);
+	const max = niceCeil(Math.max(1, ...totals));
+	const y = (v: number) => padT + (H - padT - padB) * (1 - v / max);
+	const slot = (W - padL - padR) / idx.length;
+	const bw = Math.max(2, slot * 0.7);
+	let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+	for (let t = 0; t <= 4; t++) {
+		const v = (max / 4) * t;
+		svg += `<line class="grid" x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}"/>`;
+		svg += `<text x="${padL - 6}" y="${y(v) + 4}" text-anchor="end">${escapeHtml(opts.compact(v))}</text>`;
+	}
+	const labelEvery = Math.ceil(idx.length / Math.max(3, Math.floor((W - padL) / 56)));
+	idx.forEach((i, k) => {
+		const x = padL + k * slot + (slot - bw) / 2;
+		const b = opts.bottom.values[i]!;
+		const t = opts.top.values[i]!;
+		const title = `${opts.xName} ${opts.xs[i]}: ${opts.full(b + t)} (${opts.bottom.label} ${opts.full(b)}, ${opts.top.label} ${opts.full(t)})`;
+		svg += `<g><title>${escapeHtml(title)}</title>`;
+		svg += `<rect x="${x}" y="${y(b)}" width="${bw}" height="${Math.max(0, y(0) - y(b))}" fill="${opts.bottom.color}" rx="1"/>`;
+		svg += `<rect x="${x}" y="${y(b + t)}" width="${bw}" height="${Math.max(0, y(b) - y(b + t))}" fill="${opts.top.color}" rx="1"/>`;
+		svg += `</g>`;
+		if ((idx.length - 1 - k) % labelEvery === 0) svg += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${opts.xs[i]}</text>`;
+	});
+	el.innerHTML = svg + `</svg>`;
 }
 
 /** One horizontal 100% stacked bar, e.g. where an hourly rate goes. */

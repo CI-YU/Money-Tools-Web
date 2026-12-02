@@ -1,12 +1,14 @@
 ---
 /**
  * Shared shell for every tool page:
- *   breadcrumbs → H1 + intro → [top ad] → calculator (slot "tool")
- *   → [middle ad] → article (default slot) → FAQ → [bottom ad] → related tools.
+ *   breadcrumbs → H1 + intro → calculator (slot "tool") → [top ad, after the answer]
+ *   → article (default slot) → [middle ad] → FAQ → disclaimer → related tools → [bottom ad].
+ * Ads never sit between the promise (H1) and the tool.
  */
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumbs from './Breadcrumbs.astro';
 import AdSlot from './AdSlot.astro';
+import Icon from './Icon.astro';
 import type { Locale } from '../i18n/locales';
 import { t } from '../i18n/ui';
 import {
@@ -55,21 +57,21 @@ const jsonLd = [
 		<header class="tool-head">
 			<h1>{meta.title}</h1>
 			<p class="lede">{intro}</p>
-			<p class="badge"><span aria-hidden="true">🔒</span> {ui.privacyBadge}</p>
+			<p class="badge"><Icon name="lock" size={14} /> {ui.privacyBadge}</p>
 		</header>
-
-		<AdSlot position="toolTop" lang={lang} />
 
 		<section class="tool-card" aria-label={meta.title}>
 			<slot name="tool" />
 		</section>
 
-		<AdSlot position="toolMiddle" lang={lang} />
+		<AdSlot position="toolTop" lang={lang} />
 
 		<article class="prose">
 			<slot />
 			<p class="muted small">{ui.lastUpdated}: <time datetime={tool.updated}>{tool.updated}</time></p>
 		</article>
+
+		<AdSlot position="toolMiddle" lang={lang} />
 
 		{
 			faq.length > 0 && (
@@ -86,8 +88,6 @@ const jsonLd = [
 		}
 
 		<p class="disclaimer muted small">{ui.disclaimer}</p>
-
-		<AdSlot position="toolBottom" lang={lang} />
 
 		{
 			related.length > 0 && (
@@ -109,5 +109,7 @@ const jsonLd = [
 				</section>
 			)
 		}
+
+		<AdSlot position="toolBottom" lang={lang} />
 	</div>
 </BaseLayout>

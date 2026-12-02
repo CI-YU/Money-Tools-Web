@@ -56,6 +56,8 @@ export function initCalculator<K extends string, S = Record<string, string>>(opt
 		if (el.name && !el.closest('[data-dynamic]')) DEFAULTS[el.name] = el.value;
 	}
 
+	const nf = new Intl.NumberFormat(document.documentElement.lang || 'en', { maximumFractionDigits: 2 });
+
 	function readNumber(name: string): number | null {
 		const el = field(name) as HTMLInputElement;
 		const v = el.value.trim() === '' ? NaN : Number(el.value);
@@ -64,20 +66,62 @@ export function initCalculator<K extends string, S = Record<string, string>>(opt
 		const ok = Number.isFinite(v) && v >= min && v <= max;
 		el.setAttribute('aria-invalid', ok ? 'false' : 'true');
 		const wrap = el.closest('.field') ?? el.parentElement!;
-		let msg = wrap.querySelector(':scope > .field-error');
+		const errId = `${el.id || name}-error`;
+		let msg = wrap.querySelector<HTMLElement>(':scope > .field-error');
+		const hintId = wrap.querySelector<HTMLElement>(':scope > .hint')?.id;
 		if (!ok) {
 			if (!msg) {
 				msg = document.createElement('p');
 				msg.className = 'field-error';
+				msg.id = errId;
 				wrap.append(msg);
 			}
-			msg.textContent = cfg.common.invalid.replace('{min}', String(min)).replace('{max}', String(max));
-		} else msg?.remove();
+			msg.textContent = cfg.common.invalid.replace('{min}', nf.format(min)).replace('{max}', nf.format(max));
+			el.setAttribute('aria-describedby', [errId, hintId].filter(Boolean).join(' '));
+		} else {
+			msg?.remove();
+			if (hintId) el.setAttribute('aria-describedby', hintId);
+			else el.removeAttribute('aria-describedby');
+		}
 		return ok ? v : null;
 	}
 
 	function ctx(): Ctx<S> {
 		return { form, fmt: makeFormatter(select('currency') || 'USD'), strings: cfg.strings, common: cfg.common, out, field, select };
+	}
+
+	const results = form.querySelector<HTMLElement>('.results');
+	const staleNote = form.querySelector<HTMLElement>('[data-stale-note]');
+	const announcer = form.querySelector<HTMLElement>('[data-announce]');
+	let valid = true;
+
+	function setStale(stale: boolean) {
+		results?.classList.toggle('is-stale', stale);
+		results?.setAttribute('aria-busy', stale ? 'true' : 'false');
+		if (staleNote) staleNote.hidden = !stale;
+		mobile.refresh();
+	}
+
+	/** The one number that matters on this tool: an explicit summary, else the primary stat, else the first stat. */
+	function headline(): { label: string; value: string } | null {
+		const explicit = form.querySelector<HTMLElement>('[data-mobile-summary]');
+		if (explicit && explicit.textContent?.trim()) return { label: '', value: explicit.textContent.trim() };
+		const stat = form.querySelector<HTMLElement>('.stat.primary') ?? form.querySelector<HTMLElement>('.stat');
+		if (!stat) return null;
+		return {
+			label: stat.querySelector('.label')?.textContent?.trim() ?? '',
+			value: stat.querySelector('.value')?.textContent?.trim() ?? '',
+		};
+	}
+
+	let announceTimer: number | undefined;
+	function announce() {
+		if (!announcer) return;
+		clearTimeout(announceTimer);
+		announceTimer = window.setTimeout(() => {
+			const h = headline();
+			announcer.textContent = valid ? (h ? `${h.label}${h.label ? ': ' : ''}${h.value}` : '') : cfg.common.staleNote;
+		}, 700);
 	}
 
 	function update() {
@@ -91,8 +135,46 @@ export function initCalculator<K extends string, S = Record<string, string>>(opt
 			else values[n] = v;
 		}
 		if (opts.extra?.valid && !opts.extra.valid()) ok = false;
+		valid = ok;
 		if (ok) opts.update(values, c);
+		setStale(!ok);
+		announce();
 	}
+
+	// Phones: pin the headline result to the bottom while the inputs are on screen
+	// and the results are not, so every change shows its effect without scrolling.
+	const mobile = (() => {
+		const bar = form.querySelector<HTMLButtonElement>('[data-mobile-result]');
+		const label = form.querySelector<HTMLElement>('[data-mobile-label]');
+		const value = form.querySelector<HTMLElement>('[data-mobile-value]');
+		let resultsVisible = true;
+		let formVisible = false;
+		const small = window.matchMedia('(max-width: 640px)');
+		function refresh() {
+			if (!bar || !label || !value) return;
+			const h = headline();
+			label.textContent = valid ? (h?.label ?? '') : cfg.common.staleLabel;
+			value.textContent = h?.value ?? '';
+			bar.classList.toggle('is-stale', !valid);
+			bar.hidden = !(small.matches && formVisible && !resultsVisible && h);
+		}
+		if (bar && results && 'IntersectionObserver' in window) {
+			const target = form.querySelector<HTMLElement>('[data-mobile-summary]') ?? form.querySelector<HTMLElement>('.stat.primary') ?? form.querySelector<HTMLElement>('.stat') ?? results;
+			new IntersectionObserver(([e]) => {
+				resultsVisible = !!e?.isIntersecting;
+				refresh();
+			}).observe(target);
+			new IntersectionObserver(([e]) => {
+				formVisible = !!e?.isIntersecting;
+				refresh();
+			}).observe(form);
+			small.addEventListener('change', refresh);
+			bar.addEventListener('click', () => {
+				target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			});
+		}
+		return { refresh };
+	})();
 
 	function urlWithState() {
 		const params = new URLSearchParams();
@@ -129,13 +211,19 @@ export function initCalculator<K extends string, S = Record<string, string>>(opt
 		markUsed();
 		update();
 		clearTimeout(urlTimer);
-		urlTimer = window.setTimeout(() => history.replaceState(null, '', urlWithState()), 400);
+		urlTimer = window.setTimeout(() => {
+			if (valid) history.replaceState(null, '', urlWithState());
+		}, 400);
 	};
 	form.addEventListener('input', onChange);
 	form.addEventListener('submit', (e) => e.preventDefault());
 
 	form.querySelector('[data-action="copy"]')?.addEventListener('click', async (e) => {
 		const btn = e.currentTarget as HTMLButtonElement;
+		if (!valid) {
+			form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+			return;
+		}
 		const url = `${location.origin}${urlWithState()}`;
 		try {
 			await navigator.clipboard.writeText(url);
@@ -152,6 +240,18 @@ export function initCalculator<K extends string, S = Record<string, string>>(opt
 		opts.extra?.reset();
 		history.replaceState(null, '', location.pathname);
 		update();
+	});
+
+	let lastWidth = form.clientWidth;
+	let resizeTimer: number | undefined;
+	window.addEventListener('resize', () => {
+		clearTimeout(resizeTimer);
+		resizeTimer = window.setTimeout(() => {
+			if (form.clientWidth !== lastWidth) {
+				lastWidth = form.clientWidth;
+				update();
+			}
+		}, 150);
 	});
 
 	loadFromUrl();

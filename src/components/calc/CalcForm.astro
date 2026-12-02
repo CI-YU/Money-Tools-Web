@@ -1,9 +1,16 @@
 ---
 /**
  * Wrapper for every calculator: <form> + JSON config for the client script
- * + the shared "copy link / reset" actions. The tool's inputs and result
- * markup go in the default slot; results area should be in slot "results".
+ * + the shared "copy link / reset" actions. The tool's inputs go in the default
+ * slot, its results in slot "results".
+ *
+ * Results states (driven by src/lib/calc-ui.ts):
+ *  - .is-stale  → some input is invalid; old numbers are dimmed and marked out of date
+ *  - a visually hidden live region announces only the headline result
+ *  - on phones, a bar pinned to the bottom repeats the headline result while
+ *    the inputs are on screen and the results are not
  */
+import Icon from '../Icon.astro';
 import type { Locale } from '../../i18n/locales';
 import { calcStrings } from '../../i18n/calc';
 
@@ -21,11 +28,17 @@ const config = { common, strings, lang };
 <form class="calc" id={id} novalidate>
 	<script type="application/json" data-calc-config set:html={JSON.stringify(config)} />
 	<slot />
-	<div class="results" aria-live="polite">
+	<div class="results" id={`${id}-results`} tabindex="-1">
+		<p class="stale-note" data-stale-note hidden>{common.staleNote}</p>
 		<slot name="results" />
 		<div class="calc-actions">
-			<button type="button" class="btn" data-action="copy">🔗 <span>{common.copyLink}</span></button>
-			<button type="button" class="btn" data-action="reset">↺ {common.reset}</button>
+			<button type="button" class="btn" data-action="copy"><Icon name="link" /><span>{common.copyLink}</span></button>
+			<button type="button" class="btn" data-action="reset"><Icon name="reset" /><span>{common.reset}</span></button>
 		</div>
 	</div>
+	<p class="sr-only" aria-live="polite" data-announce></p>
+	<button type="button" class="mobile-result" data-mobile-result hidden aria-hidden="true" tabindex="-1">
+		<span class="mobile-result-label" data-mobile-label></span>
+		<span class="mobile-result-value" data-mobile-value></span>
+	</button>
 </form>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../components/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
 import { SITE } from '../../config/site';
 import { enabledLocales, localeStaticPaths, type Locale } from '../../i18n/locales';
 import { t } from '../../i18n/ui';
@@ -34,7 +35,7 @@ const jsonLd = [
 		<section class="hero">
 			<h1>{ui.homeTitle}</h1>
 			<p class="lede">{ui.homeIntro}</p>
-			<p class="badge"><span aria-hidden="true">🔒</span> {ui.privacyBadge}</p>
+			<p class="badge"><Icon name="lock" size={14} /> {ui.privacyBadge}</p>
 		</section>
 		{
 			activeCategories(lang).map((c) => (

@@ -14,12 +14,13 @@ interface Props {
 	integer?: boolean;
 }
 const { id, name, label, value, min, max, step = 'any', prefix, suffix, hint, integer = false } = Astro.props;
+const hintId = hint ? `${id}-hint` : undefined;
 ---
 
 <div class="field">
 	<label for={id}>{label}</label>
 	<div class="input-wrap">
-		{prefix === 'currency' ? <span class="affix" data-currency-symbol>$</span> : prefix && <span class="affix">{prefix}</span>}
+		{prefix === 'currency' ? <span class="affix" data-currency-symbol aria-hidden="true">$</span> : prefix && <span class="affix" aria-hidden="true">{prefix}</span>}
 		<input
 			id={id}
 			name={name}
@@ -29,8 +30,9 @@ const { id, name, label, value, min, max, step = 'any', prefix, suffix, hint, in
 			max={max}
 			step={integer ? 1 : step}
 			value={value}
+			aria-describedby={hintId}
 		/>
-		{suffix && <span class="affix">{suffix}</span>}
+		{suffix && <span class="affix" aria-hidden="true">{suffix}</span>}
 	</div>
-	{hint && <span class="hint">{hint}</span>}
+	{hint && <span class="hint" id={hintId}>{hint}</span>}
 </div>
