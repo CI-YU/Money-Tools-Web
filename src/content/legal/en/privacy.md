@@ -12,7 +12,7 @@ This policy explains what information Money Tools ("we", "the site") collects an
 
 ## Calculator inputs
 
-All calculations run locally with JavaScript on your device. Some tools put your inputs in the page address (for example `?rate=5&years=10`) so you can bookmark or share a result; that address stays on your device unless you share it yourself. We do not store calculator inputs on any server.
+All calculations run locally with JavaScript on your device. Some tools put your inputs in the page address (for example `?rate=5&years=10`) so you can bookmark or share a result; that address stays on your device unless you share it yourself. We do not store calculator inputs on any server. The invoice generator keeps your draft in your browser’s local storage on your own device so you don’t lose your work; you can remove it at any time with the “Clear form” button or by clearing your browser data.
 
 ## Analytics
 

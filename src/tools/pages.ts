@@ -11,6 +11,12 @@ import SavingsGoal from './savings-goal/Page.astro';
 import SalaryHourly from './salary-hourly/Page.astro';
 import ProfitMargin from './profit-margin/Page.astro';
 import Vat from './vat/Page.astro';
+import CreditCardPayoff from './credit-card-payoff/Page.astro';
+import Retirement from './retirement/Page.astro';
+import Inflation from './inflation/Page.astro';
+import EmergencyFund from './emergency-fund/Page.astro';
+import BreakEven from './break-even/Page.astro';
+import InvoiceGenerator from './invoice-generator/Page.astro';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const TOOL_PAGES: Record<string, any> = {
@@ -25,5 +31,11 @@ export const TOOL_PAGES: Record<string, any> = {
 	'savings-goal': SavingsGoal,
 	'salary-hourly': SalaryHourly,
 	'profit-margin': ProfitMargin,
-	'vat': Vat,
+	vat: Vat,
+	'credit-card-payoff': CreditCardPayoff,
+	retirement: Retirement,
+	inflation: Inflation,
+	'emergency-fund': EmergencyFund,
+	'break-even': BreakEven,
+	'invoice-generator': InvoiceGenerator,
 };

@@ -1,0 +1,533 @@
+---
+import type { Locale } from '../../i18n/locales';
+import { CURRENCIES, DEFAULT_CURRENCY } from '../../lib/currency';
+import { calcStrings } from '../../i18n/calc';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const c = calcStrings(lang);
+const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
+---
+
+<div class="inv" id="inv-root">
+	<script type="application/json" data-inv-config set:html={JSON.stringify(config)} />
+	<form class="inv-form" id="inv-form" novalidate>
+		<div class="inv-two">
+			<fieldset>
+				<legend>{s.from}</legend>
+				<label class="inv-label">{s.fromName}<input data-f="fromName" type="text" maxlength="120" /></label>
+				<label class="inv-label">{s.fromDetails}<textarea data-f="fromDetails" rows="3" maxlength="600"></textarea></label>
+			</fieldset>
+			<fieldset>
+				<legend>{s.to}</legend>
+				<label class="inv-label">{s.toName}<input data-f="toName" type="text" maxlength="120" /></label>
+				<label class="inv-label">{s.toDetails}<textarea data-f="toDetails" rows="3" maxlength="600"></textarea></label>
+			</fieldset>
+		</div>
+
+		<div class="field-grid inv-meta">
+			<label class="inv-label">{s.number}<input data-f="number" type="text" maxlength="40" /></label>
+			<label class="inv-label">{s.issued}<input data-f="issued" type="date" /></label>
+			<label class="inv-label">{s.due}<input data-f="due" type="date" /></label>
+			<label class="inv-label">{c.currency}
+				<select class="plain" data-f="currency">
+					{CURRENCIES.map((cur) => <option value={cur.code}>{cur.code}</option>)}
+				</select>
+			</label>
+		</div>
+
+		<fieldset class="inv-items">
+			<legend>{s.items}</legend>
+			<div class="inv-item-head" aria-hidden="true"><span>{s.description}</span><span>{s.qty}</span><span>{s.unitPrice}</span><span></span></div>
+			<div data-items></div>
+			<template data-item-template>
+				<div class="inv-item">
+					<input data-i="description" type="text" maxlength="200" aria-label={s.description} placeholder={s.description} />
+					<input data-i="quantity" type="number" inputmode="decimal" step="any" min="0" aria-label={s.qty} />
+					<input data-i="unitPrice" type="number" inputmode="decimal" step="any" aria-label={s.unitPrice} />
+					<button type="button" class="btn" data-remove aria-label={s.remove}>✕</button>
+				</div>
+			</template>
+			<button type="button" class="btn" data-add-item>{s.addItem}</button>
+		</fieldset>
+
+		<div class="field-grid inv-meta">
+			<label class="inv-label">{s.taxLabel}<input data-f="taxLabel" type="text" maxlength="30" /></label>
+			<label class="inv-label">{s.taxRate}<span class="input-wrap"><input data-f="taxRate" type="number" inputmode="decimal" step="any" min="0" max="100" /><span class="affix">%</span></span></label>
+			<label class="inv-label">{s.discount}<input data-f="discount" type="number" inputmode="decimal" step="any" min="0" /></label>
+		</div>
+		<label class="inv-label">{s.notes}<textarea data-f="notes" rows="3" maxlength="1500" placeholder={s.notesPlaceholder}></textarea></label>
+
+		<div class="calc-actions">
+			<button type="button" class="btn btn-primary" data-print>🖨 {s.print}</button>
+			<button type="button" class="btn" data-clear>↺ {s.clear}</button>
+			<span class="muted small inv-saved" data-saved hidden>✓ {s.saved}</span>
+		</div>
+		<p class="muted small">{s.privacy}</p>
+	</form>
+
+	<h3 class="inv-preview-title">{s.preview}</h3>
+	<article class="invoice-sheet" aria-label={s.invoice}>
+		<header class="sheet-head">
+			<div>
+				<p class="sheet-from-name" data-p="fromName"></p>
+				<p class="sheet-pre" data-p="fromDetails"></p>
+			</div>
+			<div class="sheet-title">
+				<h2>{s.invoice}</h2>
+				<dl>
+					<dt>{s.invoiceNo}</dt><dd data-p="number"></dd>
+					<dt>{s.issueDate}</dt><dd data-p="issued"></dd>
+					<dt>{s.dueDate}</dt><dd data-p="due"></dd>
+				</dl>
+			</div>
+		</header>
+		<section class="sheet-to">
+			<p class="sheet-label">{s.billTo}</p>
+			<p class="sheet-to-name" data-p="toName"></p>
+			<p class="sheet-pre" data-p="toDetails"></p>
+		</section>
+		<table class="sheet-items">
+			<thead><tr><th>{s.description}</th><th>{s.qty}</th><th>{s.unitPrice}</th><th>{s.amount}</th></tr></thead>
+			<tbody data-p="items"></tbody>
+		</table>
+		<dl class="sheet-totals">
+			<dt>{s.subtotal}</dt><dd data-p="subtotal"></dd>
+			<dt data-p="discountLabel">{s.discountRow}</dt><dd data-p="discount"></dd>
+			<dt data-p="taxRowLabel"></dt><dd data-p="tax"></dd>
+			<dt class="grand">{s.total}</dt><dd class="grand" data-p="total"></dd>
+		</dl>
+		<p class="sheet-pre sheet-notes" data-p="notes"></p>
+	</article>
+</div>
+
+<style is:global>
+	.inv fieldset {
+		border: 0;
+		padding: 0;
+		margin: 0 0 16px;
+		min-width: 0;
+	}
+	.inv legend {
+		font-weight: 700;
+		padding: 0;
+		margin-bottom: 8px;
+	}
+	.inv-two {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		gap: 16px;
+	}
+	.inv-label {
+		display: block;
+		font-weight: 600;
+		font-size: 0.9rem;
+		margin-bottom: 10px;
+		min-width: 0;
+	}
+	.inv-label input,
+	.inv-label textarea,
+	.inv-item input {
+		display: block;
+		width: 100%;
+		margin-top: 4px;
+		border: 1px solid var(--rule);
+		border-radius: 8px;
+		background: var(--bg);
+		color: var(--ink);
+		font: inherit;
+		font-weight: 400;
+		padding: 10px 12px;
+	}
+	.inv-label .input-wrap {
+		margin-top: 4px;
+	}
+	.inv-label .input-wrap input {
+		margin-top: 0;
+		border: 0;
+	}
+	.inv-label select.plain {
+		margin-top: 4px;
+		font-weight: 400;
+	}
+	.inv-meta {
+		margin-bottom: 8px;
+	}
+	.inv-item-head,
+	.inv-item {
+		display: grid;
+		grid-template-columns: minmax(0, 3fr) minmax(0, 0.8fr) minmax(0, 1.2fr) 44px;
+		gap: 8px;
+		align-items: center;
+	}
+	.inv-item-head {
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--ink-soft);
+	}
+	.inv-item {
+		margin-bottom: 8px;
+	}
+	.inv-item input {
+		margin-top: 0;
+	}
+	.inv-item .btn {
+		justify-content: center;
+		padding: 10px 0;
+	}
+	@media (max-width: 560px) {
+		.inv-item-head {
+			display: none;
+		}
+		.inv-item {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px;
+			padding-bottom: 8px;
+			border-bottom: 1px solid var(--rule);
+		}
+		.inv-item input[data-i='description'] {
+			grid-column: 1 / -1;
+		}
+	}
+	.btn-primary {
+		background: var(--brand);
+		color: var(--brand-ink);
+		border-color: var(--brand);
+		font-weight: 600;
+	}
+	.btn-primary:hover {
+		color: var(--brand-ink);
+		filter: brightness(1.05);
+	}
+	.inv-saved {
+		align-self: center;
+	}
+	.inv-preview-title {
+		margin-top: 28px;
+	}
+
+	/* The invoice itself: always looks like white paper, in light or dark mode. */
+	.invoice-sheet {
+		--paper-ink: #1b1f1d;
+		--paper-soft: #5b6560;
+		--paper-rule: #d9dfdb;
+		background: #fff;
+		color: var(--paper-ink);
+		border: 1px solid var(--rule);
+		border-radius: 8px;
+		padding: clamp(16px, 4vw, 40px);
+		font-size: 0.92rem;
+		line-height: 1.5;
+		overflow-wrap: anywhere;
+	}
+	.invoice-sheet p {
+		margin: 0;
+	}
+	.sheet-head {
+		display: flex;
+		justify-content: space-between;
+		gap: 24px;
+		flex-wrap: wrap;
+	}
+	.sheet-from-name,
+	.sheet-to-name {
+		font-weight: 700;
+		font-size: 1.05rem;
+	}
+	.sheet-pre {
+		white-space: pre-line;
+		color: var(--paper-soft);
+	}
+	.sheet-title {
+		text-align: right;
+		margin-left: auto;
+	}
+	.sheet-title h2 {
+		margin: 0 0 8px;
+		font-size: 1.8rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: #0f6e56;
+	}
+	.sheet-title dl,
+	.sheet-totals {
+		display: grid;
+		grid-template-columns: auto auto;
+		gap: 2px 16px;
+		margin: 0;
+	}
+	.sheet-title dt,
+	.sheet-totals dt {
+		color: var(--paper-soft);
+	}
+	.sheet-title dd,
+	.sheet-totals dd {
+		margin: 0;
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+	.sheet-to {
+		margin: 28px 0 20px;
+	}
+	.sheet-label {
+		font-size: 0.75rem;
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+		color: var(--paper-soft);
+	}
+	.sheet-items {
+		width: 100%;
+		border-collapse: collapse;
+		font-variant-numeric: tabular-nums;
+	}
+	.sheet-items th {
+		text-align: left;
+		font-size: 0.75rem;
+		text-transform: uppercase;
+		letter-spacing: 0.06em;
+		color: var(--paper-soft);
+		border-bottom: 2px solid var(--paper-ink);
+		padding: 6px 8px;
+	}
+	.sheet-items td {
+		border-bottom: 1px solid var(--paper-rule);
+		padding: 8px;
+		vertical-align: top;
+	}
+	.sheet-items th:not(:first-child),
+	.sheet-items td:not(:first-child) {
+		text-align: right;
+		white-space: nowrap;
+	}
+	.sheet-totals {
+		margin: 16px 0 0 auto;
+		width: max-content;
+		max-width: 100%;
+	}
+	.sheet-totals .grand {
+		font-weight: 700;
+		font-size: 1.1rem;
+		color: var(--paper-ink);
+		border-top: 2px solid var(--paper-ink);
+		padding-top: 6px;
+		margin-top: 4px;
+	}
+	.sheet-notes {
+		margin-top: 28px !important;
+		padding-top: 12px;
+		border-top: 1px solid var(--paper-rule);
+	}
+
+	@media print {
+		@page {
+			margin: 14mm;
+		}
+		body * {
+			visibility: hidden;
+		}
+		.invoice-sheet,
+		.invoice-sheet * {
+			visibility: visible;
+		}
+		.invoice-sheet {
+			position: absolute;
+			inset: 0 0 auto 0;
+			border: 0;
+			border-radius: 0;
+			padding: 0;
+			font-size: 11pt;
+		}
+		html,
+		body {
+			background: #fff !important;
+		}
+	}
+</style>
+
+<script>
+	import { makeFormatter } from '../../lib/currency';
+	import { track, trackFirstUse } from '../../lib/analytics';
+	import { addDays, totals, type LineItem } from './calc';
+	import type { InvoiceStrings } from './i18n';
+
+	const root = document.getElementById('inv-root')!;
+	const form = document.getElementById('inv-form') as HTMLFormElement;
+	const cfg = JSON.parse(root.querySelector('[data-inv-config]')!.textContent!) as { s: InvoiceStrings; defaultCurrency: string };
+	const s = cfg.s;
+	const KEY = 'money-tools:invoice-draft:v1';
+	const toolRoot = root.closest<HTMLElement>('[data-tool-id]');
+	const markUsed = trackFirstUse(toolRoot?.dataset.toolId ?? 'invoice-generator', toolRoot?.dataset.toolCategory ?? 'freelance');
+
+	const f = (k: string) => form.querySelector(`[data-f="${k}"]`) as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
+	const p = (k: string) => root.querySelector(`[data-p="${k}"]`) as HTMLElement;
+	const list = form.querySelector<HTMLElement>('[data-items]')!;
+	const tpl = form.querySelector<HTMLTemplateElement>('[data-item-template]')!;
+	const FIELDS = ['fromName', 'fromDetails', 'toName', 'toDetails', 'number', 'issued', 'due', 'currency', 'taxLabel', 'taxRate', 'discount', 'notes'];
+
+	interface Draft {
+		fields: Record<string, string>;
+		items: LineItem[];
+	}
+
+	function today() {
+		const d = new Date();
+		return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+	}
+
+	function sample(): Draft {
+		const issued = today();
+		return {
+			fields: {
+				fromName: s.sampleFromName,
+				fromDetails: s.sampleFromDetails,
+				toName: s.sampleToName,
+				toDetails: s.sampleToDetails,
+				number: `INV-${issued.slice(0, 4)}-001`,
+				issued,
+				due: addDays(issued, 30),
+				currency: cfg.defaultCurrency,
+				taxLabel: 'VAT',
+				taxRate: '20',
+				discount: '0',
+				notes: s.sampleNotes,
+			},
+			items: [
+				{ description: s.sampleItem1, quantity: 1, unitPrice: 2400 },
+				{ description: s.sampleItem2, quantity: 3, unitPrice: 75 },
+			],
+		};
+	}
+
+	function addItem(item: LineItem) {
+		const row = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+		(row.querySelector('[data-i="description"]') as HTMLInputElement).value = item.description;
+		(row.querySelector('[data-i="quantity"]') as HTMLInputElement).value = String(item.quantity);
+		(row.querySelector('[data-i="unitPrice"]') as HTMLInputElement).value = String(item.unitPrice);
+		row.querySelector('[data-remove]')!.addEventListener('click', () => {
+			row.remove();
+			changed();
+		});
+		list.append(row);
+	}
+
+	function load(d: Draft) {
+		for (const k of FIELDS) if (k in d.fields) f(k).value = d.fields[k]!;
+		list.innerHTML = '';
+		(d.items.length ? d.items : [{ description: '', quantity: 1, unitPrice: 0 }]).forEach(addItem);
+	}
+
+	function read(): Draft {
+		const fields: Record<string, string> = {};
+		for (const k of FIELDS) fields[k] = f(k).value;
+		const items = [...list.querySelectorAll<HTMLElement>('.inv-item')].map((row) => ({
+			description: (row.querySelector('[data-i="description"]') as HTMLInputElement).value,
+			quantity: Number((row.querySelector('[data-i="quantity"]') as HTMLInputElement).value),
+			unitPrice: Number((row.querySelector('[data-i="unitPrice"]') as HTMLInputElement).value),
+		}));
+		return { fields, items };
+	}
+
+	function fmtDate(iso: string) {
+		if (!iso) return '';
+		const d = new Date(`${iso}T00:00:00`);
+		return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(document.documentElement.lang || 'en', { year: 'numeric', month: 'long', day: 'numeric' });
+	}
+
+	function render() {
+		const d = read();
+		const fmt = makeFormatter(d.fields.currency || 'USD');
+		const t = totals(d.items, Number(d.fields.discount), Number(d.fields.taxRate));
+		for (const k of ['fromName', 'fromDetails', 'toName', 'toDetails', 'number', 'notes']) p(k).textContent = d.fields[k] ?? '';
+		p('issued').textContent = fmtDate(d.fields.issued ?? '');
+		p('due').textContent = fmtDate(d.fields.due ?? '');
+		const body = p('items');
+		body.textContent = '';
+		d.items.forEach((item, i) => {
+			if (!item.description && !t.lines[i]) return;
+			const tr = document.createElement('tr');
+			for (const text of [item.description, Number.isFinite(item.quantity) ? String(item.quantity) : '', fmt.money2(Number.isFinite(item.unitPrice) ? item.unitPrice : 0), fmt.money2(t.lines[i]!)]) {
+				const td = document.createElement('td');
+				td.textContent = text;
+				tr.append(td);
+			}
+			body.append(tr);
+		});
+		p('subtotal').textContent = fmt.money2(t.subtotal);
+		const hasDiscount = t.discount > 0;
+		p('discountLabel').hidden = !hasDiscount;
+		p('discount').hidden = !hasDiscount;
+		p('discount').textContent = `−${fmt.money2(t.discount)}`;
+		const rate = Number(d.fields.taxRate) || 0;
+		const hasTax = rate > 0;
+		p('taxRowLabel').hidden = !hasTax;
+		p('tax').hidden = !hasTax;
+		p('taxRowLabel').textContent = `${d.fields.taxLabel || 'Tax'} (${fmt.num(rate, 3)}%)`;
+		p('tax').textContent = fmt.money2(t.tax);
+		p('total').textContent = fmt.money2(t.total);
+	}
+
+	let saveTimer: number | undefined;
+	const savedEl = form.querySelector<HTMLElement>('[data-saved]')!;
+	function save() {
+		try {
+			localStorage.setItem(KEY, JSON.stringify(read()));
+			savedEl.hidden = false;
+		} catch {
+			/* storage unavailable (private mode etc.) — the tool still works */
+		}
+	}
+
+	function changed() {
+		markUsed();
+		render();
+		clearTimeout(saveTimer);
+		saveTimer = window.setTimeout(save, 500);
+	}
+
+	// Start from the saved draft if there is one, otherwise a filled-in example.
+	let initial: Draft = sample();
+	try {
+		const raw = localStorage.getItem(KEY);
+		if (raw) {
+			const parsed = JSON.parse(raw) as Draft;
+			if (parsed && parsed.fields && Array.isArray(parsed.items)) initial = parsed;
+		}
+	} catch {
+		/* ignore */
+	}
+	load(initial);
+	render();
+
+	form.addEventListener('input', changed);
+	form.querySelector('[data-add-item]')!.addEventListener('click', () => {
+		addItem({ description: '', quantity: 1, unitPrice: 0 });
+		changed();
+		(list.lastElementChild?.querySelector('input') as HTMLInputElement | null)?.focus();
+	});
+	f('issued').addEventListener('change', () => {
+		if (!f('due').value || f('due').value < f('issued').value) f('due').value = addDays(f('issued').value, 30);
+		changed();
+	});
+	form.querySelector('[data-print]')!.addEventListener('click', () => {
+		render();
+		track('invoice_print', { tool_name: 'invoice-generator', tool_category: 'freelance' });
+		window.print();
+	});
+	form.querySelector('[data-clear]')!.addEventListener('click', () => {
+		if (!window.confirm(s.clearConfirm)) return;
+		try {
+			localStorage.removeItem(KEY);
+		} catch {
+			/* ignore */
+		}
+		const blank = sample();
+		for (const k of ['fromName', 'fromDetails', 'toName', 'toDetails', 'notes']) blank.fields[k] = '';
+		blank.items = [{ description: '', quantity: 1, unitPrice: 0 }];
+		load(blank);
+		savedEl.hidden = true;
+		render();
+	});
+</script>

@@ -1,0 +1,138 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const c = calcStrings(lang);
+const items = [
+	['housing', 1500],
+	['utilities', 250],
+	['food', 500],
+	['transport', 300],
+	['insurance', 200],
+	['debt', 250],
+	['other', 0],
+] as const;
+---
+
+<CalcForm id="ef-form" lang={lang} strings={s}>
+	<fieldset class="ef-set">
+		<legend>{s.essentialsTitle}</legend>
+		<p class="hint muted small">{s.essentialsHint}</p>
+		<div class="field-grid">
+			{items.map(([k, v]) => <NumberField id={`ef-${k}`} name={k} label={s[k]} value={v} min={0} max={10000000} prefix="currency" />)}
+		</div>
+	</fieldset>
+	<div class="field-grid" style="margin-top:16px">
+		<NumberField id="ef-months" name="months" label={s.months} hint={s.monthsHint} value={6} min={1} max={24} integer suffix={c.months} />
+		<NumberField id="ef-current" name="current" label={s.current} value={3000} min={0} max={100000000} prefix="currency" />
+		<NumberField id="ef-saving" name="saving" label={s.saving} value={500} min={0} max={10000000} prefix="currency" />
+		<CurrencyField id="ef-currency" lang={lang} />
+	</div>
+	<details class="calc-advanced">
+		<summary>{c.more}</summary>
+		<div class="field-grid">
+			<NumberField id="ef-rate" name="rate" label={s.rate} value={4} min={0} max={20} suffix="%" />
+		</div>
+	</details>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.target} out="target" />
+			<Stat label={s.monthlyTotal} out="monthly" />
+			<Stat label={s.gap} out="gap" />
+			<Stat label={s.time} out="time" />
+		</div>
+		<p class="muted small calc-note" data-out="summary"></p>
+
+		<h3>{s.chartTitle}</h3>
+		<div class="legend">
+			<span><i style="background:var(--chart-a)"></i>{s.balance}</span>
+			<span><i style="background:var(--chart-c)"></i>{s.targetLine}</span>
+		</div>
+		<div class="chart" data-out="chart" role="img" aria-label={s.chartTitle}></div>
+
+		<h3>{s.coverTitle}</h3>
+		<div class="table-scroll">
+			<table class="data">
+				<thead><tr><th scope="col">{s.coverCol}</th><th scope="col">{s.targetCol}</th><th scope="col">{s.timeCol}</th></tr></thead>
+				<tbody data-out="rows"></tbody>
+			</table>
+		</div>
+	</Fragment>
+</CalcForm>
+
+<style>
+	.ef-set {
+		border: 0;
+		padding: 0;
+		margin: 0;
+		min-width: 0;
+	}
+	.ef-set legend {
+		font-weight: 600;
+		padding: 0;
+	}
+	.ef-set .hint {
+		margin: 2px 0 12px;
+	}
+</style>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { lineChart } from '../../lib/charts';
+	import { formatDuration } from '../../i18n/calc';
+	import { calculate } from './calc';
+	import type { FundStrings } from './i18n';
+
+	const COSTS = ['housing', 'utilities', 'food', 'transport', 'insurance', 'debt', 'other'] as const;
+	const NUM = [...COSTS, 'months', 'current', 'saving', 'rate'] as const;
+	initCalculator<(typeof NUM)[number], FundStrings>({
+		formId: 'ef-form',
+		numeric: NUM,
+		update(v, { fmt, strings: s, common, out }) {
+			const months = Math.round(v.months);
+			const input = { essentials: COSTS.map((k) => v[k]), months, current: v.current, monthlySaving: v.saving, rate: v.rate };
+			const r = calculate(input);
+			out('target').textContent = fmt.money(r.target);
+			out('monthly').textContent = fmt.money(r.monthlyEssentials);
+			out('gap').textContent = fmt.money(r.gap);
+			out('time').textContent = r.monthsToGoal === 0 ? s.done : r.monthsToGoal === null ? s.never : formatDuration(r.monthsToGoal);
+			out('summary').textContent =
+				r.monthsToGoal && r.monthsToGoal > 0
+					? s.summary
+							.replace('{months}', String(months))
+							.replace('{monthly}', fmt.money(r.monthlyEssentials))
+							.replace('{saving}', fmt.money(v.saving))
+							.replace('{time}', formatDuration(r.monthsToGoal))
+					: '';
+			const path = r.path.length > 1 ? r.path : [r.path[0]!, r.path[0]!];
+			lineChart(out('chart'), {
+				xs: path.map((_, i) => i),
+				xName: common.month,
+				compact: fmt.compact,
+				full: fmt.money,
+				series: [
+					{ label: s.balance, color: 'var(--chart-a)', values: path },
+					{ label: s.targetLine, color: 'var(--chart-c)', values: path.map(() => r.target), dashed: true },
+				],
+			});
+			renderRows(
+				out('rows'),
+				[3, 6, 9, 12].map((m) => {
+					const x = calculate({ ...input, months: m });
+					return [`${m}${m === months ? ' ←' : ''}`, fmt.money(x.target), x.monthsToGoal === 0 ? '✓' : x.monthsToGoal === null ? '–' : formatDuration(x.monthsToGoal)];
+				}),
+			);
+		},
+	});
+</script>

@@ -1,0 +1,137 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import SelectField from '../../components/calc/SelectField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const c = calcStrings(lang);
+---
+
+<CalcForm id="cc-form" lang={lang} strings={s}>
+	<div class="field-grid">
+		<NumberField id="cc-balance" name="balance" label={s.balance} value={5000} min={1} max={10000000} prefix="currency" />
+		<NumberField id="cc-apr" name="apr" label={s.apr} value={22} min={0} max={100} suffix="%" />
+		<SelectField
+			id="cc-mode"
+			name="mode"
+			label={s.mode}
+			value="payment"
+			options={[
+				{ value: 'payment', label: s.modePayment },
+				{ value: 'months', label: s.modeMonths },
+			]}
+		/>
+		<div data-show="payment"><NumberField id="cc-payment" name="payment" label={s.payment} value={200} min={1} max={10000000} prefix="currency" /></div>
+		<div data-show="months" hidden><NumberField id="cc-months" name="months" label={s.months} value={24} min={1} max={360} integer suffix={s.monthsUnit} /></div>
+		<CurrencyField id="cc-currency" lang={lang} />
+	</div>
+	<details class="calc-advanced">
+		<summary>{c.more}</summary>
+		<div class="field-grid">
+			<NumberField id="cc-minpct" name="minpct" label={s.minPct} hint={s.minPctHint} value={1} min={0} max={20} suffix="%" />
+			<NumberField id="cc-floor" name="floor" label={s.minFloor} value={25} min={0} max={10000} prefix="currency" />
+		</div>
+	</details>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.time} out="time" />
+			<Stat label={s.needed} out="payment" />
+			<Stat label={s.interest} out="interest" />
+			<Stat label={s.total} out="total" />
+		</div>
+		<p class="calc-callout warn" data-out="vsmin"></p>
+		<p class="muted small calc-note" data-out="tip"></p>
+
+		<h3>{s.chartTitle}</h3>
+		<div class="legend">
+			<span><i style="background:var(--chart-a)"></i>{s.yourPlan}</span>
+			<span><i style="background:var(--chart-c)"></i>{s.minimums}</span>
+		</div>
+		<div class="chart" data-out="chart" role="img" aria-label={s.chartTitle}></div>
+
+		<h3>{s.optionsTitle}</h3>
+		<div class="table-scroll">
+			<table class="data">
+				<thead><tr><th scope="col">{s.paymentCol}</th><th scope="col">{s.timeCol}</th><th scope="col">{s.interestCol}</th></tr></thead>
+				<tbody data-out="rows"></tbody>
+			</table>
+		</div>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { lineChart } from '../../lib/charts';
+	import { formatDuration } from '../../i18n/calc';
+	import { fixedPayment, minimumPayments, paymentForMonths } from './calc';
+	import type { CardStrings } from './i18n';
+
+	const form = document.getElementById('cc-form') as HTMLFormElement;
+	const mode = document.getElementById('cc-mode') as HTMLSelectElement;
+	const showMode = () => form.querySelectorAll<HTMLElement>('[data-show]').forEach((el) => (el.hidden = el.dataset.show !== mode.value));
+	mode.addEventListener('input', showMode);
+
+	const NUM = ['balance', 'apr', 'payment', 'months', 'minpct', 'floor'] as const;
+	initCalculator<(typeof NUM)[number], CardStrings>({
+		formId: 'cc-form',
+		numeric: NUM,
+		update(v, { fmt, strings: s, common, out }) {
+			showMode();
+			const pay = mode.value === 'months' ? paymentForMonths(v.balance, v.apr, Math.round(v.months)) : v.payment;
+			const plan = fixedPayment(v.balance, v.apr, pay);
+			const min = minimumPayments(v.balance, v.apr, v.minpct, v.floor);
+			out('time').textContent = plan.months === null ? s.never : formatDuration(plan.months);
+			out('payment').textContent = fmt.money2(pay);
+			out('interest').textContent = plan.months === null ? '–' : fmt.money(plan.totalInterest);
+			out('total').textContent = plan.months === null ? '–' : fmt.money(plan.totalPaid);
+			const vs = out('vsmin');
+			if (min.months === null) {
+				vs.hidden = true;
+			} else {
+				vs.hidden = false;
+				const extra = min.totalInterest - plan.totalInterest;
+				vs.textContent = (plan.months !== null && extra > 1 ? s.vsMin : s.vsMinBetter)
+					.replace('{first}', fmt.money2(min.firstPayment))
+					.replace('{time}', formatDuration(min.months))
+					.replace('{interest}', fmt.money(min.totalInterest))
+					.replace('{saved}', fmt.money(extra));
+			}
+			const steady = fixedPayment(v.balance, v.apr, min.firstPayment);
+			out('tip').textContent =
+				steady.months !== null && min.months !== null && steady.months < min.months
+					? s.tip.replace('{first}', fmt.money2(min.firstPayment)).replace('{time}', formatDuration(steady.months)).replace('{interest}', fmt.money(steady.totalInterest))
+					: '';
+			const len = Math.min(Math.max(plan.balances.length, min.balances.length), 12 * 40 + 1);
+			const fit = (b: number[]) => Array.from({ length: len }, (_, i) => (i < b.length ? b[i]! : 0));
+			lineChart(out('chart'), {
+				xs: Array.from({ length: len }, (_, i) => i),
+				xName: common.month,
+				compact: fmt.compact,
+				full: fmt.money,
+				series: [
+					{ label: s.yourPlan, color: 'var(--chart-a)', values: fit(plan.balances) },
+					{ label: s.minimums, color: 'var(--chart-c)', values: fit(min.balances), dashed: true },
+				],
+			});
+			const base = Math.max(25, Math.ceil(v.balance / 100 / 25) * 25);
+			const opts = [...new Set([base, base * 1.5, base * 2, base * 3, base * 4, base * 6, Math.round(pay * 100) / 100].map((x) => Math.round(x)))].sort((a, b) => a - b);
+			renderRows(
+				out('rows'),
+				opts.map((p) => {
+					const r = fixedPayment(v.balance, v.apr, p);
+					return [`${fmt.money(p)}${Math.abs(p - pay) < 0.5 ? ' ←' : ''}`, r.months === null ? s.never.split(' — ')[0]! : formatDuration(r.months), r.months === null ? '–' : fmt.money(r.totalInterest)];
+				}),
+			);
+		},
+	});
+</script>

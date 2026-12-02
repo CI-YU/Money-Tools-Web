@@ -225,6 +225,102 @@ export const TOOLS: ToolEntry[] = [
 			},
 		},
 	},
+	{
+		id: 'credit-card-payoff',
+		category: 'personal-finance',
+		icon: '💳',
+		updated: '2026-12-04',
+		related: ['debt-payoff', 'loan-payment', 'emergency-fund'],
+		locales: {
+			en: {
+				slug: 'credit-card-payoff-calculator',
+				title: 'Credit Card Payoff Calculator',
+				name: 'Credit card payoff',
+				description:
+					'See how long it takes to pay off a credit card and the interest you pay, with a fixed payment or target date, compared with minimum payments.',
+			},
+		},
+	},
+	{
+		id: 'retirement',
+		category: 'personal-finance',
+		icon: '🏖️',
+		updated: '2026-12-04',
+		related: ['fire', 'compound-interest', 'inflation'],
+		locales: {
+			en: {
+				slug: 'retirement-calculator',
+				title: 'Retirement Savings Calculator',
+				name: 'Retirement savings',
+				description:
+					'Project your retirement savings and the yearly income they could provide, in future money and today’s money, with contributions, returns and inflation.',
+			},
+		},
+	},
+	{
+		id: 'inflation',
+		category: 'personal-finance',
+		icon: '📉',
+		updated: '2026-12-04',
+		related: ['retirement', 'savings-goal', 'compound-interest'],
+		locales: {
+			en: {
+				slug: 'inflation-calculator',
+				title: 'Inflation Calculator: Future Cost & Purchasing Power',
+				name: 'Inflation',
+				description:
+					'See what today’s prices will cost in the future and how inflation erodes the purchasing power of cash, plus your real return after inflation.',
+			},
+		},
+	},
+	{
+		id: 'emergency-fund',
+		category: 'personal-finance',
+		icon: '🛟',
+		updated: '2026-12-04',
+		related: ['savings-goal', 'credit-card-payoff', 'debt-payoff'],
+		locales: {
+			en: {
+				slug: 'emergency-fund-calculator',
+				title: 'Emergency Fund Calculator',
+				name: 'Emergency fund',
+				description:
+					'How big should your emergency fund be? Add up essential monthly costs, choose months of cover and see how long it takes to build.',
+			},
+		},
+	},
+	{
+		id: 'break-even',
+		category: 'freelance',
+		icon: '⚖️',
+		updated: '2026-12-04',
+		related: ['profit-margin', 'freelance-hourly-rate', 'vat'],
+		locales: {
+			en: {
+				slug: 'break-even-calculator',
+				title: 'Break-Even Calculator',
+				name: 'Break-even',
+				description:
+					'Find the units and revenue you need each month to cover fixed and variable costs, and how many sales hit your profit target.',
+			},
+		},
+	},
+	{
+		id: 'invoice-generator',
+		category: 'freelance',
+		icon: '📄',
+		updated: '2026-12-04',
+		related: ['freelance-hourly-rate', 'vat', 'profit-margin'],
+		locales: {
+			en: {
+				slug: 'invoice-generator',
+				title: 'Free Invoice Generator (PDF)',
+				name: 'Invoice generator',
+				description:
+					'Create a professional invoice in your browser and save it as a PDF. Line items, tax and discount — no sign-up, nothing uploaded.',
+			},
+		},
+	},
 ];
 
 export const toolsFor = (lang: Locale) => TOOLS.filter((tool) => tool.locales[lang]);

@@ -1,0 +1,109 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+---
+
+<CalcForm id="be-form" lang={lang} strings={s}>
+	<div class="field-grid">
+		<NumberField id="be-fixed" name="fixed" label={s.fixed} hint={s.fixedHint} value={4000} min={0} max={1000000000} prefix="currency" />
+		<NumberField id="be-price" name="price" label={s.price} hint={s.priceHint} value={80} min={0} max={100000000} prefix="currency" />
+		<NumberField id="be-variable" name="variable" label={s.variable} hint={s.variableHint} value={30} min={0} max={100000000} prefix="currency" />
+		<NumberField id="be-target" name="target" label={s.target} value={2000} min={0} max={1000000000} prefix="currency" />
+		<CurrencyField id="be-currency" lang={lang} />
+	</div>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.units} out="units" />
+			<Stat label={s.revenue} out="revenue" />
+			<Stat label={s.contribution} out="contribution" />
+			<Stat label={s.unitsTarget} out="unitsTarget" />
+		</div>
+		<p class="calc-callout" data-out="summary"></p>
+
+		<h3>{s.chartTitle}</h3>
+		<div class="legend">
+			<span><i style="background:var(--chart-a)"></i>{s.revenueLine}</span>
+			<span><i style="background:var(--chart-c)"></i>{s.costLine}</span>
+		</div>
+		<div class="chart" data-out="chart" role="img" aria-label={s.chartTitle}></div>
+
+		<h3>{s.priceTitle}</h3>
+		<div class="table-scroll">
+			<table class="data">
+				<thead><tr><th scope="col">{s.priceCol}</th><th scope="col">{s.unitsCol}</th></tr></thead>
+				<tbody data-out="rows"></tbody>
+			</table>
+		</div>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { lineChart } from '../../lib/charts';
+	import { calculate } from './calc';
+	import type { BreakEvenStrings } from './i18n';
+
+	initCalculator<'fixed' | 'price' | 'variable' | 'target', BreakEvenStrings>({
+		formId: 'be-form',
+		numeric: ['fixed', 'price', 'variable', 'target'],
+		update(v, { fmt, strings: s, out }) {
+			const input = { fixed: v.fixed, price: v.price, variable: v.variable, targetProfit: v.target };
+			const r = calculate(input);
+			const sum = out('summary');
+			const unitsFmt = (n: number) => fmt.num(Math.ceil(n - 1e-9), 0);
+			if (r.units === null) {
+				['units', 'revenue', 'unitsTarget'].forEach((k) => (out(k).textContent = '–'));
+				out('contribution').textContent = fmt.money2(r.contribution);
+				sum.textContent = s.impossible;
+				sum.classList.add('warn');
+				out('chart').innerHTML = '';
+			} else {
+				sum.classList.remove('warn');
+				out('units').textContent = unitsFmt(r.units);
+				out('revenue').textContent = fmt.money(r.revenue!);
+				out('contribution').textContent = fmt.money2(r.contribution);
+				out('unitsTarget').textContent = unitsFmt(r.unitsForTarget!);
+				sum.textContent = s.summary
+					.replace('{contribution}', fmt.money2(r.contribution))
+					.replace('{margin}', fmt.pct(r.contributionMargin))
+					.replace('{units}', unitsFmt(r.units))
+					.replace('{revenue}', fmt.money(r.revenue!))
+					.replace('{unitsTarget}', unitsFmt(r.unitsForTarget!))
+					.replace('{revenueTarget}', fmt.money(r.revenueForTarget!))
+					.replace('{target}', fmt.money(v.target));
+				const maxUnits = Math.max(10, Math.ceil(Math.max(r.unitsForTarget!, r.units) * 1.3));
+				const step = Math.max(1, Math.ceil(maxUnits / 40));
+				const xs = Array.from({ length: Math.floor(maxUnits / step) + 1 }, (_, i) => i * step);
+				lineChart(out('chart'), {
+					xs,
+					xName: s.unitsAxis,
+					compact: fmt.compact,
+					full: fmt.money,
+					series: [
+						{ label: s.revenueLine, color: 'var(--chart-a)', values: xs.map((u) => u * v.price) },
+						{ label: s.costLine, color: 'var(--chart-c)', values: xs.map((u) => v.fixed + u * v.variable), dashed: true },
+					],
+				});
+			}
+			const prices = [0.75, 0.9, 1, 1.1, 1.25, 1.5].map((f) => Math.round(v.price * f * 100) / 100);
+			renderRows(
+				out('rows'),
+				prices.map((p) => {
+					const x = calculate({ ...input, price: p });
+					return [`${fmt.money2(p)}${p === v.price ? ' ←' : ''}`, x.units === null ? '–' : unitsFmt(x.units)];
+				}),
+			);
+		},
+	});
+</script>
