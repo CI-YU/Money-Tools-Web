@@ -38,7 +38,7 @@ export const TOOLS: ToolEntry[] = [
 		category: 'personal-finance',
 		icon: '📈',
 		updated: '2026-12-01',
-		related: [],
+		related: ['fire', 'mortgage-overpayment', 'rent-vs-buy'],
 		locales: {
 			en: {
 				slug: 'compound-interest-calculator',
@@ -46,6 +46,86 @@ export const TOOLS: ToolEntry[] = [
 				name: 'Compound interest',
 				description:
 					'Free compound interest calculator with monthly contributions, compounding frequency and inflation. See your balance year by year — runs privately in your browser.',
+			},
+		},
+	},
+	{
+		id: 'mortgage-overpayment',
+		category: 'personal-finance',
+		icon: '🏠',
+		updated: '2026-12-03',
+		related: ['rent-vs-buy', 'debt-payoff', 'compound-interest'],
+		locales: {
+			en: {
+				slug: 'mortgage-overpayment-calculator',
+				title: 'Mortgage Overpayment Calculator',
+				name: 'Mortgage overpayment',
+				description:
+					'See how much interest and time you save by overpaying your mortgage monthly, yearly or with a lump sum. Free, private, works with any currency.',
+			},
+		},
+	},
+	{
+		id: 'rent-vs-buy',
+		category: 'personal-finance',
+		icon: '🔑',
+		updated: '2026-12-03',
+		related: ['mortgage-overpayment', 'compound-interest', 'fire'],
+		locales: {
+			en: {
+				slug: 'rent-vs-buy-calculator',
+				title: 'Rent vs Buy Calculator',
+				name: 'Rent vs buy',
+				description:
+					'Should you rent or buy a home? Compare net worth over time with mortgage, taxes, maintenance, buying and selling costs, and investment returns.',
+			},
+		},
+	},
+	{
+		id: 'fire',
+		category: 'personal-finance',
+		icon: '🔥',
+		updated: '2026-12-03',
+		related: ['compound-interest', 'freelance-hourly-rate', 'debt-payoff'],
+		locales: {
+			en: {
+				slug: 'fire-calculator',
+				title: 'FIRE Calculator: When Can I Retire Early?',
+				name: 'FIRE / early retirement',
+				description:
+					'Find your FIRE number and how many years until financial independence based on income, spending, savings and the 4% rule. Free and private.',
+			},
+		},
+	},
+	{
+		id: 'debt-payoff',
+		category: 'personal-finance',
+		icon: '💳',
+		updated: '2026-12-03',
+		related: ['mortgage-overpayment', 'compound-interest', 'fire'],
+		locales: {
+			en: {
+				slug: 'debt-payoff-calculator',
+				title: 'Debt Payoff Calculator: Snowball vs Avalanche',
+				name: 'Debt payoff planner',
+				description:
+					'Plan your way out of credit card and loan debt. Compare debt snowball vs avalanche, see your debt-free date and the interest you save.',
+			},
+		},
+	},
+	{
+		id: 'freelance-hourly-rate',
+		category: 'freelance',
+		icon: '🧮',
+		updated: '2026-12-03',
+		related: ['fire', 'compound-interest', 'debt-payoff'],
+		locales: {
+			en: {
+				slug: 'hourly-rate-calculator',
+				title: 'Freelance Hourly Rate Calculator',
+				name: 'Freelance hourly rate',
+				description:
+					'Work out the minimum hourly and day rate to charge as a freelancer or contractor, from your target take-home pay, tax, expenses, time off and billable hours.',
 			},
 		},
 	},

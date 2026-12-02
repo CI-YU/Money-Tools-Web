@@ -1,0 +1,108 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const c = calcStrings(lang);
+---
+
+<CalcForm id="hr-form" lang={lang} strings={s}>
+	<div class="field-grid">
+		<NumberField id="hr-takehome" name="takehome" label={s.takeHome} hint={s.takeHomeHint} value={60000} min={0} max={100000000} prefix="currency" />
+		<NumberField id="hr-expenses" name="expenses" label={s.expenses} hint={s.expensesHint} value={10000} min={0} max={100000000} prefix="currency" />
+		<NumberField id="hr-tax" name="tax" label={s.taxRate} hint={s.taxHint} value={25} min={0} max={90} suffix="%" />
+		<NumberField id="hr-hours" name="hours" label={s.hoursPerWeek} value={40} min={1} max={100} suffix="h" />
+		<CurrencyField id="hr-currency" lang={lang} />
+	</div>
+	<details class="calc-advanced">
+		<summary>{c.more}</summary>
+		<div class="field-grid">
+			<NumberField id="hr-weeksoff" name="weeksoff" label={s.weeksOff} hint={s.weeksOffHint} value={6} min={0} max={51} />
+			<NumberField id="hr-billable" name="billable" label={s.billablePct} hint={s.billableHint} value={65} min={1} max={100} suffix="%" />
+			<NumberField id="hr-buffer" name="buffer" label={s.buffer} hint={s.bufferHint} value={10} min={0} max={100} suffix="%" />
+		</div>
+	</details>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.hourly} out="hourly" />
+			<Stat label={s.daily} out="daily" />
+			<Stat label={s.monthly} out="monthly" />
+			<Stat label={s.hours} out="hoursYear" />
+		</div>
+		<p class="muted small calc-note" data-out="summary"></p>
+
+		<h3>{s.splitTitle}</h3>
+		<div data-out="split"></div>
+
+		<h3>{s.billableTitle}</h3>
+		<div class="table-scroll">
+			<table class="data">
+				<thead>
+					<tr><th scope="col">{s.billableCol}</th><th scope="col">{s.hoursCol}</th><th scope="col">{s.rateCol}</th></tr>
+				</thead>
+				<tbody data-out="rows"></tbody>
+			</table>
+		</div>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { splitBar } from '../../lib/charts';
+	import { calculate } from './calc';
+	import type { RateStrings } from './i18n';
+
+	const NUM = ['takehome', 'expenses', 'tax', 'hours', 'weeksoff', 'billable', 'buffer'] as const;
+
+	initCalculator<(typeof NUM)[number], RateStrings>({
+		formId: 'hr-form',
+		numeric: NUM,
+		update(v, { fmt, strings: s, out }) {
+			const input = {
+				takeHome: v.takehome, expenses: v.expenses, taxRate: v.tax, weeksOff: v.weeksoff,
+				hoursPerWeek: v.hours, billablePct: v.billable, buffer: v.buffer,
+			};
+			const r = calculate(input);
+			const finite = Number.isFinite(r.hourly);
+			out('hourly').textContent = finite ? fmt.money2(r.hourly) : '–';
+			out('daily').textContent = finite ? fmt.money(r.daily) : '–';
+			out('monthly').textContent = fmt.money(r.monthlyRevenue);
+			out('hoursYear').textContent = fmt.num(r.billableHours, 0);
+			out('summary').textContent = finite
+				? s.summary
+						.replace('{takeHome}', fmt.money(v.takehome))
+						.replace('{revenue}', fmt.money(r.revenue))
+						.replace('{hours}', fmt.num(r.billableHours, 0))
+						.replace('{weeks}', String(r.workingWeeks))
+				: s.impossible;
+			splitBar(
+				out('split'),
+				[
+					{ label: s.partTakeHome, value: v.takehome, color: 'var(--chart-a)' },
+					{ label: s.partTax, value: r.tax, color: 'var(--chart-c)' },
+					{ label: s.partExpenses, value: v.expenses, color: 'var(--chart-b)' },
+					{ label: s.partBuffer, value: r.bufferAmount, color: 'var(--rule)' },
+				],
+				fmt.money,
+			);
+			const shares = [...new Set([40, 50, 60, 70, 80, 90, 100, Math.round(v.billable)])].sort((a, b) => a - b);
+			renderRows(
+				out('rows'),
+				shares.map((p) => {
+					const x = calculate({ ...input, billablePct: p });
+					return [`${p}%${p === Math.round(v.billable) ? ' ←' : ''}`, fmt.num(x.billableHours, 0), Number.isFinite(x.hourly) ? fmt.money2(x.hourly) : '–'];
+				}),
+			);
+		},
+	});
+</script>

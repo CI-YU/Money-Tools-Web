@@ -1,0 +1,31 @@
+---
+/**
+ * Wrapper for every calculator: <form> + JSON config for the client script
+ * + the shared "copy link / reset" actions. The tool's inputs and result
+ * markup go in the default slot; results area should be in slot "results".
+ */
+import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
+
+interface Props {
+	id: string;
+	lang: Locale;
+	/** Tool-specific strings the client script needs */
+	strings?: Record<string, unknown>;
+}
+const { id, lang, strings = {} } = Astro.props;
+const common = calcStrings(lang);
+const config = { common, strings, lang };
+---
+
+<form class="calc" id={id} novalidate>
+	<script type="application/json" data-calc-config set:html={JSON.stringify(config)} />
+	<slot />
+	<div class="results" aria-live="polite">
+		<slot name="results" />
+		<div class="calc-actions">
+			<button type="button" class="btn" data-action="copy">🔗 <span>{common.copyLink}</span></button>
+			<button type="button" class="btn" data-action="reset">↺ {common.reset}</button>
+		</div>
+	</div>
+</form>

@@ -1,0 +1,289 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import SelectField from '../../components/calc/SelectField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { DEFAULT_DEBTS, strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+---
+
+<CalcForm id="dp-form" lang={lang} strings={{ ...s, defaults: DEFAULT_DEBTS }}>
+	<fieldset class="debts" data-dynamic>
+		<legend>{s.debts}</legend>
+		<div class="debt-head" aria-hidden="true">
+			<span>{s.name}</span><span>{s.balance}</span><span>{s.apr}</span><span>{s.minPayment}</span><span></span>
+		</div>
+		<div data-debt-list></div>
+		<template data-debt-template>
+			<div class="debt-row">
+				<label class="debt-cell"><span class="cell-label">{s.name}</span><input data-k="name" type="text" maxlength="40" /></label>
+				<label class="debt-cell"><span class="cell-label">{s.balance}</span><span class="input-wrap"><span class="affix" data-currency-symbol>$</span><input data-k="balance" type="number" inputmode="decimal" min="0" max="100000000" step="any" /></span></label>
+				<label class="debt-cell"><span class="cell-label">{s.apr}</span><span class="input-wrap"><input data-k="apr" type="number" inputmode="decimal" min="0" max="100" step="any" /><span class="affix">%</span></span></label>
+				<label class="debt-cell"><span class="cell-label">{s.minPayment}</span><span class="input-wrap"><span class="affix" data-currency-symbol>$</span><input data-k="min" type="number" inputmode="decimal" min="0" max="10000000" step="any" /></span></label>
+				<button type="button" class="btn remove" data-remove aria-label={s.remove}>✕</button>
+			</div>
+		</template>
+		<button type="button" class="btn" data-add>{s.add}</button>
+	</fieldset>
+
+	<div class="field-grid" style="margin-top:16px">
+		<NumberField id="dp-extra" name="extra" label={s.extra} hint={s.extraHint} value={300} min={0} max={10000000} prefix="currency" />
+		<SelectField
+			id="dp-strategy"
+			name="strategy"
+			label={s.strategy}
+			value="avalanche"
+			options={[
+				{ value: 'avalanche', label: s.avalanche },
+				{ value: 'snowball', label: s.snowball },
+			]}
+		/>
+		<CurrencyField id="dp-currency" lang={lang} />
+	</div>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.debtFree} out="time" />
+			<Stat label={s.interest} out="interest" />
+			<Stat label={s.monthly} out="monthly" />
+		</div>
+		<p class="calc-callout" data-out="compare"></p>
+		<p class="muted small calc-note" data-out="minimum"></p>
+
+		<h3>{s.chartTitle}</h3>
+		<div class="legend">
+			<span><i style="background:var(--chart-a)"></i>{s.avalanche}</span>
+			<span><i style="background:var(--chart-b)"></i>{s.snowball}</span>
+			<span><i style="background:var(--chart-c)"></i>{s.minimumOnly}</span>
+		</div>
+		<div class="chart" data-out="chart" role="img" aria-label={s.chartTitle}></div>
+
+		<h3>{s.order}</h3>
+		<div class="table-scroll">
+			<table class="data">
+				<thead>
+					<tr><th scope="col">{s.name}</th><th scope="col">{s.balance}</th><th scope="col">{s.apr}</th><th scope="col">{s.paidOff}</th></tr>
+				</thead>
+				<tbody data-out="rows"></tbody>
+			</table>
+		</div>
+	</Fragment>
+</CalcForm>
+
+<style>
+	.debts {
+		border: 0;
+		padding: 0;
+		margin: 0;
+		min-width: 0;
+	}
+	.debts legend {
+		font-weight: 600;
+		font-size: 0.9rem;
+		margin-bottom: 8px;
+		padding: 0;
+	}
+	.debt-head,
+	.debt-list-grid,
+	:global(.debt-row) {
+		display: grid;
+		grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 0.8fr) minmax(0, 1fr) 40px;
+		gap: 8px;
+		align-items: end;
+	}
+	.debt-head {
+		font-size: 0.8rem;
+		font-weight: 600;
+		color: var(--ink-soft);
+		margin-bottom: 4px;
+	}
+	:global(.debt-row) {
+		margin-bottom: 8px;
+	}
+	:global(.debt-row .debt-cell) {
+		display: block;
+		min-width: 0;
+	}
+	:global(.debt-row .input-wrap input) {
+		width: 100%;
+	}
+	:global(.debt-row .cell-label) {
+		display: none;
+	}
+	:global(.debt-row input[data-k='name']) {
+		width: 100%;
+		border: 1px solid var(--rule);
+		border-radius: 8px;
+		background: var(--bg);
+		color: var(--ink);
+		font: inherit;
+		padding: 10px 12px;
+	}
+	:global(.debt-row .input-wrap) {
+		display: flex;
+	}
+	:global(.debt-row .remove) {
+		justify-content: center;
+		padding: 8px 0;
+		height: 44px;
+	}
+	:global(.debt-row input[aria-invalid='true']) {
+		color: var(--danger);
+	}
+	@media (max-width: 640px) {
+		.debt-head {
+			display: none;
+		}
+		:global(.debt-row) {
+			grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+			padding: 12px;
+			border: 1px solid var(--rule);
+			border-radius: 10px;
+		}
+		:global(.debt-row .cell-label) {
+			display: block;
+			font-size: 0.8rem;
+			font-weight: 600;
+			margin-bottom: 4px;
+		}
+		:global(.debt-row .debt-cell:first-child) {
+			grid-column: 1 / -1;
+		}
+		:global(.debt-row .remove) {
+			grid-column: 1 / -1;
+			height: auto;
+		}
+	}
+</style>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { lineChart } from '../../lib/charts';
+	import { formatDuration } from '../../i18n/calc';
+	import { parseDebts, plan, serialiseDebts, type Debt } from './calc';
+	import type { DebtStrings } from './i18n';
+
+	type S = DebtStrings & { defaults: Debt[] };
+	const form = document.getElementById('dp-form') as HTMLFormElement;
+	const cfg = JSON.parse(form.querySelector('[data-calc-config]')!.textContent!) as { strings: S };
+	const s = cfg.strings;
+	const list = form.querySelector<HTMLElement>('[data-debt-list]')!;
+	const tpl = form.querySelector<HTMLTemplateElement>('[data-debt-template]')!;
+	const DEFAULT_STR = serialiseDebts(s.defaults);
+	let calc: { update: () => void } | undefined;
+
+	function addRow(d: Debt) {
+		const row = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+		const set = (k: string, v: string | number) => ((row.querySelector(`[data-k="${k}"]`) as HTMLInputElement).value = String(v));
+		set('name', d.name);
+		set('balance', d.balance);
+		set('apr', d.apr);
+		set('min', d.minPayment);
+		row.querySelector('[data-remove]')!.addEventListener('click', () => {
+			row.remove();
+			calc?.update();
+		});
+		list.append(row);
+	}
+	function setRows(debts: Debt[]) {
+		list.innerHTML = '';
+		debts.forEach(addRow);
+	}
+	function readRows(): { debts: Debt[]; ok: boolean } {
+		let ok = true;
+		const debts = [...list.querySelectorAll<HTMLElement>('.debt-row')].map((row, i) => {
+			const val = (k: string) => {
+				const el = row.querySelector(`[data-k="${k}"]`) as HTMLInputElement;
+				const v = el.value.trim() === '' ? NaN : Number(el.value);
+				const good = Number.isFinite(v) && v >= Number(el.min) && v <= Number(el.max);
+				el.setAttribute('aria-invalid', good ? 'false' : 'true');
+				if (!good) ok = false;
+				return v;
+			};
+			const name = (row.querySelector('[data-k="name"]') as HTMLInputElement).value.trim() || `${s.newDebt} ${i + 1}`;
+			return { name, balance: val('balance'), apr: val('apr'), minPayment: val('min') };
+		});
+		return { debts, ok: ok && debts.length > 0 };
+	}
+
+	setRows(s.defaults);
+	form.querySelector('[data-add]')!.addEventListener('click', () => {
+		if (list.children.length >= 12) return;
+		addRow({ name: `${s.newDebt} ${list.children.length + 1}`, balance: 1000, apr: 15, minPayment: 50 });
+		calc?.update();
+	});
+
+	calc = initCalculator<'extra', S>({
+		formId: 'dp-form',
+		numeric: ['extra'],
+		extra: {
+			key: 'd',
+			get: () => {
+				const str = serialiseDebts(readRows().debts);
+				return str === DEFAULT_STR ? '' : str;
+			},
+			set: (v) => {
+				const d = parseDebts(v);
+				if (d.length) setRows(d);
+			},
+			reset: () => setRows(s.defaults),
+			valid: () => readRows().ok,
+		},
+		update(v, { fmt, out, select, common }) {
+			const { debts } = readRows();
+			const strategy = select('strategy') === 'snowball' ? 'snowball' : 'avalanche';
+			const a = plan(debts, v.extra, 'avalanche');
+			const sb = plan(debts, v.extra, 'snowball');
+			const min = plan(debts, 0, 'minimum');
+			const chosen = strategy === 'avalanche' ? a : sb;
+			out('time').textContent = chosen.months === null ? s.never : formatDuration(chosen.months);
+			out('interest').textContent = chosen.months === null ? '–' : fmt.money(chosen.totalInterest);
+			out('monthly').textContent = fmt.money(debts.reduce((t, d) => t + d.minPayment, 0) + v.extra);
+
+			const cmp = out('compare');
+			if (a.months === null || sb.months === null) {
+				cmp.textContent = s.never;
+				cmp.classList.add('warn');
+			} else {
+				cmp.classList.remove('warn');
+				const diff = sb.totalInterest - a.totalInterest;
+				cmp.textContent =
+					diff < 1
+						? s.same
+						: s.compare.replace('{better}', s.avalanche).replace('{amount}', fmt.money(diff)).replace('{worse}', s.snowball);
+			}
+			out('minimum').textContent =
+				min.months === null
+					? s.vsMinimumNever
+					: s.vsMinimum.replace('{time}', formatDuration(min.months)).replace('{interest}', fmt.money(min.totalInterest));
+
+			const len = Math.max(a.balances.length, sb.balances.length, min.months === null ? 0 : min.balances.length);
+			const cap = Math.min(len, 12 * 60);
+			const fit = (b: number[]) => Array.from({ length: cap }, (_, i) => b[i] ?? 0);
+			lineChart(out('chart'), {
+				xs: Array.from({ length: cap }, (_, i) => i),
+				xName: common.month,
+				compact: fmt.compact,
+				full: fmt.money,
+				series: [
+					{ label: s.avalanche, color: 'var(--chart-a)', values: fit(a.balances) },
+					{ label: s.snowball, color: 'var(--chart-b)', values: fit(sb.balances), dashed: true },
+					{ label: s.minimumOnly, color: 'var(--chart-c)', values: fit(min.balances) },
+				],
+			});
+
+			const order = debts.map((d, i) => ({ d, m: chosen.payoffMonth[i] ?? null })).sort((x, y) => (x.m ?? 1e9) - (y.m ?? 1e9));
+			renderRows(
+				out('rows'),
+				order.map(({ d, m }) => [d.name, fmt.money(d.balance), fmt.pct(d.apr, 2), m === null ? '–' : `${s.monthsFromNow.replace('{n}', String(m))} (${formatDuration(m)})`]),
+			);
+		},
+	});
+</script>

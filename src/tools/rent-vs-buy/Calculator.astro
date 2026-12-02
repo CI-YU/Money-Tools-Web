@@ -1,0 +1,131 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
+import { MAX_YEARS } from './calc';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const c = calcStrings(lang);
+---
+
+<CalcForm id="rb-form" lang={lang} strings={s}>
+	<div class="field-grid">
+		<NumberField id="rb-price" name="price" label={s.price} value={400000} min={1000} max={100000000} prefix="currency" />
+		<NumberField id="rb-down" name="down" label={s.downPct} value={20} min={0} max={100} suffix="%" />
+		<NumberField id="rb-rate" name="rate" label={s.rate} value={6.5} min={0} max={30} suffix="%" />
+		<NumberField id="rb-rent" name="rent" label={s.rent} value={2200} min={0} max={10000000} prefix="currency" />
+		<NumberField id="rb-years" name="years" label={s.years} value={10} min={1} max={MAX_YEARS} integer suffix={c.years} />
+		<CurrencyField id="rb-currency" lang={lang} />
+	</div>
+	<details class="calc-advanced">
+		<summary>{c.more}</summary>
+		<div class="field-grid">
+			<NumberField id="rb-term" name="term" label={s.termYears} value={30} min={1} max={50} integer suffix={c.years} />
+			<NumberField id="rb-tax" name="tax" label={s.propertyTaxPct} hint={s.propertyTaxHint} value={1.1} min={0} max={10} suffix="%" />
+			<NumberField id="rb-maint" name="maint" label={s.maintenancePct} hint={s.maintenanceHint} value={1} min={0} max={10} suffix="%" />
+			<NumberField id="rb-ins" name="ins" label={s.insurance} value={1500} min={0} max={1000000} prefix="currency" />
+			<NumberField id="rb-hoa" name="hoa" label={s.otherMonthly} value={0} min={0} max={1000000} prefix="currency" />
+			<NumberField id="rb-app" name="app" label={s.appreciation} hint={s.appreciationHint} value={3.5} min={-20} max={30} suffix="%" />
+			<NumberField id="rb-buycost" name="buycost" label={s.buyCostPct} hint={s.buyCostHint} value={3} min={0} max={30} suffix="%" />
+			<NumberField id="rb-sellcost" name="sellcost" label={s.sellCostPct} hint={s.sellCostHint} value={6} min={0} max={30} suffix="%" />
+			<NumberField id="rb-rentinc" name="rentinc" label={s.rentIncrease} hint={s.rentIncreaseHint} value={3.5} min={-20} max={30} suffix="%" />
+			<NumberField id="rb-ret" name="ret" label={s.investReturn} hint={s.investReturnHint} value={6} min={-20} max={30} suffix="%" />
+		</div>
+	</details>
+
+	<Fragment slot="results">
+		<p class="calc-callout" data-out="verdict"></p>
+		<div class="stat-row" style="margin-top:12px">
+			<Stat label={s.buyerNW} out="buyer" />
+			<Stat label={s.renterNW} out="renter" />
+			<Stat label={s.breakeven} out="breakeven" />
+		</div>
+		<p class="muted small calc-note" data-out="monthly"></p>
+
+		<h3>{s.chartTitle}</h3>
+		<div class="legend">
+			<span><i style="background:var(--chart-a)"></i>{s.buy}</span>
+			<span><i style="background:var(--chart-c)"></i>{s.rentLabel}</span>
+		</div>
+		<div class="chart" data-out="chart" role="img" aria-label={s.chartTitle}></div>
+
+		<details class="table-wrap">
+			<summary><h3>{s.table}</h3></summary>
+			<div class="table-scroll">
+				<table class="data">
+					<thead>
+						<tr>
+							<th scope="col">{c.year}</th>
+							<th scope="col">{s.buyerNW}</th>
+							<th scope="col">{s.renterNW}</th>
+							<th scope="col">{s.difference}</th>
+							<th scope="col">{s.homeValue}</th>
+						</tr>
+					</thead>
+					<tbody data-out="rows"></tbody>
+				</table>
+			</div>
+		</details>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { lineChart } from '../../lib/charts';
+	import { calculate } from './calc';
+	import type { RentBuyStrings } from './i18n';
+
+	const NUM = ['price', 'down', 'rate', 'rent', 'years', 'term', 'tax', 'maint', 'ins', 'hoa', 'app', 'buycost', 'sellcost', 'rentinc', 'ret'] as const;
+
+	initCalculator<(typeof NUM)[number], RentBuyStrings>({
+		formId: 'rb-form',
+		numeric: NUM,
+		update(v, { fmt, strings: s, common, out }) {
+			const r = calculate({
+				price: v.price, downPct: v.down, rate: v.rate, termYears: Math.round(v.term),
+				propertyTaxPct: v.tax, maintenancePct: v.maint, insurance: v.ins, otherMonthly: v.hoa,
+				appreciation: v.app, buyCostPct: v.buycost, sellCostPct: v.sellcost,
+				rent: v.rent, rentIncrease: v.rentinc, investReturn: v.ret, years: Math.round(v.years),
+			});
+			const years = String(r.rows.length);
+			const verdict = out('verdict');
+			const close = Math.abs(r.advantage) < Math.max(1000, r.renterNetWorth * 0.01);
+			verdict.textContent = close
+				? s.even.replace('{years}', years)
+				: (r.advantage > 0 ? s.buyAhead : s.rentAhead).replace('{amount}', fmt.money(Math.abs(r.advantage))).replace('{years}', years);
+			verdict.classList.toggle('warn', !close && r.advantage < 0);
+			out('buyer').textContent = fmt.money(r.buyerNetWorth);
+			out('renter').textContent = fmt.money(r.renterNetWorth);
+			out('breakeven').textContent = r.breakevenYear
+				? s.breakevenYears.replace('{n}', String(r.breakevenYear))
+				: s.breakevenNever.replace('{years}', years);
+			out('monthly').textContent = s.monthlyCompare
+				.replace('{own}', fmt.money(r.firstMonthOwnerCost))
+				.replace('{rent}', fmt.money(r.firstMonthRent))
+				.replace('{mortgage}', fmt.money(r.mortgagePayment))
+				.replace('{upfront}', fmt.money(r.upfront));
+			lineChart(out('chart'), {
+				xs: r.rows.map((row) => row.year),
+				xName: common.year,
+				compact: fmt.compact,
+				full: fmt.money,
+				series: [
+					{ label: s.buy, color: 'var(--chart-a)', values: r.rows.map((row) => row.buyerNetWorth) },
+					{ label: s.rentLabel, color: 'var(--chart-c)', values: r.rows.map((row) => row.renterNetWorth), dashed: true },
+				],
+			});
+			renderRows(
+				out('rows'),
+				r.rows.map((row) => [row.year, fmt.money(row.buyerNetWorth), fmt.money(row.renterNetWorth), fmt.money(row.buyerNetWorth - row.renterNetWorth), fmt.money(row.homeValue)]),
+			);
+		},
+	});
+</script>

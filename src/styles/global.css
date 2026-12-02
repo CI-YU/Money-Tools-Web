@@ -638,3 +638,104 @@ table.data thead th {
 	margin-right: 6px;
 	vertical-align: middle;
 }
+
+/* Shared calculator pieces */
+.calc-advanced {
+	margin-top: 16px;
+}
+
+.calc-advanced > summary {
+	cursor: pointer;
+	font-weight: 600;
+	color: var(--brand);
+	font-size: 0.9rem;
+	margin-bottom: 12px;
+}
+
+.calc-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin-top: 16px;
+}
+
+.calc-note {
+	margin: 12px 0 0;
+}
+
+.calc-callout {
+	margin: 16px 0 0;
+	padding: 12px 14px;
+	border-radius: 10px;
+	background: var(--brand-soft);
+	color: var(--ink);
+}
+
+.calc-callout.warn {
+	background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.chart {
+	width: 100%;
+	margin-top: 4px;
+}
+
+.chart svg {
+	display: block;
+	width: 100%;
+	height: auto;
+}
+
+.chart text {
+	fill: var(--ink-soft);
+	font-size: 11px;
+	font-family: var(--font);
+}
+
+.chart .grid {
+	stroke: var(--rule);
+	stroke-width: 1;
+}
+
+.chart .zero {
+	stroke: var(--ink-soft);
+	stroke-width: 1;
+}
+
+.chart .hit:hover {
+	fill: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.split-bar {
+	display: flex;
+	height: 22px;
+	border-radius: 6px;
+	overflow: hidden;
+	margin-top: 8px;
+}
+
+.split-bar span {
+	display: block;
+	height: 100%;
+}
+
+.split-legend {
+	list-style: none;
+	padding: 0;
+}
+
+.calc details.table-wrap {
+	margin-top: 8px;
+}
+
+.calc details.table-wrap > summary {
+	cursor: pointer;
+}
+
+.calc details.table-wrap > summary h3 {
+	display: inline;
+}
+
+.calc .input-wrap:has(input[aria-invalid='true']) {
+	border-color: var(--danger);
+}

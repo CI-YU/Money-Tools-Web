@@ -1,0 +1,113 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const c = calcStrings(lang);
+---
+
+<CalcForm id="mo-form" lang={lang} strings={s}>
+	<div class="field-grid">
+		<NumberField id="mo-balance" name="balance" label={s.balance} hint={s.balanceHint} value={250000} min={1000} max={100000000} prefix="currency" />
+		<NumberField id="mo-rate" name="rate" label={s.rate} value={6.5} min={0} max={30} suffix="%" />
+		<NumberField id="mo-years" name="years" label={s.years} value={30} min={1} max={50} integer suffix={c.years} />
+		<NumberField id="mo-extra" name="extra" label={s.extraMonthly} value={250} min={0} max={10000000} prefix="currency" />
+		<CurrencyField id="mo-currency" lang={lang} />
+	</div>
+	<details class="calc-advanced">
+		<summary>{c.more}</summary>
+		<div class="field-grid">
+			<NumberField id="mo-lump" name="lump" label={s.lumpSum} value={0} min={0} max={100000000} prefix="currency" />
+			<NumberField id="mo-yearly" name="yearly" label={s.extraYearly} value={0} min={0} max={100000000} prefix="currency" />
+		</div>
+	</details>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.interestSaved} out="saved" />
+			<Stat label={s.timeSaved} out="timeSaved" />
+			<Stat label={s.newTerm} out="newTerm" />
+			<Stat label={s.payment} out="payment" />
+		</div>
+		<p class="muted small calc-note" data-out="summary"></p>
+
+		<h3>{s.chartTitle}</h3>
+		<div class="legend">
+			<span><i style="background:var(--chart-c)"></i>{s.without}</span>
+			<span><i style="background:var(--chart-a)"></i>{s.with}</span>
+		</div>
+		<div class="chart" data-out="chart" role="img" aria-label={s.chartTitle}></div>
+
+		<details class="table-wrap">
+			<summary><h3>{s.table}</h3></summary>
+			<div class="table-scroll">
+				<table class="data">
+					<thead>
+						<tr>
+							<th scope="col">{c.year}</th>
+							<th scope="col">{s.balanceCol} · {s.without}</th>
+							<th scope="col">{s.balanceCol} · {s.with}</th>
+							<th scope="col">{s.interestPaid} · {s.with}</th>
+						</tr>
+					</thead>
+					<tbody data-out="rows"></tbody>
+				</table>
+			</div>
+		</details>
+		<p class="muted small calc-note">{s.limitNote}</p>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { lineChart } from '../../lib/charts';
+	import { formatDuration } from '../../i18n/calc';
+	import { calculate } from './calc';
+	import type { MortgageStrings } from './i18n';
+
+	initCalculator<'balance' | 'rate' | 'years' | 'extra' | 'lump' | 'yearly', MortgageStrings>({
+		formId: 'mo-form',
+		numeric: ['balance', 'rate', 'years', 'extra', 'lump', 'yearly'],
+		update(v, { fmt, strings: s, common, out }) {
+			const r = calculate({ balance: v.balance, rate: v.rate, years: Math.round(v.years), extraMonthly: v.extra, lumpSum: v.lump, extraYearly: v.yearly });
+			out('saved').textContent = fmt.money(r.interestSaved);
+			out('timeSaved').textContent = formatDuration(r.monthsSaved);
+			out('newTerm').textContent = formatDuration(r.over.months);
+			out('payment').textContent = fmt.money2(r.payment);
+			out('summary').textContent =
+				r.interestSaved > 0.5
+					? s.summary
+							.replace('{base}', fmt.money(r.base.totalInterest))
+							.replace('{over}', fmt.money(r.over.totalInterest))
+							.replace('{saved}', formatDuration(r.monthsSaved))
+					: s.summaryNone;
+			const years = r.base.yearEnd.length;
+			const xs = Array.from({ length: years + 1 }, (_, i) => i);
+			const pad = (arr: number[]) => [v.balance, ...arr, ...Array(Math.max(0, years - arr.length)).fill(0)].slice(0, years + 1);
+			const overStart = Math.max(0, v.balance - v.lump);
+			lineChart(out('chart'), {
+				xs,
+				xName: common.year,
+				compact: fmt.compact,
+				full: fmt.money,
+				series: [
+					{ label: s.without, color: 'var(--chart-c)', values: pad(r.base.yearEnd), dashed: true },
+					{ label: s.with, color: 'var(--chart-a)', values: [overStart, ...pad(r.over.yearEnd).slice(1)] },
+				],
+			});
+			renderRows(
+				out('rows'),
+				r.base.yearEnd.map((b, i) => [i + 1, fmt.money(b), fmt.money(r.over.yearEnd[i] ?? 0), fmt.money(r.over.yearInterest[i] ?? 0)]),
+			);
+		},
+	});
+</script>

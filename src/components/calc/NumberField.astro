@@ -1,0 +1,36 @@
+---
+interface Props {
+	id: string;
+	name: string;
+	label: string;
+	value: number;
+	min: number;
+	max: number;
+	step?: number | 'any';
+	/** 'currency' shows the selected currency symbol */
+	prefix?: 'currency' | string;
+	suffix?: string;
+	hint?: string;
+	integer?: boolean;
+}
+const { id, name, label, value, min, max, step = 'any', prefix, suffix, hint, integer = false } = Astro.props;
+---
+
+<div class="field">
+	<label for={id}>{label}</label>
+	<div class="input-wrap">
+		{prefix === 'currency' ? <span class="affix" data-currency-symbol>$</span> : prefix && <span class="affix">{prefix}</span>}
+		<input
+			id={id}
+			name={name}
+			type="number"
+			inputmode={integer ? 'numeric' : 'decimal'}
+			min={min}
+			max={max}
+			step={integer ? 1 : step}
+			value={value}
+		/>
+		{suffix && <span class="affix">{suffix}</span>}
+	</div>
+	{hint && <span class="hint">{hint}</span>}
+</div>

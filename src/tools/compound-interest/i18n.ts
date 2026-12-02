@@ -46,16 +46,4 @@ export type CompoundStrings = typeof en;
 const STRINGS: Partial<Record<Locale, CompoundStrings>> = { en };
 export const strings = (lang: Locale): CompoundStrings => STRINGS[lang] ?? en;
 
-/** Currencies offered in the picker, with the Intl locale used to format them. */
-export const CURRENCIES = [
-	{ code: 'USD', locale: 'en-US' },
-	{ code: 'EUR', locale: 'de-DE' },
-	{ code: 'GBP', locale: 'en-GB' },
-	{ code: 'CAD', locale: 'en-CA' },
-	{ code: 'AUD', locale: 'en-AU' },
-	{ code: 'INR', locale: 'en-IN' },
-	{ code: 'JPY', locale: 'ja-JP' },
-	{ code: 'CHF', locale: 'de-CH' },
-] as const;
-
-export const DEFAULT_CURRENCY: Partial<Record<Locale, string>> = { en: 'USD', de: 'EUR', es: 'EUR', fr: 'EUR', pt: 'BRL' };
+export { CURRENCIES, DEFAULT_CURRENCY } from '../../lib/currency';
