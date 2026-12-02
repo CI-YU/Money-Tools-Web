@@ -1,0 +1,122 @@
+import type { LocaleMeta } from '../registry';
+
+/** Spanish titles, descriptions and URL slugs. Never change a published slug. */
+const meta: LocaleMeta = {
+	categories: {
+		'personal-finance': 'finanzas-personales',
+		freelance: 'autonomos',
+		tax: 'impuestos',
+	},
+	tools: {
+		'compound-interest': {
+			slug: 'calculadora-interes-compuesto',
+			title: 'Calculadora de interés compuesto',
+			name: 'Interés compuesto',
+			description: 'Calculadora gratuita de interés compuesto con aportaciones mensuales, frecuencia de capitalización e inflación. Mira tu saldo año a año, de forma privada en tu navegador.',
+		},
+		'mortgage-overpayment': {
+			slug: 'calculadora-amortizacion-anticipada-hipoteca',
+			title: 'Calculadora de amortización anticipada de hipoteca',
+			name: 'Amortización anticipada',
+			description: 'Descubre cuántos intereses y cuánto tiempo ahorras amortizando tu hipoteca cada mes, cada año o con un pago único. Gratis, privada y válida para cualquier moneda.',
+		},
+		'rent-vs-buy': {
+			slug: 'calculadora-alquilar-o-comprar',
+			title: 'Calculadora: ¿alquilar o comprar vivienda?',
+			name: 'Alquilar o comprar',
+			description: '¿Te conviene alquilar o comprar una vivienda? Compara tu patrimonio a lo largo del tiempo con hipoteca, impuestos, mantenimiento, gastos de compraventa y rentabilidad de la inversión.',
+		},
+		'fire': {
+			slug: 'calculadora-fire-jubilacion-anticipada',
+			title: 'Calculadora FIRE: ¿cuándo puedo jubilarme antes?',
+			name: 'FIRE / jubilación anticipada',
+			description: 'Calcula tu número FIRE y cuántos años te faltan para la independencia financiera según tus ingresos, gastos, ahorros y la regla del 4 %. Gratis y privada.',
+		},
+		'debt-payoff': {
+			slug: 'calculadora-pagar-deudas',
+			title: 'Calculadora para pagar deudas: bola de nieve o avalancha',
+			name: 'Plan para salir de deudas',
+			description: 'Planifica cómo salir de las deudas de tarjetas y préstamos. Compara el método bola de nieve con el avalancha y descubre tu fecha sin deudas y los intereses que ahorras.',
+		},
+		'freelance-hourly-rate': {
+			slug: 'calculadora-tarifa-por-hora-autonomo',
+			title: 'Calculadora de tarifa por hora para autónomos',
+			name: 'Tarifa por hora de autónomo',
+			description: 'Calcula la tarifa mínima por hora y por día que debes cobrar como autónomo o freelance a partir del sueldo neto que buscas, impuestos, gastos, vacaciones y horas facturables.',
+		},
+		'loan-payment': {
+			slug: 'calculadora-prestamos',
+			title: 'Calculadora de cuota de préstamo',
+			name: 'Cuota de préstamo',
+			description: 'Calcula la cuota mensual, los intereses totales y el cuadro de amortización de cualquier préstamo a tipo fijo: personal, de estudios o para tu negocio. Gratis y privada.',
+		},
+		'car-loan': {
+			slug: 'calculadora-prestamo-coche',
+			title: 'Calculadora de préstamo para coche',
+			name: 'Préstamo de coche',
+			description: 'Estima la cuota mensual de tu coche con entrada, entrega de tu vehículo usado, impuestos y comisiones, y compara plazos de 24 a 84 meses.',
+		},
+		'savings-goal': {
+			slug: 'calculadora-objetivo-ahorro',
+			title: 'Calculadora de objetivo de ahorro',
+			name: 'Objetivo de ahorro',
+			description: '¿Cuánto necesitas ahorrar cada mes para alcanzar tu meta? Incluye tus ahorros actuales y los intereses, con un gráfico mes a mes.',
+		},
+		'salary-hourly': {
+			slug: 'calculadora-sueldo-por-hora',
+			title: 'Calculadora de sueldo anual a por hora',
+			name: 'Sueldo ↔ por hora',
+			description: 'Convierte tu sueldo entre por hora, por día, por semana, quincenal, mensual y anual. Ajusta las horas semanales y las semanas pagadas a tu trabajo.',
+		},
+		'profit-margin': {
+			slug: 'calculadora-margen-de-beneficio',
+			title: 'Calculadora de margen de beneficio y markup',
+			name: 'Margen y markup',
+			description: 'Calcula el margen de beneficio y el markup a partir del coste y el precio, o encuentra el precio para un margen objetivo. Incluye una tabla de conversión de margen a markup.',
+		},
+		'vat': {
+			slug: 'calculadora-iva',
+			title: 'Calculadora de IVA: añadir o quitar el IVA',
+			name: 'IVA / GST',
+			description: 'Añade o quita el IVA o GST a cualquier tipo, con los tipos generales de Reino Unido, países de la UE, Australia, Canadá, Japón, Singapur, India y más.',
+		},
+		'credit-card-payoff': {
+			slug: 'calculadora-pagar-tarjeta-de-credito',
+			title: 'Calculadora para pagar la tarjeta de crédito',
+			name: 'Pagar tarjeta de crédito',
+			description: 'Descubre cuánto tardas en saldar una tarjeta de crédito y cuántos intereses pagas, con una cuota fija o una fecha objetivo, frente al pago mínimo.',
+		},
+		'retirement': {
+			slug: 'calculadora-jubilacion',
+			title: 'Calculadora de ahorro para la jubilación',
+			name: 'Ahorro para la jubilación',
+			description: 'Proyecta tus ahorros para la jubilación y la renta anual que podrían darte, en dinero futuro y en dinero de hoy, con aportaciones, rentabilidad e inflación.',
+		},
+		'inflation': {
+			slug: 'calculadora-inflacion',
+			title: 'Calculadora de inflación: coste futuro y poder adquisitivo',
+			name: 'Inflación',
+			description: 'Descubre cuánto costarán en el futuro los precios de hoy y cómo la inflación reduce el poder adquisitivo del efectivo, además de tu rentabilidad real.',
+		},
+		'emergency-fund': {
+			slug: 'calculadora-fondo-de-emergencia',
+			title: 'Calculadora de fondo de emergencia',
+			name: 'Fondo de emergencia',
+			description: '¿De cuánto debería ser tu fondo de emergencia? Suma tus gastos mensuales esenciales, elige los meses de cobertura y mira cuánto tardas en reunirlo.',
+		},
+		'break-even': {
+			slug: 'calculadora-punto-de-equilibrio',
+			title: 'Calculadora de punto de equilibrio',
+			name: 'Punto de equilibrio',
+			description: 'Calcula las unidades y los ingresos que necesitas cada mes para cubrir costes fijos y variables, y cuántas ventas alcanzan tu objetivo de beneficio.',
+		},
+		'invoice-generator': {
+			slug: 'generador-de-facturas',
+			title: 'Generador de facturas gratis (PDF)',
+			name: 'Generador de facturas',
+			description: 'Crea una factura profesional en tu navegador y guárdala en PDF. Conceptos, impuestos y descuento, sin registro y sin subir nada.',
+		},
+	},
+};
+
+export default meta;

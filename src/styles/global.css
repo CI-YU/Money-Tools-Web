@@ -1014,3 +1014,33 @@ li {
 	font-weight: 700;
 	color: var(--ink);
 }
+
+/* Mobile header: brand + language on one row, categories as one scrollable row */
+@media (max-width: 640px) {
+	.header-inner {
+		gap: 0 12px;
+		padding-bottom: 0;
+	}
+	.header-inner .lang-menu {
+		margin-left: auto;
+	}
+	.header-inner nav {
+		order: 3;
+		flex: 1 0 100%;
+		margin-left: 0;
+		overflow-x: auto;
+		scrollbar-width: none;
+		margin-inline: -16px;
+		padding-inline: 16px;
+	}
+	.header-inner nav::-webkit-scrollbar {
+		display: none;
+	}
+	.site-header nav ul {
+		flex-wrap: nowrap;
+		white-space: nowrap;
+	}
+	.site-header nav li {
+		flex: none;
+	}
+}

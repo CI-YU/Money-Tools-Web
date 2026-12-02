@@ -4,10 +4,10 @@
  */
 export const LOCALES = {
 	en: { label: 'English', htmlLang: 'en', ogLocale: 'en_US', enabled: true },
-	de: { label: 'Deutsch', htmlLang: 'de', ogLocale: 'de_DE', enabled: false },
-	es: { label: 'Español', htmlLang: 'es', ogLocale: 'es_ES', enabled: false },
-	fr: { label: 'Français', htmlLang: 'fr', ogLocale: 'fr_FR', enabled: false },
-	pt: { label: 'Português', htmlLang: 'pt', ogLocale: 'pt_BR', enabled: false },
+	de: { label: 'Deutsch', htmlLang: 'de', ogLocale: 'de_DE', enabled: true },
+	es: { label: 'Español', htmlLang: 'es', ogLocale: 'es_ES', enabled: true },
+	fr: { label: 'Français', htmlLang: 'fr', ogLocale: 'fr_FR', enabled: true },
+	pt: { label: 'Português', htmlLang: 'pt', ogLocale: 'pt_BR', enabled: true },
 } as const;
 
 export type Locale = keyof typeof LOCALES;

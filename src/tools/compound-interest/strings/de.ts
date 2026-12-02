@@ -1,0 +1,40 @@
+import type { CompoundStrings } from '../i18n';
+
+const de: CompoundStrings = {
+	principal: 'Anfangskapital',
+	monthly: 'Monatliche Sparrate',
+	rate: 'Jährlicher Zinssatz',
+	rateHint: 'Erwartete Jahresrendite oder Sparzins',
+	years: 'Anlagedauer in Jahren',
+	frequency: 'Zinsgutschrift',
+	frequencies: {
+		annually: 'Jährlich',
+		semiannually: 'Halbjährlich',
+		quarterly: 'Vierteljährlich',
+		monthly: 'Monatlich',
+		daily: 'Täglich',
+	},
+	advanced: 'Weitere Optionen',
+	timing: 'Einzahlungen erfolgen am',
+	timingEnd: 'Ende jedes Monats',
+	timingStart: 'Anfang jedes Monats',
+	growth: 'Sparrate jährlich erhöhen um',
+	inflation: 'Inflationsrate',
+	inflationHint: 'Für den Wert „in heutigem Geld“',
+	finalBalance: 'Endkapital',
+	totalContributions: 'Einzahlungen gesamt',
+	totalInterest: 'Zinserträge gesamt',
+	realBalance: 'In heutigem Geld',
+	summary: 'Effektiver Jahreszins {apy}. Bei diesem Zinssatz verdoppelt sich dein Geld etwa alle {double} Jahre.',
+	summaryNoGrowth: 'Bei 0 % Zinsen wächst dein Guthaben nur um deine Einzahlungen.',
+	chartTitle: 'Guthaben pro Jahr',
+	legendContrib: 'Einzahlungen',
+	legendInterest: 'Zinsen',
+	table: 'Entwicklung Jahr für Jahr',
+	year: 'Jahr',
+	yearContrib: 'Eingezahlt',
+	yearInterest: 'Zinsen',
+	balance: 'Guthaben',
+};
+
+export default de;

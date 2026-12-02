@@ -1,0 +1,40 @@
+import type { CompoundStrings } from '../i18n';
+
+const fr: CompoundStrings = {
+	principal: 'Capital initial',
+	monthly: 'Versement mensuel',
+	rate: 'Taux d’intérêt annuel',
+	rateHint: 'Rendement annuel attendu ou taux du livret',
+	years: 'Durée de placement',
+	frequency: 'Fréquence de capitalisation',
+	frequencies: {
+		annually: 'Annuelle',
+		semiannually: 'Semestrielle',
+		quarterly: 'Trimestrielle',
+		monthly: 'Mensuelle',
+		daily: 'Quotidienne',
+	},
+	advanced: 'Plus d’options',
+	timing: 'Les versements sont effectués en',
+	timingEnd: 'Fin de mois',
+	timingStart: 'Début de mois',
+	growth: 'Augmenter les versements chaque année de',
+	inflation: 'Taux d’inflation',
+	inflationHint: 'Utilisé pour le montant « en euros d’aujourd’hui »',
+	finalBalance: 'Capital final',
+	totalContributions: 'Total des versements',
+	totalInterest: 'Total des intérêts gagnés',
+	realBalance: 'En valeur d’aujourd’hui',
+	summary: 'Taux annuel effectif {apy}. À ce taux, votre argent double environ tous les {double} ans.',
+	summaryNoGrowth: 'Avec un taux de 0 %, votre capital n’augmente que de vos versements.',
+	chartTitle: 'Capital par année',
+	legendContrib: 'Versements',
+	legendInterest: 'Intérêts',
+	table: 'Détail année par année',
+	year: 'Année',
+	yearContrib: 'Versé',
+	yearInterest: 'Intérêts',
+	balance: 'Capital',
+};
+
+export default fr;

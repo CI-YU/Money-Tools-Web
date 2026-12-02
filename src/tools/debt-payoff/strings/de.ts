@@ -1,0 +1,35 @@
+import type { DebtStrings } from '../i18n';
+
+const de: DebtStrings = {
+	debts: 'Deine Schulden',
+	name: 'Name',
+	balance: 'Restschuld',
+	apr: 'Effektiver Jahreszins',
+	minPayment: 'Mindestrate / Monat',
+	remove: 'Entfernen',
+	add: 'Schuld hinzufügen',
+	newDebt: 'Schuld',
+	extra: 'Zusätzlich pro Monat verfügbar',
+	extraHint: 'Zusätzlich zu allen Mindestraten',
+	strategy: 'Tilgungsreihenfolge anzeigen für',
+	avalanche: 'Lawine (höchster Zins zuerst)',
+	snowball: 'Schneeball (kleinste Schuld zuerst)',
+	minimumOnly: 'Nur Mindestraten',
+	debtFree: 'Schuldenfrei in',
+	interest: 'Zinsen gesamt',
+	monthly: 'Monatliche Rate gesamt',
+	vsMinimum: 'Nur mit den Mindestraten würdest du {time} brauchen und {interest} Zinsen zahlen.',
+	vsMinimumNever: 'Nur mit den Mindestraten würdest du diese Schulden nie loswerden – die Zinsen sind höher als die Raten.',
+	compare: '{better} spart {amount} Zinsen im Vergleich zu {worse}.',
+	same: 'Beide Methoden kosten hier gleich viel – sie tilgen in derselben Reihenfolge.',
+	never: 'Nie – die Raten decken die Zinsen nicht.',
+	chartTitle: 'Verbleibende Gesamtschulden',
+	order: 'Tilgungsreihenfolge',
+	paidOff: 'Abbezahlt',
+	monthsFromNow: 'Monat {n}',
+	invalidRow: 'Prüfe die Zahlen dieser Schuld',
+	noDebts: 'Füge mindestens eine Schuld hinzu.',
+	defaultNames: ['Kreditkarte', 'Autokredit', 'Ratenkredit'],
+};
+
+export default de;

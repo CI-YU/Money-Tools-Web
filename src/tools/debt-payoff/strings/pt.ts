@@ -1,0 +1,35 @@
+import type { DebtStrings } from '../i18n';
+
+const pt: DebtStrings = {
+	debts: 'Suas dívidas',
+	name: 'Nome',
+	balance: 'Saldo',
+	apr: 'Juros a.a.',
+	minPayment: 'Mínimo / mês',
+	remove: 'Remover',
+	add: 'Adicionar dívida',
+	newDebt: 'Dívida',
+	extra: 'Valor extra que você pode pagar por mês',
+	extraHint: 'Além de todos os pagamentos mínimos',
+	strategy: 'Mostrar ordem de quitação para',
+	avalanche: 'Avalanche (maior taxa primeiro)',
+	snowball: 'Bola de neve (menor saldo primeiro)',
+	minimumOnly: 'Só os mínimos',
+	debtFree: 'Livre das dívidas em',
+	interest: 'Total de juros',
+	monthly: 'Pagamento mensal total',
+	vsMinimum: 'Pagando só os mínimos levaria {time} e custaria {interest} em juros.',
+	vsMinimumNever: 'Pagando só os mínimos, essas dívidas nunca seriam quitadas — os juros são maiores que os pagamentos.',
+	compare: '{better} economiza {amount} em juros em comparação com {worse}.',
+	same: 'Os dois métodos custam o mesmo aqui — quitam as dívidas na mesma ordem.',
+	never: 'Nunca — os pagamentos não cobrem os juros.',
+	chartTitle: 'Dívida total restante',
+	order: 'Ordem de quitação',
+	paidOff: 'Quitada',
+	monthsFromNow: 'mês {n}',
+	invalidRow: 'Confira os números desta dívida',
+	noDebts: 'Adicione pelo menos uma dívida.',
+	defaultNames: ['Cartão de crédito', 'Financiamento do carro', 'Empréstimo pessoal'],
+};
+
+export default pt;

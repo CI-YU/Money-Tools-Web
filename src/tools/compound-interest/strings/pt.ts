@@ -1,0 +1,40 @@
+import type { CompoundStrings } from '../i18n';
+
+const pt: CompoundStrings = {
+	principal: 'Depósito inicial',
+	monthly: 'Aporte mensal',
+	rate: 'Taxa de juros anual',
+	rateHint: 'Rendimento anual esperado ou taxa da aplicação',
+	years: 'Prazo (anos)',
+	frequency: 'Frequência de capitalização',
+	frequencies: {
+		annually: 'Anual',
+		semiannually: 'Semestral',
+		quarterly: 'Trimestral',
+		monthly: 'Mensal',
+		daily: 'Diária',
+	},
+	advanced: 'Mais opções',
+	timing: 'Os aportes são feitos no',
+	timingEnd: 'Fim de cada mês',
+	timingStart: 'Início de cada mês',
+	growth: 'Aumentar os aportes a cada ano em',
+	inflation: 'Taxa de inflação',
+	inflationHint: 'Usada para o valor “em dinheiro de hoje”',
+	finalBalance: 'Saldo futuro',
+	totalContributions: 'Total aportado',
+	totalInterest: 'Total de juros ganhos',
+	realBalance: 'Em dinheiro de hoje',
+	summary: 'Taxa efetiva anual de {apy}. Com essa taxa, o dinheiro dobra a cada {double} anos, aproximadamente.',
+	summaryNoGrowth: 'Com uma taxa de 0%, seu saldo só cresce com o que você aporta.',
+	chartTitle: 'Saldo por ano',
+	legendContrib: 'Aportes',
+	legendInterest: 'Juros',
+	table: 'Evolução ano a ano',
+	year: 'Ano',
+	yearContrib: 'Aportado',
+	yearInterest: 'Juros',
+	balance: 'Saldo',
+};
+
+export default pt;

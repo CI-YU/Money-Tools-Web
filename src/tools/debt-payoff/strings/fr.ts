@@ -1,0 +1,35 @@
+import type { DebtStrings } from '../i18n';
+
+const fr: DebtStrings = {
+	debts: 'Vos dettes',
+	name: 'Nom',
+	balance: 'Solde',
+	apr: 'TAEG',
+	minPayment: 'Minimum / mois',
+	remove: 'Supprimer',
+	add: 'Ajouter une dette',
+	newDebt: 'Dette',
+	extra: 'Montant supplémentaire mensuel',
+	extraHint: 'En plus de tous les paiements minimums',
+	strategy: 'Afficher l’ordre de remboursement pour',
+	avalanche: 'Avalanche (TAEG le plus élevé d’abord)',
+	snowball: 'Boule de neige (plus petit solde d’abord)',
+	minimumOnly: 'Minimums seulement',
+	debtFree: 'Sans dette dans',
+	interest: 'Total des intérêts',
+	monthly: 'Paiement mensuel total',
+	vsMinimum: 'En ne payant que les minimums, il faudrait {time} et {interest} d’intérêts.',
+	vsMinimumNever: 'En ne payant que les minimums, ces dettes ne seraient jamais soldées : les intérêts dépassent les paiements.',
+	compare: 'La méthode {better} économise {amount} d’intérêts par rapport à la méthode {worse}.',
+	same: 'Les deux méthodes coûtent la même chose ici : elles remboursent dans le même ordre.',
+	never: 'Jamais : les paiements ne couvrent pas les intérêts.',
+	chartTitle: 'Dette totale restante',
+	order: 'Ordre de remboursement',
+	paidOff: 'Remboursée',
+	monthsFromNow: 'mois {n}',
+	invalidRow: 'Vérifiez les chiffres de cette dette',
+	noDebts: 'Ajoutez au moins une dette.',
+	defaultNames: ['Carte de crédit', 'Crédit auto', 'Prêt personnel'],
+};
+
+export default fr;

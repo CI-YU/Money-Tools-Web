@@ -1,0 +1,40 @@
+import type { CompoundStrings } from '../i18n';
+
+const es: CompoundStrings = {
+	principal: 'Depósito inicial',
+	monthly: 'Aportación mensual',
+	rate: 'Tipo de interés anual',
+	rateHint: 'Rentabilidad anual esperada o TAE del ahorro',
+	years: 'Años de crecimiento',
+	frequency: 'Frecuencia de capitalización',
+	frequencies: {
+		annually: 'Anual',
+		semiannually: 'Semestral',
+		quarterly: 'Trimestral',
+		monthly: 'Mensual',
+		daily: 'Diaria',
+	},
+	advanced: 'Más opciones',
+	timing: 'Las aportaciones se hacen al',
+	timingEnd: 'Final de cada mes',
+	timingStart: 'Principio de cada mes',
+	growth: 'Aumentar las aportaciones cada año un',
+	inflation: 'Tasa de inflación',
+	inflationHint: 'Se usa para la cifra «en dinero de hoy»',
+	finalBalance: 'Saldo futuro',
+	totalContributions: 'Aportaciones totales',
+	totalInterest: 'Intereses totales generados',
+	realBalance: 'En dinero de hoy',
+	summary: 'Tipo efectivo anual {apy}. A este ritmo, el dinero se duplica aproximadamente cada {double} años.',
+	summaryNoGrowth: 'Con un tipo del 0 %, tu saldo solo crece con lo que aportas.',
+	chartTitle: 'Saldo por año',
+	legendContrib: 'Aportaciones',
+	legendInterest: 'Intereses',
+	table: 'Desglose año a año',
+	year: 'Año',
+	yearContrib: 'Aportado',
+	yearInterest: 'Intereses',
+	balance: 'Saldo',
+};
+
+export default es;

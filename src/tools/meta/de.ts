@@ -1,0 +1,122 @@
+import type { LocaleMeta } from '../registry';
+
+/** Deutsche Titel, Beschreibungen und URL-Slugs. */
+const meta: LocaleMeta = {
+	categories: {
+		'personal-finance': 'private-finanzen',
+		freelance: 'freelancer',
+		tax: 'steuern',
+	},
+	tools: {
+		'compound-interest': {
+			slug: 'zinseszinsrechner',
+			title: 'Zinseszinsrechner',
+			name: 'Zinseszins',
+			description: 'Kostenloser Zinseszinsrechner mit monatlicher Sparrate, Zinsintervall und Inflation. Sieh dein Guthaben Jahr für Jahr – läuft privat in deinem Browser.',
+		},
+		'mortgage-overpayment': {
+			slug: 'sondertilgung-rechner',
+			title: 'Sondertilgungsrechner für die Baufinanzierung',
+			name: 'Sondertilgung',
+			description: 'Sieh, wie viel Zinsen und Zeit du sparst, wenn du deinen Immobilienkredit monatlich, jährlich oder per Einmalzahlung sondertilgst. Kostenlos, privat, mit jeder Währung.',
+		},
+		'rent-vs-buy': {
+			slug: 'mieten-oder-kaufen-rechner',
+			title: 'Mieten oder Kaufen Rechner',
+			name: 'Mieten oder kaufen',
+			description: 'Solltest du mieten oder kaufen? Vergleiche dein Vermögen über die Zeit mit Kredit, Grundsteuer, Instandhaltung, Kauf- und Verkaufskosten und Anlagerenditen.',
+		},
+		'fire': {
+			slug: 'fire-rechner',
+			title: 'FIRE-Rechner: Wann kann ich früher in Rente gehen?',
+			name: 'FIRE / Frührente',
+			description: 'Finde deine FIRE-Zahl und wie viele Jahre es bis zur finanziellen Unabhängigkeit dauert – basierend auf Einkommen, Ausgaben, Ersparnissen und der 4-%-Regel. Kostenlos und privat.',
+		},
+		'debt-payoff': {
+			slug: 'schulden-tilgungsrechner',
+			title: 'Schuldenrechner: Schneeball vs. Lawine',
+			name: 'Schuldentilgungsplan',
+			description: 'Plane deinen Weg aus Kreditkarten- und Kreditschulden. Vergleiche Schneeball- und Lawinenmethode, sieh dein schuldenfreies Datum und die gesparten Zinsen.',
+		},
+		'freelance-hourly-rate': {
+			slug: 'stundensatz-rechner',
+			title: 'Stundensatz-Rechner für Freelancer',
+			name: 'Freelancer-Stundensatz',
+			description: 'Berechne den Mindest-Stunden- und Tagessatz als Freelancer oder Selbstständiger – aus Wunsch-Nettoeinkommen, Steuern, Ausgaben, Urlaub und abrechenbaren Stunden.',
+		},
+		'loan-payment': {
+			slug: 'kreditrechner',
+			title: 'Kreditrechner: Monatliche Rate berechnen',
+			name: 'Kreditrate',
+			description: 'Berechne Monatsrate, Gesamtzinsen und Tilgungsplan für jeden Kredit mit festem Zins – Ratenkredit, Studienkredit oder Geschäftskredit. Kostenlos und privat.',
+		},
+		'car-loan': {
+			slug: 'autokredit-rechner',
+			title: 'Autokredit-Rechner',
+			name: 'Autokredit',
+			description: 'Schätze deine monatliche Autorate mit Anzahlung, Inzahlungnahme, Steuern und Gebühren und vergleiche Laufzeiten von 24 bis 84 Monaten nebeneinander.',
+		},
+		'savings-goal': {
+			slug: 'sparrechner',
+			title: 'Sparziel-Rechner',
+			name: 'Sparziel',
+			description: 'Wie viel musst du jeden Monat sparen, um dein Ziel zu erreichen? Mit vorhandenem Ersparten und Zinsen, inklusive Monat-für-Monat-Diagramm.',
+		},
+		'salary-hourly': {
+			slug: 'gehalt-stundenlohn-rechner',
+			title: 'Gehalt in Stundenlohn umrechnen',
+			name: 'Gehalt ↔ Stundenlohn',
+			description: 'Rechne dein Gehalt zwischen Stunden-, Tages-, Wochen-, Zweiwochen-, Monats- und Jahresbetrag um. Passe Wochenstunden und bezahlte Wochen an deinen Job an.',
+		},
+		'profit-margin': {
+			slug: 'gewinnmarge-rechner',
+			title: 'Gewinnmarge & Aufschlag berechnen',
+			name: 'Marge & Aufschlag',
+			description: 'Berechne Gewinnmarge und Aufschlag aus Kosten und Preis oder finde den Preis für eine Zielmarge. Mit Umrechnungstabelle von Marge zu Aufschlag.',
+		},
+		'vat': {
+			slug: 'mehrwertsteuer-rechner',
+			title: 'Mehrwertsteuerrechner: MwSt. hinzufügen oder herausrechnen',
+			name: 'MwSt. / USt.',
+			description: 'Mehrwertsteuer zu jedem Satz aufschlagen oder herausrechnen – mit Regelsätzen für Deutschland, Österreich, die Schweiz, weitere EU-Länder, Großbritannien, Australien, Kanada, Japan und mehr.',
+		},
+		'credit-card-payoff': {
+			slug: 'kreditkarte-abbezahlen-rechner',
+			title: 'Rechner: Kreditkartenschulden abbezahlen',
+			name: 'Kreditkarte abbezahlen',
+			description: 'Sieh, wie lange es dauert, eine Kreditkarte abzubezahlen, und wie viel Zinsen du zahlst – mit fester Rate oder Zieldatum, im Vergleich zur Mindestzahlung.',
+		},
+		'retirement': {
+			slug: 'rentenrechner',
+			title: 'Rentenrechner: Altersvorsorge planen',
+			name: 'Altersvorsorge',
+			description: 'Prognostiziere dein Vorsorgevermögen und das jährliche Einkommen daraus – in künftigem und heutigem Geld, mit Sparraten, Rendite und Inflation.',
+		},
+		'inflation': {
+			slug: 'inflationsrechner',
+			title: 'Inflationsrechner: Künftige Preise & Kaufkraft',
+			name: 'Inflation',
+			description: 'Sieh, was heutige Preise in Zukunft kosten und wie Inflation die Kaufkraft deines Geldes schmälert – plus deine reale Rendite nach Inflation.',
+		},
+		'emergency-fund': {
+			slug: 'notgroschen-rechner',
+			title: 'Notgroschen-Rechner',
+			name: 'Notgroschen',
+			description: 'Wie groß sollte dein Notgroschen sein? Addiere deine monatlichen Fixkosten, wähle die Anzahl der Monate und sieh, wie lange der Aufbau dauert.',
+		},
+		'break-even': {
+			slug: 'break-even-rechner',
+			title: 'Break-Even-Rechner',
+			name: 'Break-Even',
+			description: 'Finde heraus, wie viele Einheiten und wie viel Umsatz du pro Monat brauchst, um Fix- und variable Kosten zu decken – und wie viele Verkäufe dein Gewinnziel erreichen.',
+		},
+		'invoice-generator': {
+			slug: 'rechnung-erstellen',
+			title: 'Kostenloser Rechnungsgenerator (PDF)',
+			name: 'Rechnungsgenerator',
+			description: 'Erstelle eine professionelle Rechnung in deinem Browser und speichere sie als PDF. Positionen, Steuer und Rabatt – ohne Anmeldung, nichts wird hochgeladen.',
+		},
+	},
+};
+
+export default meta;

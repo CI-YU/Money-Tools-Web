@@ -1,0 +1,35 @@
+import type { DebtStrings } from '../i18n';
+
+const es: DebtStrings = {
+	debts: 'Tus deudas',
+	name: 'Nombre',
+	balance: 'Saldo',
+	apr: 'TAE',
+	minPayment: 'Mínimo / mes',
+	remove: 'Eliminar',
+	add: 'Añadir una deuda',
+	newDebt: 'Deuda',
+	extra: 'Extra que puedes pagar cada mes',
+	extraHint: 'Además de todos los pagos mínimos',
+	strategy: 'Mostrar el orden de pago para',
+	avalanche: 'Avalancha (primero la TAE más alta)',
+	snowball: 'Bola de nieve (primero el saldo más pequeño)',
+	minimumOnly: 'Solo mínimos',
+	debtFree: 'Sin deudas en',
+	interest: 'Intereses totales',
+	monthly: 'Pago mensual total',
+	vsMinimum: 'Pagando solo los mínimos tardarías {time} y pagarías {interest} en intereses.',
+	vsMinimumNever: 'Pagando solo los mínimos nunca saldarías estas deudas: los intereses superan los pagos.',
+	compare: '{better} ahorra {amount} en intereses frente a {worse}.',
+	same: 'Ambos métodos cuestan lo mismo aquí: saldan las deudas en el mismo orden.',
+	never: 'Nunca: los pagos no cubren los intereses.',
+	chartTitle: 'Deuda total pendiente',
+	order: 'Orden de pago',
+	paidOff: 'Saldada',
+	monthsFromNow: 'mes {n}',
+	invalidRow: 'Revisa los números de esta deuda',
+	noDebts: 'Añade al menos una deuda.',
+	defaultNames: ['Tarjeta de crédito', 'Préstamo del coche', 'Préstamo personal'],
+};
+
+export default es;

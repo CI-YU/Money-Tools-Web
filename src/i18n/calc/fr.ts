@@ -1,0 +1,25 @@
+import type { CalcStrings } from '../calc';
+
+/** Chaînes communes à tous les calculateurs (français). */
+const fr: CalcStrings = {
+	currency: 'Devise',
+	copyLink: 'Copier le lien vers ce résultat',
+	copied: 'Lien copié',
+	reset: 'Réinitialiser',
+	invalid: 'Saisissez un nombre entre {min} et {max}.',
+	staleNote: 'Corrigez le champ en surbrillance pour mettre à jour ces résultats.',
+	staleLabel: 'Pas à jour',
+	more: 'Plus d’options',
+	years: 'ans',
+	months: 'mois',
+	year: 'Année',
+	month: 'Mois',
+	never: 'Jamais',
+	duration: {
+		year: { one: '{n} an', other: '{n} ans' },
+		month: { one: '{n} mois', other: '{n} mois' },
+		join: ' et ',
+	},
+};
+
+export default fr;
