@@ -1,9 +1,14 @@
 ---
 /**
- * GA4 with Consent Mode v2 + AdSense loader.
- * - Consent defaults to "denied" in EEA/UK/CH; Google's certified CMP (enable
- *   "Privacy & messaging > European regulations" in AdSense) updates it.
- * - Nothing loads when the IDs are empty (local dev).
+ * GA4 (Google's standard gtag.js snippet, with Consent Mode v2 defaults) + AdSense loader.
+ *
+ * The snippet keeps Google's exact shape — loader <script> first, then an inline
+ * script with the literal measurement ID in gtag('config', 'G-…') — because
+ * Search Console's "Google Analytics" verification looks for that pattern.
+ *
+ * Consent defaults to "denied" in EEA/UK/CH; AdSense's published GDPR message
+ * (a Google-certified CMP) updates it when the visitor chooses.
+ * GA4 only loads in production builds so local dev doesn't pollute the data.
  */
 import { SITE, CONSENT_REQUIRED_REGIONS } from '../config/site';
 
@@ -12,39 +17,26 @@ interface Props {
 	lang: string;
 }
 const { contentGroup = 'other', lang } = Astro.props;
-// Only production builds report to GA4, so local dev doesn't pollute the data.
 const ga4Id = import.meta.env.PROD ? SITE.ga4Id : '';
 const adsenseClient = SITE.adsenseClient;
-const regions = CONSENT_REQUIRED_REGIONS;
+const j = (v: unknown) => JSON.stringify(v);
+
+const inline = `window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('consent', 'default', {ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'denied', region: ${j(CONSENT_REQUIRED_REGIONS)}, wait_for_update: 500});
+gtag('consent', 'default', {ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted', analytics_storage: 'granted'});
+window.__mtPage = {content_group: ${j(contentGroup)}, language: ${j(lang)}};
+${
+	ga4Id
+		? `gtag('js', new Date());
+gtag('config', '${ga4Id}', {content_group: ${j(contentGroup)}, language: ${j(lang)}});`
+		: ''
+}`;
 ---
 
-<script is:inline define:vars={{ ga4Id, regions, contentGroup, lang }}>
-	window.dataLayer = window.dataLayer || [];
-	function gtag() {
-		dataLayer.push(arguments);
-	}
-	window.gtag = gtag;
-	gtag('consent', 'default', {
-		ad_storage: 'denied',
-		ad_user_data: 'denied',
-		ad_personalization: 'denied',
-		analytics_storage: 'denied',
-		region: regions,
-		wait_for_update: 500,
-	});
-	gtag('consent', 'default', {
-		ad_storage: 'granted',
-		ad_user_data: 'granted',
-		ad_personalization: 'granted',
-		analytics_storage: 'granted',
-	});
-	window.__mtPage = { content_group: contentGroup, language: lang };
-	if (ga4Id) {
-		gtag('js', new Date());
-		gtag('config', ga4Id, { content_group: contentGroup, language: lang });
-	}
-</script>
+<!-- Google tag (gtag.js) -->
 {ga4Id && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`} />}
+<script is:inline set:html={inline} />
 {
 	adsenseClient && (
 		<script

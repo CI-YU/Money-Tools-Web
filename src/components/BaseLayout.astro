@@ -47,6 +47,7 @@ const xDefault = alternates.find((a) => a.lang === 'en') ?? alternates[0];
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<Analytics lang={lang} contentGroup={contentGroup} />
 		<title>{fullTitle}</title>
 		<meta name="description" content={description} />
 		<link rel="canonical" href={canonical} />
@@ -64,7 +65,6 @@ const xDefault = alternates.find((a) => a.lang === 'en') ?? alternates[0];
 		<meta name="twitter:card" content="summary" />
 		{SITE.gscVerification && <meta name="google-site-verification" content={SITE.gscVerification} />}
 		{jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
-		<Analytics lang={lang} contentGroup={contentGroup} />
 	</head>
 	<body>
 		<a class="skip" href="#main">Skip to content</a>
