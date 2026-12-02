@@ -47,7 +47,7 @@ hreflang tags and the sitemap update automatically.
 
 DNS (Porkbun) already has `money.ci-yu.top CNAME ci-yu.github.io`.
 
-1. Create an empty GitHub repo, e.g. `CI-YU/money-tools`, and push this folder to `main`.
+1. Repo: [CI-YU/Money-Tools-Web](https://github.com/CI-YU/Money-Tools-Web) (public — required for free GitHub Pages). Push to `main`.
 2. Repo → Settings → Pages → Source: **GitHub Actions**.
 3. Repo → Settings → Pages → Custom domain: `money.ci-yu.top` → Save, wait for the DNS check, then tick **Enforce HTTPS**.
 4. Optional, repo → Settings → Secrets and variables → Actions → **Variables**: `PUBLIC_CONTACT_EMAIL` (and optionally `PUBLIC_GSC_VERIFICATION`) when you have them, then re-run the workflow.
