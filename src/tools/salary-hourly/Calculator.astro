@@ -1,0 +1,92 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import SelectField from '../../components/calc/SelectField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
+import { PERIODS } from './calc';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const c = calcStrings(lang);
+---
+
+<CalcForm id="sh-form" lang={lang} strings={s}>
+	<div class="field-grid">
+		<NumberField id="sh-amount" name="amount" label={s.amount} value={50000} min={0} max={1000000000} prefix="currency" />
+		<SelectField id="sh-period" name="period" label={s.period} value="yearly" options={PERIODS.map((p) => ({ value: p, label: s.periods[p] }))} />
+		<NumberField id="sh-hours" name="hours" label={s.hoursPerWeek} value={40} min={1} max={100} suffix="h" />
+		<CurrencyField id="sh-currency" lang={lang} />
+	</div>
+	<details class="calc-advanced">
+		<summary>{c.more}</summary>
+		<div class="field-grid">
+			<NumberField id="sh-days" name="days" label={s.daysPerWeek} value={5} min={1} max={7} />
+			<NumberField id="sh-weeks" name="weeks" label={s.weeksPerYear} hint={s.weeksHint} value={52} min={1} max={52} />
+		</div>
+	</details>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.hourly} out="hourly" />
+			<Stat label={s.yearly} out="yearly" />
+			<Stat label={s.monthly} out="monthly" />
+			<Stat label={s.weekly} out="weekly" />
+		</div>
+		<p class="muted small calc-note" data-out="note"></p>
+
+		<h3>{s.table}</h3>
+		<div class="table-scroll">
+			<table class="data">
+				<thead><tr><th scope="col">{s.periodCol}</th><th scope="col">{s.payCol}</th></tr></thead>
+				<tbody data-out="rows"></tbody>
+			</table>
+		</div>
+
+		<h3>{s.quickTitle}</h3>
+		<div class="table-scroll">
+			<table class="data">
+				<thead><tr><th scope="col">{s.salaryCol}</th><th scope="col">{s.hourlyCol}</th><th scope="col">{s.monthlyCol}</th></tr></thead>
+				<tbody data-out="quick"></tbody>
+			</table>
+		</div>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { convert, PERIODS, type Period } from './calc';
+	import type { HourlyStrings } from './i18n';
+
+	initCalculator<'amount' | 'hours' | 'days' | 'weeks', HourlyStrings>({
+		formId: 'sh-form',
+		numeric: ['amount', 'hours', 'days', 'weeks'],
+		update(v, { fmt, strings: s, out, select }) {
+			const p = select('period') as Period;
+			const base = { hoursPerWeek: v.hours, daysPerWeek: v.days, weeksPerYear: v.weeks };
+			const r = convert({ ...base, amount: v.amount, period: PERIODS.includes(p) ? p : 'yearly' });
+			out('hourly').textContent = fmt.money2(r.hourly);
+			out('yearly').textContent = fmt.money(r.yearly);
+			out('monthly').textContent = fmt.money(r.monthly);
+			out('weekly').textContent = fmt.money(r.weekly);
+			out('note').textContent = s.note
+				.replace('{hours}', fmt.num(r.hoursPerYear, 1))
+				.replace('{hpw}', fmt.num(v.hours, 1))
+				.replace('{weeks}', fmt.num(v.weeks, 0));
+			renderRows(out('rows'), PERIODS.map((x) => [s.periods[x], x === 'hourly' || x === 'daily' ? fmt.money2(r[x]) : fmt.money(r[x])]));
+			renderRows(
+				out('quick'),
+				[20000, 30000, 40000, 50000, 60000, 75000, 100000, 150000].map((y) => {
+					const q = convert({ ...base, amount: y, period: 'yearly' });
+					return [fmt.money(y), fmt.money2(q.hourly), fmt.money(q.monthly)];
+				}),
+			);
+		},
+	});
+</script>

@@ -1,0 +1,100 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import SelectField from '../../components/calc/SelectField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+---
+
+<CalcForm id="pm-form" lang={lang} strings={s}>
+	<div class="field-grid">
+		<SelectField
+			id="pm-mode"
+			name="mode"
+			label={s.mode}
+			value="price"
+			options={[
+				{ value: 'price', label: s.modePrice },
+				{ value: 'margin', label: s.modeMargin },
+				{ value: 'markup', label: s.modeMarkup },
+			]}
+		/>
+		<NumberField id="pm-cost" name="cost" label={s.cost} hint={s.costHint} value={60} min={0} max={1000000000} prefix="currency" />
+		<div data-show="price"><NumberField id="pm-price" name="price" label={s.price} value={100} min={0} max={1000000000} prefix="currency" /></div>
+		<div data-show="margin" hidden><NumberField id="pm-margin" name="margin" label={s.margin} value={40} min={-1000} max={99.99} suffix="%" /></div>
+		<div data-show="markup" hidden><NumberField id="pm-markup" name="markup" label={s.markup} value={50} min={-100} max={100000} suffix="%" /></div>
+		<CurrencyField id="pm-currency" lang={lang} />
+	</div>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.marginOut} out="margin" />
+			<Stat label={s.markupOut} out="markup" />
+			<Stat label={s.profit} out="profit" />
+			<Stat label={s.priceOut} out="price" />
+		</div>
+		<p class="calc-callout" data-out="summary"></p>
+
+		<h3>{s.tableTitle}</h3>
+		<div class="table-scroll">
+			<table class="data">
+				<thead><tr><th scope="col">{s.marginCol}</th><th scope="col">{s.markupCol}</th><th scope="col">{s.priceCol}</th></tr></thead>
+				<tbody data-out="rows"></tbody>
+			</table>
+		</div>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { fromMargin, fromMarkup, fromPrice, marginToMarkup } from './calc';
+	import type { MarginStrings } from './i18n';
+
+	const form = document.getElementById('pm-form') as HTMLFormElement;
+	const mode = document.getElementById('pm-mode') as HTMLSelectElement;
+	const showMode = () => form.querySelectorAll<HTMLElement>('[data-show]').forEach((el) => (el.hidden = el.dataset.show !== mode.value));
+	mode.addEventListener('input', showMode);
+
+	initCalculator<'cost' | 'price' | 'margin' | 'markup', MarginStrings>({
+		formId: 'pm-form',
+		numeric: ['cost', 'price', 'margin', 'markup'],
+		update(v, { fmt, strings: s, out }) {
+			showMode();
+			const m = mode.value;
+			const r = m === 'margin' ? fromMargin(v.cost, v.margin) : m === 'markup' ? fromMarkup(v.cost, v.markup) : fromPrice(v.cost, v.price);
+			const summary = out('summary');
+			if (!r) {
+				['margin', 'markup', 'profit', 'price'].forEach((k) => (out(k).textContent = '–'));
+				summary.textContent = s.invalidMargin;
+				summary.classList.add('warn');
+				return;
+			}
+			out('margin').textContent = r.margin === null ? '–' : fmt.pct(r.margin, 2);
+			out('markup').textContent = r.markup === null ? '–' : fmt.pct(r.markup, 2);
+			out('profit').textContent = fmt.money2(r.profit);
+			out('price').textContent = fmt.money2(r.price);
+			summary.classList.toggle('warn', r.profit < 0);
+			summary.textContent =
+				r.profit < 0
+					? s.loss.replace('{loss}', fmt.money2(-r.profit))
+					: s.summary
+							.replace('{price}', fmt.money2(r.price))
+							.replace('{cost}', fmt.money2(r.cost))
+							.replace('{profit}', fmt.money2(r.profit))
+							.replace('{margin}', r.margin === null ? '–' : fmt.pct(r.margin, 2))
+							.replace('{markup}', r.markup === null ? '–' : fmt.pct(r.markup, 2));
+			renderRows(
+				out('rows'),
+				[10, 15, 20, 25, 30, 33.33, 40, 50, 60, 70, 75, 80].map((mg) => [fmt.pct(mg, 2), fmt.pct(marginToMarkup(mg), 1), fmt.money2(fromMargin(v.cost, mg)!.price)]),
+			);
+		},
+	});
+</script>

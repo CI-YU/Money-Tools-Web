@@ -102,7 +102,7 @@ export const TOOLS: ToolEntry[] = [
 		category: 'personal-finance',
 		icon: '💳',
 		updated: '2026-12-03',
-		related: ['mortgage-overpayment', 'compound-interest', 'fire'],
+		related: ['loan-payment', 'mortgage-overpayment', 'savings-goal'],
 		locales: {
 			en: {
 				slug: 'debt-payoff-calculator',
@@ -118,7 +118,7 @@ export const TOOLS: ToolEntry[] = [
 		category: 'freelance',
 		icon: '🧮',
 		updated: '2026-12-03',
-		related: ['fire', 'compound-interest', 'debt-payoff'],
+		related: ['profit-margin', 'vat', 'salary-hourly'],
 		locales: {
 			en: {
 				slug: 'hourly-rate-calculator',
@@ -126,6 +126,102 @@ export const TOOLS: ToolEntry[] = [
 				name: 'Freelance hourly rate',
 				description:
 					'Work out the minimum hourly and day rate to charge as a freelancer or contractor, from your target take-home pay, tax, expenses, time off and billable hours.',
+			},
+		},
+	},
+	{
+		id: 'loan-payment',
+		category: 'personal-finance',
+		icon: '🏦',
+		updated: '2026-12-03',
+		related: ['car-loan', 'debt-payoff', 'mortgage-overpayment'],
+		locales: {
+			en: {
+				slug: 'loan-calculator',
+				title: 'Loan Payment Calculator',
+				name: 'Loan payment',
+				description:
+					'Calculate the monthly payment, total interest and amortization schedule for any fixed-rate loan — personal, student or business. Free and private.',
+			},
+		},
+	},
+	{
+		id: 'car-loan',
+		category: 'personal-finance',
+		icon: '🚗',
+		updated: '2026-12-03',
+		related: ['loan-payment', 'savings-goal', 'debt-payoff'],
+		locales: {
+			en: {
+				slug: 'car-loan-calculator',
+				title: 'Car Loan Calculator',
+				name: 'Car loan',
+				description:
+					'Estimate your monthly car payment with down payment, trade-in, sales tax and fees, and compare 24 to 84-month loan terms side by side.',
+			},
+		},
+	},
+	{
+		id: 'savings-goal',
+		category: 'personal-finance',
+		icon: '🎯',
+		updated: '2026-12-03',
+		related: ['compound-interest', 'fire', 'car-loan'],
+		locales: {
+			en: {
+				slug: 'savings-goal-calculator',
+				title: 'Savings Goal Calculator',
+				name: 'Savings goal',
+				description:
+					'How much do you need to save each month to reach your goal? Includes current savings and interest, with a month-by-month chart.',
+			},
+		},
+	},
+	{
+		id: 'salary-hourly',
+		category: 'personal-finance',
+		icon: '⏱️',
+		updated: '2026-12-03',
+		related: ['freelance-hourly-rate', 'fire', 'savings-goal'],
+		locales: {
+			en: {
+				slug: 'salary-to-hourly-calculator',
+				title: 'Salary to Hourly Calculator',
+				name: 'Salary ↔ hourly',
+				description:
+					'Convert pay between hourly, daily, weekly, biweekly, monthly and yearly. Adjust hours per week and paid weeks to match your job.',
+			},
+		},
+	},
+	{
+		id: 'profit-margin',
+		category: 'freelance',
+		icon: '📊',
+		updated: '2026-12-03',
+		related: ['freelance-hourly-rate', 'vat', 'salary-hourly'],
+		locales: {
+			en: {
+				slug: 'profit-margin-calculator',
+				title: 'Profit Margin & Markup Calculator',
+				name: 'Margin & markup',
+				description:
+					'Calculate profit margin and markup from cost and price, or find the price for a target margin. Includes a margin-to-markup conversion table.',
+			},
+		},
+	},
+	{
+		id: 'vat',
+		category: 'tax',
+		icon: '🧾',
+		updated: '2026-12-03',
+		related: ['profit-margin', 'freelance-hourly-rate', 'salary-hourly'],
+		locales: {
+			en: {
+				slug: 'vat-calculator',
+				title: 'VAT Calculator: Add or Remove VAT',
+				name: 'VAT / GST',
+				description:
+					'Add or remove VAT or GST at any rate, with standard rates for the UK, EU countries, Australia, Canada, Japan, Singapore, India and more.',
 			},
 		},
 	},

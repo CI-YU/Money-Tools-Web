@@ -5,6 +5,12 @@ import RentVsBuy from './rent-vs-buy/Page.astro';
 import Fire from './fire/Page.astro';
 import DebtPayoff from './debt-payoff/Page.astro';
 import FreelanceHourlyRate from './freelance-hourly-rate/Page.astro';
+import LoanPayment from './loan-payment/Page.astro';
+import CarLoan from './car-loan/Page.astro';
+import SavingsGoal from './savings-goal/Page.astro';
+import SalaryHourly from './salary-hourly/Page.astro';
+import ProfitMargin from './profit-margin/Page.astro';
+import Vat from './vat/Page.astro';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const TOOL_PAGES: Record<string, any> = {
@@ -14,4 +20,10 @@ export const TOOL_PAGES: Record<string, any> = {
 	fire: Fire,
 	'debt-payoff': DebtPayoff,
 	'freelance-hourly-rate': FreelanceHourlyRate,
+	'loan-payment': LoanPayment,
+	'car-loan': CarLoan,
+	'savings-goal': SavingsGoal,
+	'salary-hourly': SalaryHourly,
+	'profit-margin': ProfitMargin,
+	'vat': Vat,
 };

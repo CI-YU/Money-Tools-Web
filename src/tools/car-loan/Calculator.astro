@@ -1,0 +1,103 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import SelectField from '../../components/calc/SelectField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { calcStrings, formatDuration } from '../../i18n/calc';
+import { TERMS } from './calc';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const c = calcStrings(lang);
+---
+
+<CalcForm id="cl-form" lang={lang} strings={s}>
+	<div class="field-grid">
+		<NumberField id="cl-price" name="price" label={s.price} value={35000} min={0} max={10000000} prefix="currency" />
+		<NumberField id="cl-down" name="down" label={s.down} value={5000} min={0} max={10000000} prefix="currency" />
+		<NumberField id="cl-trade" name="trade" label={s.tradeIn} value={8000} min={0} max={10000000} prefix="currency" />
+		<NumberField id="cl-rate" name="rate" label={s.rate} value={7} min={0} max={50} suffix="%" />
+		<SelectField
+			id="cl-months"
+			name="months"
+			label={s.months}
+			value="60"
+			options={TERMS.map((m) => ({ value: String(m), label: `${m} ${s.monthsUnit} (${formatDuration(m)})` }))}
+		/>
+		<CurrencyField id="cl-currency" lang={lang} />
+	</div>
+	<details class="calc-advanced">
+		<summary>{c.more}</summary>
+		<div class="field-grid">
+			<NumberField id="cl-tax" name="tax" label={s.taxRate} hint={s.taxHint} value={7} min={0} max={30} suffix="%" />
+			<NumberField id="cl-fees" name="fees" label={s.fees} hint={s.feesHint} value={500} min={0} max={1000000} prefix="currency" />
+			<NumberField id="cl-owed" name="owed" label={s.tradeInOwed} hint={s.tradeInOwedHint} value={0} min={0} max={10000000} prefix="currency" />
+		</div>
+	</details>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.payment} out="payment" />
+			<Stat label={s.financed} out="financed" />
+			<Stat label={s.totalInterest} out="interest" />
+			<Stat label={s.totalCost} out="total" />
+		</div>
+		<p class="muted small calc-note" data-out="summary"></p>
+		<p class="calc-callout warn" data-out="negative" hidden></p>
+
+		<h3>{s.termsTitle}</h3>
+		<div class="table-scroll">
+			<table class="data">
+				<thead><tr><th scope="col">{s.termCol}</th><th scope="col">{s.payment}</th><th scope="col">{s.totalInterest}</th><th scope="col">{s.totalCost}</th></tr></thead>
+				<tbody data-out="terms"></tbody>
+			</table>
+		</div>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { formatDuration } from '../../i18n/calc';
+	import { calculate, TERMS } from './calc';
+	import type { CarStrings } from './i18n';
+
+	const NUM = ['price', 'down', 'trade', 'rate', 'tax', 'fees', 'owed'] as const;
+
+	initCalculator<(typeof NUM)[number], CarStrings>({
+		formId: 'cl-form',
+		numeric: NUM,
+		update(v, { fmt, strings: s, out, select }) {
+			const months = Number(select('months')) || 60;
+			const input = { price: v.price, down: v.down, tradeIn: v.trade, tradeInOwed: v.owed, taxRate: v.tax, fees: v.fees, rate: v.rate, months };
+			const r = calculate(input);
+			out('payment').textContent = fmt.money2(r.payment);
+			out('financed').textContent = fmt.money(r.financed);
+			out('interest').textContent = fmt.money(r.totalInterest);
+			out('total').textContent = fmt.money(r.totalCost);
+			out('summary').textContent = s.summary
+				.replace('{financed}', fmt.money(r.financed))
+				.replace('{tax}', fmt.money(r.salesTax))
+				.replace('{fees}', fmt.money(v.fees))
+				.replace('{term}', formatDuration(months))
+				.replace('{interest}', fmt.money(r.totalInterest))
+				.replace('{total}', fmt.money(r.totalCost));
+			const neg = v.owed - v.trade;
+			const negEl = out('negative');
+			negEl.hidden = neg <= 0;
+			negEl.textContent = neg > 0 ? s.negative.replace('{amount}', fmt.money(neg)) : '';
+			renderRows(
+				out('terms'),
+				TERMS.map((m) => {
+					const x = calculate({ ...input, months: m });
+					return [`${m} (${formatDuration(m)})${m === months ? ' ←' : ''}`, fmt.money2(x.payment), fmt.money(x.totalInterest), fmt.money(x.totalCost)];
+				}),
+			);
+		},
+	});
+</script>

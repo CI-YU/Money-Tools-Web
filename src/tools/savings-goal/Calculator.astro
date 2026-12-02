@@ -1,0 +1,102 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const c = calcStrings(lang);
+---
+
+<CalcForm id="sg-form" lang={lang} strings={s}>
+	<div class="field-grid">
+		<NumberField id="sg-goal" name="goal" label={s.goal} value={30000} min={1} max={1000000000} prefix="currency" />
+		<NumberField id="sg-current" name="current" label={s.current} value={2000} min={0} max={1000000000} prefix="currency" />
+		<NumberField id="sg-years" name="years" label={s.years} value={3} min={0} max={60} integer suffix={c.years} />
+		<NumberField id="sg-months" name="months" label={s.extraMonths} value={0} min={0} max={11} integer suffix={c.months} />
+		<NumberField id="sg-rate" name="rate" label={s.rate} hint={s.rateHint} value={4} min={0} max={30} suffix="%" />
+		<CurrencyField id="sg-currency" lang={lang} />
+	</div>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.monthly} out="monthly" />
+			<Stat label={s.weekly} out="weekly" />
+			<Stat label={s.deposits} out="deposits" />
+			<Stat label={s.interest} out="interest" />
+		</div>
+		<p class="muted small calc-note" data-out="summary"></p>
+
+		<h3>{s.chartTitle}</h3>
+		<div class="legend">
+			<span><i style="background:var(--chart-a)"></i>{s.balance}</span>
+			<span><i style="background:var(--chart-b)"></i>{s.contributed}</span>
+		</div>
+		<div class="chart" data-out="chart" role="img" aria-label={s.chartTitle}></div>
+
+		<h3>{s.timesTitle}</h3>
+		<div class="table-scroll">
+			<table class="data">
+				<thead><tr><th scope="col">{s.timeCol}</th><th scope="col">{s.monthly}</th><th scope="col">{s.interest}</th></tr></thead>
+				<tbody data-out="rows"></tbody>
+			</table>
+		</div>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { lineChart } from '../../lib/charts';
+	import { formatDuration } from '../../i18n/calc';
+	import { calculate } from './calc';
+	import type { GoalStrings } from './i18n';
+
+	initCalculator<'goal' | 'current' | 'years' | 'months' | 'rate', GoalStrings>({
+		formId: 'sg-form',
+		numeric: ['goal', 'current', 'years', 'months', 'rate'],
+		update(v, { fmt, strings: s, common, out }) {
+			const months = Math.max(1, Math.round(v.years) * 12 + Math.round(v.months));
+			const r = calculate({ goal: v.goal, current: v.current, months, rate: v.rate });
+			out('monthly').textContent = r.alreadyThere ? s.already : fmt.money2(r.monthly);
+			out('weekly').textContent = r.alreadyThere ? '–' : fmt.money2((r.monthly * 12) / 52);
+			out('deposits').textContent = fmt.money(r.totalDeposits);
+			out('interest').textContent = fmt.money(Math.max(0, r.interest));
+			out('summary').textContent = r.alreadyThere
+				? s.alreadySummary.replace('{goal}', fmt.money(v.goal))
+				: s.summary
+						.replace('{monthly}', fmt.money2(r.monthly))
+						.replace('{time}', formatDuration(months))
+						.replace('{rate}', fmt.pct(v.rate, 2))
+						.replace('{goal}', fmt.money(v.goal))
+						.replace('{interest}', fmt.money(Math.max(0, r.interest)));
+			// Monthly points; label x in years when long.
+			const step = months > 60 ? 12 : 1;
+			const idx = r.path.map((_, i) => i).filter((i) => i % step === 0 || i === months);
+			lineChart(out('chart'), {
+				xs: idx.map((i) => (step === 12 ? Math.round(i / 12) : i)),
+				xName: step === 12 ? common.year : common.month,
+				compact: fmt.compact,
+				full: fmt.money,
+				series: [
+					{ label: s.balance, color: 'var(--chart-a)', values: idx.map((i) => r.path[i]!) },
+					{ label: s.contributed, color: 'var(--chart-b)', values: idx.map((i) => r.depositsPath[i]!), dashed: true },
+				],
+			});
+			const options = [...new Set([6, 12, 24, 36, 60, 120, months])].sort((a, b) => a - b);
+			renderRows(
+				out('rows'),
+				options.map((m) => {
+					const x = calculate({ goal: v.goal, current: v.current, months: m, rate: v.rate });
+					return [`${formatDuration(m)}${m === months ? ' ←' : ''}`, fmt.money2(x.monthly), fmt.money(Math.max(0, x.interest))];
+				}),
+			);
+		},
+	});
+</script>
