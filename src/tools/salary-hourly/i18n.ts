@@ -1,27 +1,8 @@
 import type { Locale } from '../../i18n/locales';
+import en from './strings/en';
 
-const en = {
-	amount: 'Pay',
-	period: 'Per',
-	periods: { hourly: 'Hour', daily: 'Day', weekly: 'Week', biweekly: 'Two weeks', monthly: 'Month', yearly: 'Year' },
-	hoursPerWeek: 'Hours per week',
-	daysPerWeek: 'Days per week',
-	weeksPerYear: 'Paid weeks per year',
-	weeksHint: '52 if holidays are paid; fewer for unpaid time off',
-	hourly: 'Hourly',
-	yearly: 'Yearly',
-	monthly: 'Monthly',
-	weekly: 'Weekly',
-	table: 'Your pay in every period',
-	periodCol: 'Period',
-	payCol: 'Pay',
-	note: 'Based on {hours} paid hours a year ({hpw} hours × {weeks} weeks). These are gross figures before tax.',
-	quickTitle: 'Common salaries converted',
-	salaryCol: 'Yearly salary',
-	hourlyCol: 'Hourly',
-	monthlyCol: 'Monthly',
-};
-
+/** One file per language in ./strings/<lang>.ts, typed against English. */
 export type HourlyStrings = typeof en;
-const STRINGS: Partial<Record<Locale, HourlyStrings>> = { en };
+const files = import.meta.glob<{ default: HourlyStrings }>('./strings/*.ts', { eager: true });
+const STRINGS = Object.fromEntries(Object.entries(files).map(([path, mod]) => [path.slice(10, -3), mod.default])) as Partial<Record<Locale, HourlyStrings>>;
 export const strings = (lang: Locale): HourlyStrings => STRINGS[lang] ?? en;

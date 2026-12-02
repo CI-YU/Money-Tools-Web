@@ -1,21 +1,22 @@
 ---
 import LegalPage from '../../components/LegalPage.astro';
 import { localeStaticPaths, type Locale } from '../../i18n/locales';
+import { t } from '../../i18n/ui';
 import { SITE } from '../../config/site';
 
 export const getStaticPaths = localeStaticPaths;
 const lang = Astro.params.lang as Locale;
 ---
 
-<LegalPage lang={lang} page="contact" description="Get in touch to report a bug, suggest a calculator or ask a question.">
+<LegalPage lang={lang} page="contact" description={t(lang).legalDescriptions.contact}>
 	{
 		SITE.contactEmail ? (
 			<p>
-				Email: <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
+				{t(lang).contactEmail}: <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
 			</p>
 		) : (
 			<p>
-				Open an issue or message me on <a href={SITE.github}>GitHub</a>.
+				{t(lang).contactGithub.split('{link}')[0]}<a href={SITE.github}>GitHub</a>{t(lang).contactGithub.split('{link}')[1]}
 			</p>
 		)
 	}</LegalPage>

@@ -1,45 +1,8 @@
 import type { Locale } from '../../i18n/locales';
+import en from './strings/en';
 
-const en = {
-	price: 'Home price',
-	downPct: 'Down payment',
-	rate: 'Mortgage rate',
-	rent: 'Monthly rent (similar home)',
-	years: 'How long you’ll stay',
-	termYears: 'Mortgage term',
-	propertyTaxPct: 'Property tax',
-	propertyTaxHint: 'Percent of home value per year',
-	maintenancePct: 'Maintenance & repairs',
-	maintenanceHint: 'Percent of home value per year (1% is common)',
-	insurance: 'Home insurance per year',
-	otherMonthly: 'HOA / service charge per month',
-	appreciation: 'Home price growth',
-	appreciationHint: 'Per year',
-	buyCostPct: 'Buying costs',
-	buyCostHint: 'Closing costs, fees, transfer tax — % of price',
-	sellCostPct: 'Selling costs',
-	sellCostHint: 'Agent fees etc. — % of sale price',
-	rentIncrease: 'Rent increase',
-	rentIncreaseHint: 'Per year',
-	investReturn: 'Investment return',
-	investReturnHint: 'What the renter earns on the cash not spent on a home',
-	buyAhead: 'Buying comes out {amount} ahead after {years} years.',
-	rentAhead: 'Renting comes out {amount} ahead after {years} years.',
-	even: 'Buying and renting come out about even after {years} years.',
-	buyerNW: 'Net worth if you buy',
-	renterNW: 'Net worth if you rent',
-	breakeven: 'Buying pays off after',
-	breakevenNever: 'Not within {years} years',
-	breakevenYears: '{n} years',
-	monthlyCompare: 'First-month cost: owning {own} vs renting {rent} (mortgage {mortgage}). Cash needed up front: {upfront}.',
-	chartTitle: 'Net worth over time',
-	buy: 'Buy',
-	rentLabel: 'Rent',
-	table: 'Year-by-year comparison',
-	difference: 'Buy − rent',
-	homeValue: 'Home value',
-};
-
+/** One file per language in ./strings/<lang>.ts, typed against English. */
 export type RentBuyStrings = typeof en;
-const STRINGS: Partial<Record<Locale, RentBuyStrings>> = { en };
+const files = import.meta.glob<{ default: RentBuyStrings }>('./strings/*.ts', { eager: true });
+const STRINGS = Object.fromEntries(Object.entries(files).map(([path, mod]) => [path.slice(10, -3), mod.default])) as Partial<Record<Locale, RentBuyStrings>>;
 export const strings = (lang: Locale): RentBuyStrings => STRINGS[lang] ?? en;

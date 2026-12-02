@@ -3,11 +3,12 @@ import type { Crumb } from '../lib/seo';
 
 interface Props {
 	items: Crumb[];
+	label?: string;
 }
-const { items } = Astro.props;
+const { items, label = 'Breadcrumb' } = Astro.props;
 ---
 
-<nav class="crumbs" aria-label="Breadcrumb">
+<nav class="crumbs" aria-label={label}>
 	<ol>
 		{
 			items.map((item, i) => (

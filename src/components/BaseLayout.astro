@@ -5,6 +5,7 @@ import Footer from './Footer.astro';
 import Analytics from './Analytics.astro';
 import { SITE } from '../config/site';
 import { LOCALES, type Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
 
 export interface Alternate {
 	lang: Locale;
@@ -67,11 +68,11 @@ const xDefault = alternates.find((a) => a.lang === 'en') ?? alternates[0];
 		{jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
 	</head>
 	<body>
-		<a class="skip" href="#main">Skip to content</a>
-		<Header lang={lang} />
+		<a class="skip" href="#main">{t(lang).skipToContent}</a>
+		<Header lang={lang} alternates={alternates} />
 		<main id="main">
 			<slot />
 		</main>
-		<Footer lang={lang} />
+		<Footer lang={lang} alternates={alternates} />
 	</body>
 </html>

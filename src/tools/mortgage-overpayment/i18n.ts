@@ -1,29 +1,8 @@
 import type { Locale } from '../../i18n/locales';
+import en from './strings/en';
 
-const en = {
-	balance: 'Mortgage balance',
-	balanceHint: 'What you still owe today',
-	rate: 'Interest rate',
-	years: 'Remaining term',
-	extraMonthly: 'Extra payment each month',
-	lumpSum: 'One-off overpayment today',
-	extraYearly: 'Extra payment once a year',
-	payment: 'Regular monthly payment',
-	interestSaved: 'Interest saved',
-	timeSaved: 'Time saved',
-	newTerm: 'Mortgage-free in',
-	totalInterest: 'Total interest',
-	without: 'Without overpaying',
-	with: 'With overpayments',
-	summary: 'Overpaying cuts total interest from {base} to {over} and clears the mortgage {saved} sooner.',
-	summaryNone: 'Add an extra monthly, yearly or one-off payment to see how much you save.',
-	chartTitle: 'Remaining balance',
-	table: 'Year-by-year balance',
-	interestPaid: 'Interest paid',
-	balanceCol: 'Balance',
-	limitNote: 'Many lenders limit penalty-free overpayments (often 10% of the balance a year). Check your mortgage terms first.',
-};
-
+/** One file per language in ./strings/<lang>.ts, typed against English. */
 export type MortgageStrings = typeof en;
-const STRINGS: Partial<Record<Locale, MortgageStrings>> = { en };
+const files = import.meta.glob<{ default: MortgageStrings }>('./strings/*.ts', { eager: true });
+const STRINGS = Object.fromEntries(Object.entries(files).map(([path, mod]) => [path.slice(10, -3), mod.default])) as Partial<Record<Locale, MortgageStrings>>;
 export const strings = (lang: Locale): MortgageStrings => STRINGS[lang] ?? en;

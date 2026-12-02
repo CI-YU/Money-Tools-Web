@@ -6,7 +6,7 @@ import CurrencyField from '../../components/calc/CurrencyField.astro';
 import Stat from '../../components/calc/Stat.astro';
 import Icon from '../../components/Icon.astro';
 import type { Locale } from '../../i18n/locales';
-import { DEFAULT_DEBTS, strings } from './i18n';
+import { defaultDebts, strings } from './i18n';
 
 interface Props {
 	lang: Locale;
@@ -15,7 +15,7 @@ const { lang } = Astro.props;
 const s = strings(lang);
 ---
 
-<CalcForm id="dp-form" lang={lang} strings={{ ...s, defaults: DEFAULT_DEBTS }}>
+<CalcForm id="dp-form" lang={lang} strings={{ ...s, defaults: defaultDebts(s.defaultNames) }}>
 	<fieldset class="debts" data-dynamic>
 		<legend>{s.debts}</legend>
 		<div class="debt-head" aria-hidden="true">

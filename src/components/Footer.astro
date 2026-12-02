@@ -6,8 +6,10 @@ import { activeCategories, categoryPath } from '../tools/registry';
 
 interface Props {
 	lang: Locale;
+	alternates?: { lang: Locale; path: string }[];
 }
-const { lang } = Astro.props;
+const { lang, alternates = [] } = Astro.props;
+const hrefFor = (l: Locale) => alternates.find((a) => a.lang === l)?.path ?? `/${l}/`;
 const ui = t(lang);
 const year = new Date().getFullYear();
 const locales = enabledLocales();
@@ -19,12 +21,12 @@ const locales = enabledLocales();
 			<p class="footer-brand">{SITE.name}</p>
 			<p class="muted">{ui.tagline}</p>
 		</div>
-		<nav aria-label="Tools">
+		<nav aria-label={ui.navTools}>
 			<ul>
 				{activeCategories(lang).map((c) => <li><a href={categoryPath(lang, c)}>{ui.categories[c].name}</a></li>)}
 			</ul>
 		</nav>
-		<nav aria-label="Site">
+		<nav aria-label={ui.navSite}>
 			<ul>
 				<li><a href={`/${lang}/about/`}>{ui.about}</a></li>
 				<li><a href={`/${lang}/contact/`}>{ui.contact}</a></li>
@@ -41,7 +43,7 @@ const locales = enabledLocales();
 				locales.length > 1 && (
 					<span class="langs">
 						{locales.map((l) => (
-							<a href={`/${l}/`} lang={LOCALES[l].htmlLang}>
+							<a href={hrefFor(l)} hreflang={LOCALES[l].htmlLang} lang={LOCALES[l].htmlLang} aria-current={l === lang ? 'true' : undefined}>
 								{LOCALES[l].label}
 							</a>
 						))}

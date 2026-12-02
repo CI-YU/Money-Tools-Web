@@ -1,50 +1,8 @@
 import type { Locale } from '../../i18n/locales';
+import en from './strings/en';
 
-const en = {
-	from: 'From (you)',
-	fromName: 'Your name or business',
-	fromDetails: 'Address, email, tax / VAT number',
-	to: 'Bill to',
-	toName: 'Client name',
-	toDetails: 'Client address and details',
-	number: 'Invoice number',
-	issued: 'Issue date',
-	due: 'Due date',
-	items: 'Line items',
-	description: 'Description',
-	qty: 'Qty',
-	unitPrice: 'Unit price',
-	amount: 'Amount',
-	addItem: 'Add line',
-	remove: 'Remove line',
-	taxLabel: 'Tax name',
-	taxRate: 'Tax rate',
-	discount: 'Discount',
-	notes: 'Notes & payment details',
-	notesPlaceholder: 'Bank details, payment terms, thank-you note…',
-	print: 'Print / save as PDF',
-	clear: 'Clear form',
-	clearConfirm: 'Clear all invoice fields on this device?',
-	saved: 'Draft saved on this device only',
-	invoice: 'Invoice',
-	billTo: 'Bill to',
-	invoiceNo: 'Invoice no.',
-	issueDate: 'Issue date',
-	dueDate: 'Due date',
-	subtotal: 'Subtotal',
-	discountRow: 'Discount',
-	total: 'Total due',
-	preview: 'Preview',
-	privacy: 'Everything stays in your browser. Nothing is uploaded, and the draft is stored only on this device.',
-	sampleFromName: 'Alex Rivera Design',
-	sampleFromDetails: '12 Market Street\nSpringfield\nhello@example.com',
-	sampleToName: 'Northwind Studio Ltd',
-	sampleToDetails: '400 Harbour Road\nPort City',
-	sampleItem1: 'Website design — homepage and 4 inner pages',
-	sampleItem2: 'Revisions (hours)',
-	sampleNotes: 'Payment due within 30 days.\nBank: Example Bank · Account 12345678\nThank you for your business!',
-};
-
+/** One file per language in ./strings/<lang>.ts, typed against English. */
 export type InvoiceStrings = typeof en;
-const STRINGS: Partial<Record<Locale, InvoiceStrings>> = { en };
+const files = import.meta.glob<{ default: InvoiceStrings }>('./strings/*.ts', { eager: true });
+const STRINGS = Object.fromEntries(Object.entries(files).map(([path, mod]) => [path.slice(10, -3), mod.default])) as Partial<Record<Locale, InvoiceStrings>>;
 export const strings = (lang: Locale): InvoiceStrings => STRINGS[lang] ?? en;

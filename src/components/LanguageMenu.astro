@@ -1,0 +1,63 @@
+---
+/**
+ * Language picker: links to *this page* in every enabled language (falls back to
+ * that language's home page when the page has no translation).
+ */
+import { LOCALES, enabledLocales, type Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+
+interface Props {
+	lang: Locale;
+	alternates: { lang: Locale; path: string }[];
+}
+const { lang, alternates } = Astro.props;
+const locales = enabledLocales();
+const hrefFor = (l: Locale) => alternates.find((a) => a.lang === l)?.path ?? `/${l}/`;
+---
+
+{
+	locales.length > 1 && (
+		<details class="lang-menu">
+			<summary aria-label={`${t(lang).language}: ${LOCALES[lang].label}`}>
+				<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3.6 9h16.8M3.6 15h16.8M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
+				</svg>
+				<span>{lang.toUpperCase()}</span>
+			</summary>
+			<ul>
+				{locales.map((l) => (
+					<li>
+						<a href={hrefFor(l)} hreflang={LOCALES[l].htmlLang} lang={LOCALES[l].htmlLang} aria-current={l === lang ? 'true' : undefined}>
+							{LOCALES[l].label}
+						</a>
+					</li>
+				))}
+			</ul>
+		</details>
+	)
+}
+
+<script>
+	// Close the menu on outside click / Escape.
+	document.querySelectorAll<HTMLDetailsElement>('.lang-menu').forEach((menu) => {
+		document.addEventListener('click', (e) => {
+			if (menu.open && !menu.contains(e.target as Node)) menu.open = false;
+		});
+		menu.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape' && menu.open) {
+				menu.open = false;
+				menu.querySelector('summary')?.focus();
+			}
+		});
+		// Remember an explicit choice so "/" sends this visitor to the same language next time.
+		menu.querySelectorAll<HTMLAnchorElement>('a[hreflang]').forEach((a) =>
+			a.addEventListener('click', () => {
+				try {
+					localStorage.setItem('money-tools:lang', a.getAttribute('hreflang') ?? '');
+				} catch {
+					/* storage unavailable */
+				}
+			}),
+		);
+	});
+</script>

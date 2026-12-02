@@ -1,43 +1,8 @@
 import type { Locale } from '../../i18n/locales';
+import en from './strings/en';
 
-const en = {
-	principal: 'Initial deposit',
-	monthly: 'Monthly contribution',
-	rate: 'Annual interest rate',
-	rateHint: 'Expected yearly return or savings APR',
-	years: 'Years to grow',
-	frequency: 'Compounding frequency',
-	frequencies: {
-		annually: 'Annually',
-		semiannually: 'Semi-annually',
-		quarterly: 'Quarterly',
-		monthly: 'Monthly',
-		daily: 'Daily',
-	},
-	advanced: 'More options',
-	timing: 'Contributions are made at the',
-	timingEnd: 'End of each month',
-	timingStart: 'Start of each month',
-	growth: 'Increase contributions each year by',
-	inflation: 'Inflation rate',
-	inflationHint: 'Used for the “in today’s money” figure',
-	finalBalance: 'Future balance',
-	totalContributions: 'Total contributions',
-	totalInterest: 'Total interest earned',
-	realBalance: 'In today’s money',
-	summary: 'Effective annual rate {apy}. At this rate money doubles about every {double} years.',
-	summaryNoGrowth: 'With a 0% rate your balance only grows by what you contribute.',
-	chartTitle: 'Balance by year',
-	legendContrib: 'Contributions',
-	legendInterest: 'Interest',
-	table: 'Year-by-year breakdown',
-	year: 'Year',
-	yearContrib: 'Added',
-	yearInterest: 'Interest',
-	balance: 'Balance',
-};
-
+/** One file per language in ./strings/<lang>.ts, typed against English. */
 export type CompoundStrings = typeof en;
-const STRINGS: Partial<Record<Locale, CompoundStrings>> = { en };
+const files = import.meta.glob<{ default: CompoundStrings }>('./strings/*.ts', { eager: true });
+const STRINGS = Object.fromEntries(Object.entries(files).map(([path, mod]) => [path.slice(10, -3), mod.default])) as Partial<Record<Locale, CompoundStrings>>;
 export const strings = (lang: Locale): CompoundStrings => STRINGS[lang] ?? en;
-

@@ -28,7 +28,7 @@ const c = calcStrings(lang);
 			name="months"
 			label={s.months}
 			value="60"
-			options={TERMS.map((m) => ({ value: String(m), label: `${m} ${s.monthsUnit} (${formatDuration(m)})` }))}
+			options={TERMS.map((m) => ({ value: String(m), label: `${m} ${s.monthsUnit} (${formatDuration(m, lang)})` }))}
 		/>
 		<CurrencyField id="cl-currency" lang={lang} />
 	</div>

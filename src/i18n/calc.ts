@@ -1,34 +1,28 @@
 import type { Locale } from './locales';
+import en from './calc/en';
 
-/** Strings shared by every calculator form. */
-const en = {
-	currency: 'Currency',
-	copyLink: 'Copy link to this result',
-	copied: 'Link copied',
-	reset: 'Reset',
-	invalid: 'Enter a number between {min} and {max}.',
-	staleNote: 'Fix the highlighted field to update these results.',
-	staleLabel: 'Out of date',
-	more: 'More options',
-	years: 'yrs',
-	months: 'months',
-	year: 'Year',
-	month: 'Month',
-	never: 'Never',
-};
-
+/** Strings shared by every calculator form: one file per language in ./calc/<lang>.ts. */
 export type CalcStrings = typeof en;
-const STRINGS: Partial<Record<Locale, CalcStrings>> = { en };
-export const calcStrings = (lang: Locale): CalcStrings => STRINGS[lang] ?? en;
+const files = import.meta.glob<{ default: CalcStrings }>('./calc/*.ts', { eager: true });
+const STRINGS = Object.fromEntries(Object.entries(files).map(([path, mod]) => [path.slice(7, -3), mod.default])) as Partial<Record<string, CalcStrings>>;
+export const calcStrings = (lang: Locale | string): CalcStrings => STRINGS[lang] ?? STRINGS[String(lang).slice(0, 2)] ?? en;
 
-/** "3 years 4 months" style duration from a month count. */
-export function formatDuration(months: number, lang: Locale = 'en'): string {
-	void lang;
+/** Page language on the client (falls back to English on the server). */
+const pageLang = () => (typeof document !== 'undefined' ? document.documentElement.lang : 'en') || 'en';
+
+/** "3 years 4 months" style duration from a month count, in the page's language. */
+export function formatDuration(months: number, lang: string = pageLang()): string {
+	const words = calcStrings(lang).duration;
+	const rules = new Intl.PluralRules(lang);
 	const m = Math.max(0, Math.round(months));
 	const y = Math.floor(m / 12);
 	const r = m % 12;
+	const word = (unit: 'year' | 'month', n: number) => {
+		const forms = words[unit] as Record<string, string>;
+		return (forms[rules.select(n)] ?? forms.other!).replace('{n}', String(n));
+	};
 	const parts: string[] = [];
-	if (y) parts.push(`${y} ${y === 1 ? 'year' : 'years'}`);
-	if (r || !y) parts.push(`${r} ${r === 1 ? 'month' : 'months'}`);
-	return parts.join(' ');
+	if (y) parts.push(word('year', y));
+	if (r || !y) parts.push(word('month', r));
+	return parts.join(words.join);
 }

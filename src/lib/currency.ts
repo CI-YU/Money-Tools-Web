@@ -8,11 +8,13 @@ export const CURRENCIES = [
 	{ code: 'INR', locale: 'en-IN' },
 	{ code: 'JPY', locale: 'ja-JP' },
 	{ code: 'CHF', locale: 'de-CH' },
+	{ code: 'BRL', locale: 'pt-BR' },
+	{ code: 'MXN', locale: 'es-MX' },
 ] as const;
 
 export type Currency = (typeof CURRENCIES)[number];
 
-export const DEFAULT_CURRENCY: Record<string, string> = { en: 'USD', de: 'EUR', es: 'EUR', fr: 'EUR', pt: 'EUR' };
+export const DEFAULT_CURRENCY: Record<string, string> = { en: 'USD', de: 'EUR', es: 'EUR', fr: 'EUR', pt: 'BRL' };
 
 export interface Fmt {
 	code: string;

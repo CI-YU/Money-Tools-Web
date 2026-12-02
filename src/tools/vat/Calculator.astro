@@ -5,7 +5,7 @@ import SelectField from '../../components/calc/SelectField.astro';
 import CurrencyField from '../../components/calc/CurrencyField.astro';
 import Stat from '../../components/calc/Stat.astro';
 import type { Locale } from '../../i18n/locales';
-import { PRESETS } from './calc';
+import { DEFAULT_COUNTRY, PRESETS, presetLabel } from './calc';
 import { strings } from './i18n';
 
 interface Props {
@@ -13,6 +13,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 const s = strings(lang);
+const country = PRESETS.find((p) => p.id === DEFAULT_COUNTRY[lang]) ?? PRESETS[0]!;
 ---
 
 <CalcForm id="vt-form" lang={lang} strings={s}>
@@ -28,8 +29,8 @@ const s = strings(lang);
 				{ value: 'remove', label: s.remove },
 			]}
 		/>
-		<SelectField id="vt-country" name="country" label={s.country} value="gb" options={[...PRESETS.map((p) => ({ value: p.id, label: p.label })), { value: 'custom', label: s.custom }]} />
-		<NumberField id="vt-rate" name="rate" label={s.rate} value={20} min={0} max={100} suffix="%" />
+		<SelectField id="vt-country" name="country" label={s.country} value={country.id} options={[...PRESETS.map((p) => ({ value: p.id, label: presetLabel(p, lang) })), { value: 'custom', label: s.custom }]} />
+		<NumberField id="vt-rate" name="rate" label={s.rate} value={country.rate} min={0} max={100} suffix="%" />
 		<CurrencyField id="vt-currency" lang={lang} />
 	</div>
 
@@ -54,7 +55,7 @@ const s = strings(lang);
 
 <script>
 	import { initCalculator, renderRows } from '../../lib/calc-ui';
-	import { PRESETS, vat, type Mode } from './calc';
+	import { countryName, PRESETS, vat, type Mode } from './calc';
 	import type { VatStrings } from './i18n';
 
 	const country = document.getElementById('vt-country') as HTMLSelectElement;
@@ -88,7 +89,7 @@ const s = strings(lang);
 				out('rows'),
 				PRESETS.map((p) => {
 					const x = vat(v.amount, p.rate, mode);
-					return [p.label.split(' — ')[0]!, fmt.pct(p.rate, 1), fmt.money2(x.net), fmt.money2(x.tax), fmt.money2(x.gross)];
+					return [`${countryName(p.id, document.documentElement.lang || 'en')} (${p.tax})`, fmt.pct(p.rate, 1), fmt.money2(x.net), fmt.money2(x.tax), fmt.money2(x.gross)];
 				}),
 			);
 		},

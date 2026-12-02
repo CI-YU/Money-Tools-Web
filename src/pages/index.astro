@@ -1,7 +1,9 @@
 ---
-// GitHub Pages has no server-side redirects, so / forwards to the default locale here.
-import { DEFAULT_LOCALE } from '../i18n/locales';
+// GitHub Pages has no server-side redirects. "/" sends visitors to their language:
+// a remembered choice first, then the browser's languages, else the default.
+import { DEFAULT_LOCALE, LOCALES, enabledLocales } from '../i18n/locales';
 import { SITE } from '../config/site';
+const locales = enabledLocales();
 const target = `/${DEFAULT_LOCALE}/`;
 ---
 
@@ -9,10 +11,34 @@ const target = `/${DEFAULT_LOCALE}/`;
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<title>{SITE.name}</title>
 		<meta name="robots" content="noindex" />
 		<link rel="canonical" href={`${SITE.url}${target}`} />
-		<meta http-equiv="refresh" content={`0; url=${target}`} />
+		{locales.map((l) => <link rel="alternate" hreflang={LOCALES[l].htmlLang} href={`${SITE.url}/${l}/`} />)}
+		<link rel="alternate" hreflang="x-default" href={`${SITE.url}${target}`} />
+		<script is:inline define:vars={{ locales, fallback: DEFAULT_LOCALE }}>
+			let pick = fallback;
+			try {
+				const saved = localStorage.getItem('money-tools:lang');
+				if (saved && locales.includes(saved)) pick = saved;
+				else {
+					for (const l of navigator.languages || [navigator.language]) {
+						const short = String(l).slice(0, 2).toLowerCase();
+						if (locales.includes(short)) {
+							pick = short;
+							break;
+						}
+					}
+				}
+			} catch (e) {}
+			location.replace('/' + pick + '/');
+		</script>
+		<noscript><meta http-equiv="refresh" content={`0; url=${target}`} /></noscript>
 	</head>
-	<body><a href={target}>{SITE.name}</a></body>
+	<body>
+		<ul>
+			{locales.map((l) => <li><a href={`/${l}/`} hreflang={LOCALES[l].htmlLang}>{LOCALES[l].label}</a></li>)}
+		</ul>
+	</body>
 </html>

@@ -1,10 +1,11 @@
 ---
 import LegalPage from '../../components/LegalPage.astro';
 import { localeStaticPaths, type Locale } from '../../i18n/locales';
+import { t } from '../../i18n/ui';
 
 
 export const getStaticPaths = localeStaticPaths;
 const lang = Astro.params.lang as Locale;
 ---
 
-<LegalPage lang={lang} page="privacy" description="How Money Tools handles data: calculators run in your browser, plus how Google Analytics and Google AdSense use cookies."></LegalPage>
+<LegalPage lang={lang} page="privacy" description={t(lang).legalDescriptions.privacy}></LegalPage>

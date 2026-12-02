@@ -38,15 +38,15 @@ const alternates = enabledLocales()
 
 <BaseLayout
 	lang={lang}
-	title={`${cat.name} calculators`}
-	description={`${cat.description} Free calculators that run privately in your browser.`}
+	title={ui.categoryTitle.replace('{name}', cat.name)}
+	description={ui.categoryDescription.replace('{description}', cat.description)}
 	path={path}
 	alternates={alternates}
 	contentGroup={`category:${categoryId}`}
 	jsonLd={[breadcrumbLd(crumbs)]}
 >
 	<div class="wrap">
-		<Breadcrumbs items={crumbs} />
+		<Breadcrumbs items={crumbs} label={ui.breadcrumb} />
 		<h1>{cat.name}</h1>
 		<p class="lede">{cat.description}</p>
 		<ul class="card-grid">

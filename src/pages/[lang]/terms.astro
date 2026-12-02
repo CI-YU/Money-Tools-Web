@@ -1,10 +1,11 @@
 ---
 import LegalPage from '../../components/LegalPage.astro';
 import { localeStaticPaths, type Locale } from '../../i18n/locales';
+import { t } from '../../i18n/ui';
 
 
 export const getStaticPaths = localeStaticPaths;
 const lang = Astro.params.lang as Locale;
 ---
 
-<LegalPage lang={lang} page="terms" description="Terms of use for the free Money Tools calculators."></LegalPage>
+<LegalPage lang={lang} page="terms" description={t(lang).legalDescriptions.terms}></LegalPage>

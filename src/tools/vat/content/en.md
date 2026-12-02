@@ -39,6 +39,7 @@ To remove VAT, **divide** by 1 + the rate. Don't subtract the percentage: 20% of
 | Netherlands | BTW | 21% |
 | Ireland | VAT | 23% |
 | Sweden | moms | 25% |
+| Portugal | IVA | 23% |
 | Switzerland | MWST | 8.1% |
 | Australia | GST | 10% |
 | New Zealand | GST | 15% |
@@ -46,6 +47,7 @@ To remove VAT, **divide** by 1 + the rate. Don't subtract the percentage: 20% of
 | Japan | Consumption tax | 10% |
 | Singapore | GST | 9% |
 | India | GST | 18% (standard slab) |
+| Mexico | IVA | 16% |
 
 Canada's provinces add PST or use a combined HST (13–15%), and many countries have reduced rates for food, books, children's goods or public transport.
 
