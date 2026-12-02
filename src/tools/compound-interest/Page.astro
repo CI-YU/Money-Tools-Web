@@ -1,0 +1,24 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+import Calculator from './Calculator.astro';
+import type { Locale } from '../../i18n/locales';
+import type { ToolEntry } from '../registry';
+import type { FaqItem } from '../../lib/seo';
+
+interface Props {
+	lang: Locale;
+	tool: ToolEntry;
+}
+const { lang, tool } = Astro.props;
+
+const articles = import.meta.glob<{ Content: any; frontmatter: { intro: string; faq: FaqItem[] } }>('./content/*.md', {
+	eager: true,
+});
+const article = articles[`./content/${lang}.md`] ?? articles['./content/en.md']!;
+const { Content, frontmatter } = article;
+---
+
+<ToolPage lang={lang} tool={tool} intro={frontmatter.intro} faq={frontmatter.faq}>
+	<Calculator slot="tool" lang={lang} />
+	<Content />
+</ToolPage>

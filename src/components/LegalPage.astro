@@ -1,0 +1,41 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { enabledLocales, type Locale } from '../i18n/locales';
+import { SITE } from '../config/site';
+import { t } from '../i18n/ui';
+
+type PageId = 'about' | 'privacy' | 'terms' | 'contact';
+interface Props {
+	lang: Locale;
+	page: PageId;
+	description: string;
+}
+const { lang, page, description } = Astro.props;
+
+const docs = import.meta.glob<{ Content: any; frontmatter: { title: string } }>('../content/legal/*/*.md', {
+	eager: true,
+});
+const doc = docs[`../content/legal/${lang}/${page}.md`] ?? docs[`../content/legal/en/${page}.md`];
+if (!doc) throw new Error(`Missing legal page ${lang}/${page}`);
+const { Content, frontmatter } = doc;
+const path = `/${lang}/${page}/`;
+const ui = t(lang);
+---
+
+<BaseLayout
+	lang={lang}
+	title={frontmatter.title}
+	description={description}
+	path={path}
+	alternates={enabledLocales().map((l) => ({ lang: l, path: `/${l}/${page}/` }))}
+	contentGroup="legal"
+>
+	<div class="wrap">
+		<article class="prose">
+			<h1>{frontmatter.title}</h1>
+			{page !== 'about' && <p class="muted small">{ui.lastUpdated}: {SITE.legalUpdated}</p>}
+			<Content />
+			<slot />
+		</article>
+	</div>
+</BaseLayout>

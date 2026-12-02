@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../../components/BaseLayout.astro';
+import { SITE } from '../../config/site';
+import { enabledLocales, localeStaticPaths, type Locale } from '../../i18n/locales';
+import { t } from '../../i18n/ui';
+import { activeCategories, categoryPath, toolPath, toolsInCategory } from '../../tools/registry';
+
+export const getStaticPaths = localeStaticPaths;
+
+const lang = Astro.params.lang as Locale;
+const ui = t(lang);
+const path = `/${lang}/`;
+const jsonLd = [
+	{
+		'@context': 'https://schema.org',
+		'@type': 'WebSite',
+		name: SITE.name,
+		url: `${SITE.url}${path}`,
+		inLanguage: lang,
+	},
+];
+---
+
+<BaseLayout
+	lang={lang}
+	title={ui.homeTitle}
+	description={ui.homeDescription}
+	path={path}
+	alternates={enabledLocales().map((l) => ({ lang: l, path: `/${l}/` }))}
+	contentGroup="home"
+	jsonLd={jsonLd}
+>
+	<div class="wrap">
+		<section class="hero">
+			<h1>{ui.homeTitle}</h1>
+			<p class="lede">{ui.homeIntro}</p>
+			<p class="badge"><span aria-hidden="true">🔒</span> {ui.privacyBadge}</p>
+		</section>
+		{
+			activeCategories(lang).map((c) => (
+				<section class="category-block" aria-labelledby={`cat-${c}`}>
+					<h2 id={`cat-${c}`}>
+						<a href={categoryPath(lang, c)}>{ui.categories[c].name}</a>
+					</h2>
+					<p class="muted">{ui.categories[c].description}</p>
+					<ul class="card-grid">
+						{toolsInCategory(lang, c).map((tool) => (
+							<li>
+								<a class="tool-link" href={toolPath(lang, tool)}>
+									<span class="tool-icon" aria-hidden="true">{tool.icon}</span>
+									<span>
+										<strong>{tool.locales[lang]!.name}</strong>
+										<span class="muted small">{tool.locales[lang]!.description}</span>
+									</span>
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+			))
+		}
+	</div>
+</BaseLayout>

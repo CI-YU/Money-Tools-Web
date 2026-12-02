@@ -1,0 +1,57 @@
+---
+/**
+ * GA4 with Consent Mode v2 + AdSense loader.
+ * - Consent defaults to "denied" in EEA/UK/CH; Google's certified CMP (enable
+ *   "Privacy & messaging > European regulations" in AdSense) updates it.
+ * - Nothing loads when the IDs are empty (local dev).
+ */
+import { SITE, CONSENT_REQUIRED_REGIONS } from '../config/site';
+
+interface Props {
+	contentGroup?: string;
+	lang: string;
+}
+const { contentGroup = 'other', lang } = Astro.props;
+// Only production builds report to GA4, so local dev doesn't pollute the data.
+const ga4Id = import.meta.env.PROD ? SITE.ga4Id : '';
+const adsenseClient = SITE.adsenseClient;
+const regions = CONSENT_REQUIRED_REGIONS;
+---
+
+<script is:inline define:vars={{ ga4Id, regions, contentGroup, lang }}>
+	window.dataLayer = window.dataLayer || [];
+	function gtag() {
+		dataLayer.push(arguments);
+	}
+	window.gtag = gtag;
+	gtag('consent', 'default', {
+		ad_storage: 'denied',
+		ad_user_data: 'denied',
+		ad_personalization: 'denied',
+		analytics_storage: 'denied',
+		region: regions,
+		wait_for_update: 500,
+	});
+	gtag('consent', 'default', {
+		ad_storage: 'granted',
+		ad_user_data: 'granted',
+		ad_personalization: 'granted',
+		analytics_storage: 'granted',
+	});
+	window.__mtPage = { content_group: contentGroup, language: lang };
+	if (ga4Id) {
+		gtag('js', new Date());
+		gtag('config', ga4Id, { content_group: contentGroup, language: lang });
+	}
+</script>
+{ga4Id && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${ga4Id}`} />}
+{
+	adsenseClient && (
+		<script
+			is:inline
+			async
+			src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`}
+			crossorigin="anonymous"
+		/>
+	)
+}

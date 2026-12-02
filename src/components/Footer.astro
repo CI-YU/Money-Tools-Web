@@ -1,0 +1,53 @@
+---
+import { SITE } from '../config/site';
+import { LOCALES, enabledLocales, type Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+import { activeCategories, categoryPath } from '../tools/registry';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const ui = t(lang);
+const year = new Date().getFullYear();
+const locales = enabledLocales();
+---
+
+<footer class="site-footer">
+	<div class="wrap footer-grid">
+		<div>
+			<p class="footer-brand">{SITE.name}</p>
+			<p class="muted">{ui.tagline}</p>
+		</div>
+		<nav aria-label="Tools">
+			<ul>
+				{activeCategories(lang).map((c) => <li><a href={categoryPath(lang, c)}>{ui.categories[c].name}</a></li>)}
+			</ul>
+		</nav>
+		<nav aria-label="Site">
+			<ul>
+				<li><a href={`/${lang}/about/`}>{ui.about}</a></li>
+				<li><a href={`/${lang}/contact/`}>{ui.contact}</a></li>
+				<li><a href={`/${lang}/privacy/`}>{ui.privacy}</a></li>
+				<li><a href={`/${lang}/terms/`}>{ui.terms}</a></li>
+			</ul>
+		</nav>
+	</div>
+	<div class="wrap footer-bottom muted">
+		<p>{ui.disclaimer}</p>
+		<p>
+			© {year} {SITE.name} · {ui.footerNote} <a href={SITE.authorUrl}>{SITE.author}</a>
+			{
+				locales.length > 1 && (
+					<span class="langs">
+						{locales.map((l) => (
+							<a href={`/${l}/`} lang={LOCALES[l].htmlLang}>
+								{LOCALES[l].label}
+							</a>
+						))}
+					</span>
+				)
+			}
+		</p>
+	</div>
+</footer>

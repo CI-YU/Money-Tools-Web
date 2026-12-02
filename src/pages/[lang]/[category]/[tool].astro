@@ -1,0 +1,26 @@
+---
+import { enabledLocales, type Locale } from '../../../i18n/locales';
+import { CATEGORY_SLUGS, toolsFor, type ToolEntry } from '../../../tools/registry';
+import { TOOL_PAGES } from '../../../tools/pages';
+
+export function getStaticPaths() {
+	return enabledLocales().flatMap((lang) =>
+		toolsFor(lang)
+			.filter((tool) => CATEGORY_SLUGS[tool.category][lang] && TOOL_PAGES[tool.id])
+			.map((tool) => ({
+				params: {
+					lang,
+					category: CATEGORY_SLUGS[tool.category][lang]!,
+					tool: tool.locales[lang]!.slug,
+				},
+				props: { tool },
+			})),
+	);
+}
+
+const lang = Astro.params.lang as Locale;
+const { tool } = Astro.props as { tool: ToolEntry };
+const Page = TOOL_PAGES[tool.id]!;
+---
+
+<Page lang={lang} tool={tool} />

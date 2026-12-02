@@ -1,0 +1,68 @@
+---
+import BaseLayout from '../../../components/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import { enabledLocales, type Locale } from '../../../i18n/locales';
+import { t } from '../../../i18n/ui';
+import { breadcrumbLd } from '../../../lib/seo';
+import {
+	CATEGORY_SLUGS,
+	activeCategories,
+	categoryPath,
+	toolPath,
+	toolsInCategory,
+	type Category,
+} from '../../../tools/registry';
+
+export function getStaticPaths() {
+	return enabledLocales().flatMap((lang) =>
+		activeCategories(lang).map((category) => ({
+			params: { lang, category: CATEGORY_SLUGS[category][lang]! },
+			props: { categoryId: category },
+		})),
+	);
+}
+
+const lang = Astro.params.lang as Locale;
+const { categoryId } = Astro.props as { categoryId: Category };
+const ui = t(lang);
+const cat = ui.categories[categoryId];
+const path = categoryPath(lang, categoryId);
+const crumbs = [
+	{ name: ui.home, path: `/${lang}/` },
+	{ name: cat.name, path },
+];
+const alternates = enabledLocales()
+	.filter((l) => activeCategories(l).includes(categoryId))
+	.map((l) => ({ lang: l, path: categoryPath(l, categoryId) }));
+---
+
+<BaseLayout
+	lang={lang}
+	title={`${cat.name} calculators`}
+	description={`${cat.description} Free calculators that run privately in your browser.`}
+	path={path}
+	alternates={alternates}
+	contentGroup={`category:${categoryId}`}
+	jsonLd={[breadcrumbLd(crumbs)]}
+>
+	<div class="wrap">
+		<Breadcrumbs items={crumbs} />
+		<h1>{cat.name}</h1>
+		<p class="lede">{cat.description}</p>
+		<ul class="card-grid">
+			{
+				toolsInCategory(lang, categoryId).map((tool) => (
+					<li>
+						<a class="tool-link" href={toolPath(lang, tool)}>
+							<span class="tool-icon" aria-hidden="true">{tool.icon}</span>
+							<span>
+								<strong>{tool.locales[lang]!.name}</strong>
+								<span class="muted small">{tool.locales[lang]!.description}</span>
+							</span>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</BaseLayout>

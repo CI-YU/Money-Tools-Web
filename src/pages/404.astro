@@ -1,0 +1,28 @@
+---
+import BaseLayout from '../components/BaseLayout.astro';
+import { DEFAULT_LOCALE } from '../i18n/locales';
+import { t } from '../i18n/ui';
+import { toolPath, toolsFor } from '../tools/registry';
+
+const lang = DEFAULT_LOCALE;
+const ui = t(lang);
+---
+
+<BaseLayout lang={lang} title={ui.notFoundTitle} description={ui.notFoundBody} path="/404/" noindex contentGroup="404">
+	<div class="wrap">
+		<h1>{ui.notFoundTitle}</h1>
+		<p class="lede">{ui.notFoundBody}</p>
+		<ul class="card-grid">
+			{
+				toolsFor(lang).map((tool) => (
+					<li>
+						<a class="tool-link" href={toolPath(lang, tool)}>
+							<span class="tool-icon" aria-hidden="true">{tool.icon}</span>
+							<strong>{tool.locales[lang]!.name}</strong>
+						</a>
+					</li>
+				))
+			}
+		</ul>
+	</div>
+</BaseLayout>

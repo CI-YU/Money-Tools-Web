@@ -1,0 +1,113 @@
+---
+/**
+ * Shared shell for every tool page:
+ *   breadcrumbs → H1 + intro → [top ad] → calculator (slot "tool")
+ *   → [middle ad] → article (default slot) → FAQ → [bottom ad] → related tools.
+ */
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import AdSlot from './AdSlot.astro';
+import type { Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+import {
+	categoryPath,
+	enabledToolAlternates,
+	relatedTools,
+	toolPath,
+	type ToolEntry,
+} from '../tools/registry';
+import { breadcrumbLd, faqLd, webAppLd, type FaqItem } from '../lib/seo';
+
+interface Props {
+	lang: Locale;
+	tool: ToolEntry;
+	intro: string;
+	faq: FaqItem[];
+}
+const { lang, tool, intro, faq } = Astro.props;
+const ui = t(lang);
+const meta = tool.locales[lang]!;
+const path = toolPath(lang, tool);
+const crumbs = [
+	{ name: ui.home, path: `/${lang}/` },
+	{ name: ui.categories[tool.category].name, path: categoryPath(lang, tool.category) },
+	{ name: meta.name, path },
+];
+const related = relatedTools(lang, tool);
+const jsonLd = [
+	webAppLd({ name: meta.title, description: meta.description, path, lang }),
+	breadcrumbLd(crumbs),
+	...(faq.length ? [faqLd(faq)] : []),
+];
+---
+
+<BaseLayout
+	lang={lang}
+	title={meta.title}
+	description={meta.description}
+	path={path}
+	alternates={enabledToolAlternates(tool)}
+	contentGroup={`tool:${tool.category}`}
+	jsonLd={jsonLd}
+>
+	<div class="wrap tool-page" data-tool-id={tool.id} data-tool-category={tool.category}>
+		<Breadcrumbs items={crumbs} />
+		<header class="tool-head">
+			<h1>{meta.title}</h1>
+			<p class="lede">{intro}</p>
+			<p class="badge"><span aria-hidden="true">🔒</span> {ui.privacyBadge}</p>
+		</header>
+
+		<AdSlot position="toolTop" lang={lang} />
+
+		<section class="tool-card" aria-label={meta.title}>
+			<slot name="tool" />
+		</section>
+
+		<AdSlot position="toolMiddle" lang={lang} />
+
+		<article class="prose">
+			<slot />
+			<p class="muted small">{ui.lastUpdated}: <time datetime={tool.updated}>{tool.updated}</time></p>
+		</article>
+
+		{
+			faq.length > 0 && (
+				<section class="faq prose" aria-labelledby="faq-title">
+					<h2 id="faq-title">{ui.faq}</h2>
+					{faq.map((item) => (
+						<details>
+							<summary>{item.q}</summary>
+							<p>{item.a}</p>
+						</details>
+					))}
+				</section>
+			)
+		}
+
+		<p class="disclaimer muted small">{ui.disclaimer}</p>
+
+		<AdSlot position="toolBottom" lang={lang} />
+
+		{
+			related.length > 0 && (
+				<section class="related" aria-labelledby="related-title">
+					<h2 id="related-title">{ui.relatedTools}</h2>
+					<ul class="card-grid">
+						{related.map((r) => (
+							<li>
+								<a class="tool-link" href={toolPath(lang, r)}>
+									<span class="tool-icon" aria-hidden="true">{r.icon}</span>
+									<span>
+										<strong>{r.locales[lang]!.name}</strong>
+										<span class="muted small">{r.locales[lang]!.description}</span>
+									</span>
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+			)
+		}
+	</div>
+</BaseLayout>

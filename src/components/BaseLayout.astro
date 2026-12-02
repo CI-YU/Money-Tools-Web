@@ -1,0 +1,77 @@
+---
+import '../styles/global.css';
+import Header from './Header.astro';
+import Footer from './Footer.astro';
+import Analytics from './Analytics.astro';
+import { SITE } from '../config/site';
+import { LOCALES, type Locale } from '../i18n/locales';
+
+export interface Alternate {
+	lang: Locale;
+	path: string;
+}
+
+interface Props {
+	lang: Locale;
+	title: string;
+	description: string;
+	/** Path of this page in this locale, e.g. /en/about/ */
+	path: string;
+	/** Same page in other enabled locales (include this one). */
+	alternates?: Alternate[];
+	contentGroup?: string;
+	jsonLd?: unknown[];
+	noindex?: boolean;
+	ogType?: 'website' | 'article';
+}
+
+const {
+	lang,
+	title,
+	description,
+	path,
+	alternates = [{ lang, path }],
+	contentGroup,
+	jsonLd = [],
+	noindex = false,
+	ogType = 'website',
+} = Astro.props;
+
+const fullTitle = title === SITE.titleSuffix ? title : `${title} | ${SITE.titleSuffix}`;
+const canonical = `${SITE.url}${path}`;
+const xDefault = alternates.find((a) => a.lang === 'en') ?? alternates[0];
+---
+
+<!doctype html>
+<html lang={LOCALES[lang].htmlLang}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{fullTitle}</title>
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		{noindex && <meta name="robots" content="noindex" />}
+		{alternates.map((a) => <link rel="alternate" hreflang={LOCALES[a.lang].htmlLang} href={`${SITE.url}${a.path}`} />)}
+		{xDefault && <link rel="alternate" hreflang="x-default" href={`${SITE.url}${xDefault.path}`} />}
+		<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+		<meta name="theme-color" content="#0f6e56" />
+		<meta property="og:type" content={ogType} />
+		<meta property="og:site_name" content={SITE.name} />
+		<meta property="og:locale" content={LOCALES[lang].ogLocale} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta name="twitter:card" content="summary" />
+		{SITE.gscVerification && <meta name="google-site-verification" content={SITE.gscVerification} />}
+		{jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify(data)} />)}
+		<Analytics lang={lang} contentGroup={contentGroup} />
+	</head>
+	<body>
+		<a class="skip" href="#main">Skip to content</a>
+		<Header lang={lang} />
+		<main id="main">
+			<slot />
+		</main>
+		<Footer lang={lang} />
+	</body>
+</html>

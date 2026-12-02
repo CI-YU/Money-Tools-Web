@@ -1,0 +1,18 @@
+---
+// GitHub Pages has no server-side redirects, so / forwards to the default locale here.
+import { DEFAULT_LOCALE } from '../i18n/locales';
+import { SITE } from '../config/site';
+const target = `/${DEFAULT_LOCALE}/`;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<title>{SITE.name}</title>
+		<meta name="robots" content="noindex" />
+		<link rel="canonical" href={`${SITE.url}${target}`} />
+		<meta http-equiv="refresh" content={`0; url=${target}`} />
+	</head>
+	<body><a href={target}>{SITE.name}</a></body>
+</html>
