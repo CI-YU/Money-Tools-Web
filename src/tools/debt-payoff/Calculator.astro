@@ -18,7 +18,7 @@ const s = strings(lang);
 const c = calcStrings(lang);
 ---
 
-<CalcForm id="dp-form" lang={lang} strings={{ ...s, defaults: defaultDebts(s.defaultNames) }}>
+<CalcForm id="dp-form" lang={lang} strings={{ ...s, defaults: defaultDebts(s.defaultNames, lang) }}>
 	<fieldset class="debts" data-dynamic>
 		<legend>{s.debts}</legend>
 		<div class="debt-head" aria-hidden="true">
@@ -28,7 +28,7 @@ const c = calcStrings(lang);
 			<span data-undo-text></span>
 			<button type="button" class="link-btn" data-undo-btn>{c.undo}</button>
 		</p>
-		<div data-debt-list>{defaultDebts(s.defaultNames).map((d) => <DebtRow s={s} d={d} />)}</div>
+		<div data-debt-list>{defaultDebts(s.defaultNames, lang).map((d) => <DebtRow s={s} d={d} />)}</div>
 		<template data-debt-template>
 			<DebtRow s={s} />
 		</template>
@@ -195,7 +195,8 @@ const c = calcStrings(lang);
 
 <script>
 	import { initCalculator, renderRows } from '../../lib/calc-ui';
-	import { amountScale, regionalCurrency, scaleAmount } from '../../lib/region';
+	import { pageAmountScale, regionalCurrency, scaleAmount } from '../../lib/region';
+	import { AMOUNT_SCALE } from '../../lib/currency';
 	import { lineChart } from '../../lib/charts';
 	import { formatDuration } from '../../i18n/calc';
 	import { parseDebts, plan, serialiseDebts, type Debt } from './calc';
@@ -207,7 +208,9 @@ const c = calcStrings(lang);
 	const s = cfg.strings;
 	// Same rescaling calc-ui applies to plain fields, for the example debts (NT$ / ¥ visitors).
 	const pageCurrency = (form.elements.namedItem('currency') as HTMLSelectElement).value;
-	const k = amountScale(pageCurrency, regionalCurrency(document.documentElement.lang || 'en') ?? pageCurrency);
+	// A new row's example amounts, in the page currency's size (NT$ pages: ×30).
+	const pageScale = AMOUNT_SCALE[(document.documentElement.lang || 'en').toLowerCase()] ?? 1;
+	const k = pageAmountScale(pageCurrency, regionalCurrency(document.documentElement.lang || 'en') ?? pageCurrency, pageScale);
 	const money = (v: number) => scaleAmount(v, k);
 	s.defaults = s.defaults.map((d) => ({ ...d, balance: money(d.balance), minPayment: money(d.minPayment) }));
 	const list = form.querySelector<HTMLElement>('[data-debt-list]')!;
@@ -282,7 +285,7 @@ const c = calcStrings(lang);
 	setRows(s.defaults);
 	form.querySelector('[data-add]')!.addEventListener('click', () => {
 		if (list.children.length >= 12) return;
-		addRow({ name: `${s.newDebt} ${list.children.length + 1}`, balance: money(1000), apr: 15, minPayment: money(50) });
+		addRow({ name: `${s.newDebt} ${list.children.length + 1}`, balance: money(1000 * pageScale), apr: 15, minPayment: money(50 * pageScale) });
 		calc?.update();
 	});
 

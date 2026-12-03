@@ -4,7 +4,8 @@
  * copy-link / reset buttons and GA4 events.
  */
 import { makeFormatter, type Fmt } from './currency';
-import { amountScale, regionalCurrency, scaleAmount } from './region';
+import { pageAmountScale, regionalCurrency, scaleAmount } from './region';
+import { AMOUNT_SCALE } from './currency';
 import { track, trackFirstUse } from './analytics';
 import type { CalcStrings } from '../i18n/calc';
 
@@ -54,18 +55,23 @@ export function initCalculator<K extends string, S = Record<string, string>>(opt
 	// Start in the visitor's own currency (en-GB → GBP, es-MX → MXN). Done before the defaults
 	// are captured, so it counts as the default: not written to links, restored by Reset.
 	const currencySelect = form.elements.namedItem('currency');
+	// How much the page's dollar-sized example amounts were multiplied by (NT$ pages ×30, a ¥
+	// visitor ×150), for calculators that build their own example lists (salary tables).
+	const pageScale = AMOUNT_SCALE[(document.documentElement.lang || 'en').toLowerCase()] ?? 1;
+	form.dataset.amountScale = String(pageScale);
 	if (currencySelect instanceof HTMLSelectElement) {
 		const local = regionalCurrency(document.documentElement.lang || 'en');
 		if (local && [...currencySelect.options].some((o) => o.value === local)) {
 			// Example amounts are written for the page's own currency; rescale them so a NT$ or ¥
 			// visitor sees believable numbers. (Scenario presets are percentages, so they stay.)
-			const k = amountScale(currencySelect.value, local);
+			const k = pageAmountScale(currencySelect.value, local, pageScale);
 			currencySelect.value = local;
+			form.dataset.amountScale = String(pageScale * k);
 			if (k !== 1) {
 				const money = (el: Element | null) => !!el?.closest('.field')?.querySelector('[data-num-echo]');
 				form.querySelectorAll<HTMLInputElement>('input[type="number"]').forEach((el) => {
 					if (!money(el) || el.closest('[data-dynamic]')) return;
-					if (el.max) el.max = String(Number(el.max) * k);
+					if (el.max) el.max = String(Number(el.max) * Math.max(1, k));
 					if (el.value !== '') el.value = String(scaleAmount(Number(el.value), k));
 				});
 			}

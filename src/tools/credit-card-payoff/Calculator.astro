@@ -19,7 +19,7 @@ const c = calcStrings(lang);
 <CalcForm id="cc-form" lang={lang} strings={s}>
 	<div class="field-grid">
 		<NumberField id="cc-balance" name="balance" label={s.balance} value={5000} min={1} max={10000000} prefix="currency" />
-		<NumberField id="cc-apr" name="apr" label={s.apr} value={22} min={0} max={100} suffix="%" />
+		<NumberField id="cc-apr" name="apr" label={s.apr} value={lang === 'zh-tw' ? 15 : 22} min={0} max={100} suffix="%" />
 		<SelectField
 			id="cc-mode"
 			name="mode"

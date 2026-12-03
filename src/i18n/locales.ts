@@ -8,6 +8,7 @@ export const LOCALES = {
 	es: { label: 'Español', htmlLang: 'es', ogLocale: 'es_ES', enabled: true },
 	fr: { label: 'Français', htmlLang: 'fr', ogLocale: 'fr_FR', enabled: true },
 	pt: { label: 'Português', htmlLang: 'pt', ogLocale: 'pt_BR', enabled: true },
+	'zh-tw': { label: '繁體中文', htmlLang: 'zh-TW', ogLocale: 'zh_TW', enabled: true },
 } as const;
 
 export type Locale = keyof typeof LOCALES;

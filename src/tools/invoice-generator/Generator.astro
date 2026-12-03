@@ -425,20 +425,23 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 </style>
 
 <script>
-	import { amountScale, regionalCurrency, scaleAmount, userRegion } from '../../lib/region';
+	import { pageAmountScale, regionalCurrency, scaleAmount, userRegion } from '../../lib/region';
 	import { PRESETS } from '../vat/calc';
-	import { makeFormatter } from '../../lib/currency';
+	import { AMOUNT_SCALE, makeFormatter } from '../../lib/currency';
 	import { track, trackFirstUse } from '../../lib/analytics';
 	import { addDays, totals, type LineItem } from './calc';
 	import type { InvoiceStrings } from './i18n';
 
 	const root = document.getElementById('inv-root')!;
 	const form = document.getElementById('inv-form') as HTMLFormElement;
-	const cfg = JSON.parse(root.querySelector('[data-inv-config]')!.textContent!) as { s: InvoiceStrings; defaultCurrency: string };
+	const cfg = JSON.parse(root.querySelector('[data-inv-config]')!.textContent!) as { s: InvoiceStrings; lang: string; defaultCurrency: string };
 	// The visitor's own currency and tax (en-AU → AUD, GST 10%) for a new invoice.
 	const lang = document.documentElement.lang || 'en';
 	const localCurrency = regionalCurrency(lang);
-	const k = localCurrency ? amountScale(cfg.defaultCurrency, localCurrency) : 1;
+	// Sample prices are written dollar-sized; NT$ pages multiply them (AMOUNT_SCALE), and a visitor's
+	// own currency rescales from there.
+	const pageScale = AMOUNT_SCALE[cfg.lang] ?? 1;
+	const k = pageAmountScale(cfg.defaultCurrency, localCurrency ?? cfg.defaultCurrency, pageScale);
 	const localTax = PRESETS.find((p) => p.id === userRegion(lang)?.toLowerCase());
 	const isUS = userRegion(lang) === 'US';
 	// Hong Kong has no VAT or sales tax.
@@ -483,8 +486,8 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 				notes: s.sampleNotes,
 			},
 			items: [
-				{ description: s.sampleItem1, quantity: 1, unitPrice: scaleAmount(2400, k) },
-				{ description: s.sampleItem2, quantity: 3, unitPrice: scaleAmount(75, k) },
+				{ description: s.sampleItem1, quantity: 1, unitPrice: scaleAmount(2400 * pageScale, k) },
+				{ description: s.sampleItem2, quantity: 3, unitPrice: scaleAmount(75 * pageScale, k) },
 			],
 		};
 	}

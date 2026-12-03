@@ -12,14 +12,16 @@ interface Props {
 }
 const { lang } = Astro.props;
 const s = strings(lang);
+// Taiwan defaults (the zh-tw article's example).
+const tw = lang === 'zh-tw';
 const c = calcStrings(lang);
 ---
 
 <CalcForm id="hr-form" lang={lang} strings={s}>
 	<div class="field-grid">
-		<NumberField id="hr-takehome" name="takehome" label={s.takeHome} hint={s.takeHomeHint} value={60000} min={0} max={100000000} prefix="currency" />
-		<NumberField id="hr-expenses" name="expenses" label={s.expenses} hint={s.expensesHint} value={10000} min={0} max={100000000} prefix="currency" />
-		<NumberField id="hr-tax" name="tax" label={s.taxRate} hint={s.taxHint} value={25} min={0} max={90} suffix="%" />
+		<NumberField id="hr-takehome" name="takehome" label={s.takeHome} hint={s.takeHomeHint} value={tw ? 720000 : 60000} exact={tw} min={0} max={100000000} prefix="currency" />
+		<NumberField id="hr-expenses" name="expenses" label={s.expenses} hint={s.expensesHint} value={tw ? 100000 : 10000} exact={tw} min={0} max={100000000} prefix="currency" />
+		<NumberField id="hr-tax" name="tax" label={s.taxRate} hint={s.taxHint} value={tw ? 10 : 25} min={0} max={90} suffix="%" />
 		<NumberField id="hr-hours" name="hours" label={s.hoursPerWeek} value={40} min={1} max={100} suffix="h" />
 		<CurrencyField id="hr-currency" lang={lang} />
 	</div>

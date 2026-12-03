@@ -21,7 +21,7 @@ const c = calcStrings(lang);
 		<NumberField id="sg-current" name="current" label={s.current} value={2000} min={0} max={1000000000} prefix="currency" />
 		<NumberField id="sg-years" name="years" label={s.years} value={3} min={0} max={60} integer suffix={c.years} />
 		<NumberField id="sg-months" name="months" label={s.extraMonths} value={0} min={0} max={11} integer suffix={c.months} />
-		<NumberField id="sg-rate" name="rate" label={s.rate} hint={s.rateHint} value={4} min={0} max={30} suffix="%" />
+		<NumberField id="sg-rate" name="rate" label={s.rate} hint={s.rateHint} value={lang === 'zh-tw' ? 2 : 4} min={0} max={30} suffix="%" />
 		<CurrencyField id="sg-currency" lang={lang} />
 	</div>
 

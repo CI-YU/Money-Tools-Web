@@ -4,7 +4,7 @@
  * Usage: bun scripts/check-i18n.ts [lang ...]   (default: every non-English language)
  */
 import { Glob } from 'bun';
-const LANGS = process.argv.slice(2).length ? process.argv.slice(2) : ['de', 'es', 'fr', 'pt'];
+const LANGS = process.argv.slice(2).length ? process.argv.slice(2) : ['de', 'es', 'fr', 'pt', 'zh-tw'];
 let bad = 0;
 let lang = '';
 const fail = (m: string) => { bad++; console.log(`✗ [${lang}] ${m}`); };

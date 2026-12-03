@@ -13,8 +13,10 @@ export interface Series {
  * and the 12px axis text stays 12px on a phone instead of being scaled down.
  */
 /** Left padding that fits the longest y-axis label (12px text ≈ 7px per character). */
+/** Rough label width: capitals ("NT$", "CHF") and CJK characters are wider than digits. */
+const textWidth = (l: string) => [...l].reduce((w, ch) => w + (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 13 : /[A-Z]/.test(ch) ? 8.8 : 7.2), 0);
 function axisPad(labels: string[]) {
-	return Math.max(40, Math.ceil(Math.max(...labels.map((l) => l.length)) * 7.2) + 10);
+	return Math.max(40, Math.ceil(Math.max(...labels.map(textWidth))) + 10);
 }
 
 export function chartSize(el: HTMLElement) {
@@ -137,7 +139,7 @@ export function stackedBars(
  * Chart values on tap (phones) and hover (mouse): a small label inside the chart,
  * driven by the data-tip of the column under the pointer. Bound once per page.
  */
-const colon = () => (document.documentElement.lang === 'fr' ? '\u00a0:' : ':');
+const colon = () => (document.documentElement.lang === 'fr' ? '\u00a0:' : document.documentElement.lang === 'zh-TW' ? '：' : ':');
 let tipsBound = false;
 function bindTips() {
 	if (tipsBound) return;

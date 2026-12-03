@@ -18,7 +18,7 @@ const c = calcStrings(lang);
 <CalcForm id="lp-form" lang={lang} strings={s}>
 	<div class="field-grid">
 		<NumberField id="lp-amount" name="amount" label={s.amount} value={20000} min={1} max={100000000} prefix="currency" />
-		<NumberField id="lp-rate" name="rate" label={s.rate} value={8} min={0} max={100} suffix="%" />
+		<NumberField id="lp-rate" name="rate" label={s.rate} value={lang === 'zh-tw' ? 5 : 8} min={0} max={100} suffix="%" />
 		<NumberField id="lp-months" name="months" label={s.months} hint={s.monthsHint} value={60} min={1} max={480} integer suffix={s.monthsUnit} />
 		<CurrencyField id="lp-currency" lang={lang} />
 	</div>

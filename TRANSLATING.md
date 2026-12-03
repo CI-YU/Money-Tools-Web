@@ -4,7 +4,7 @@ Every translatable text lives in **one file per language**. English (`en`) is th
 reference; a new language copies the English file and translates it. TypeScript
 checks that each language has exactly the same keys as English.
 
-## Files for one language (`<lang>` = de, es, fr, pt)
+## Files for one language (`<lang>` = de, es, fr, pt, zh-tw)
 
 | What | English reference | New file |
 | --- | --- | --- |
@@ -48,3 +48,4 @@ and `import type { LocaleMeta } from '../registry';` (from `src/tools/meta/`).
 - **Natural, native tone** — localise, don't translate word for word. Where an English article mentions a US/UK-only thing (401(k), ISA, US sales tax), keep the point but mention local equivalents where obvious (e.g. Riester/ETF-Sparplan, PEA/assurance-vie, PPR, Tesouro Direto) without inventing facts.
 - **Legal pages**: translate faithfully; keep links.
 - **Brand name** "Money Tools" stays in English.
+- **zh-tw (Traditional Chinese, Taiwan)** uses NT$, whose numbers are about 30× dollar amounts. Money fields multiply the shared example amounts by `AMOUNT_SCALE` (`src/lib/currency.ts`), so article numbers are the English ones × 30, unless a calculator sets Taiwan defaults (`tw` / `exact` in its Calculator.astro) — then the article uses those. Slugs stay the English ones.

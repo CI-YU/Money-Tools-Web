@@ -13,6 +13,7 @@ const REGION_CURRENCY: Record<string, string> = {
 
 /** Two-letter region code, or null if the browser doesn't say. Prefers a tag in the page's language. */
 export function userRegion(pageLang: string): string | null {
+	pageLang = pageLang.split('-')[0]!.toLowerCase(); // zh-TW → zh
 	try {
 		const override = localStorage.getItem('money-tools:region');
 		if (override) return override.toUpperCase();
@@ -66,6 +67,15 @@ export function amountScale(from: string, to: string): number {
 	if (!a || !b) return 1;
 	const f = b / a;
 	return f >= 3 ? f : 1;
+}
+
+/**
+ * Same, for a page whose amounts were already multiplied by `pageScale` (NT$ pages, ×30, written
+ * in dollar-sized numbers): rescale from that dollar base, which may also scale down (NT$ → US$).
+ */
+export function pageAmountScale(pageCurrency: string, to: string, pageScale: number): number {
+	if (pageCurrency === to) return 1;
+	return pageScale === 1 ? amountScale(pageCurrency, to) : amountScale('USD', to) / pageScale;
 }
 
 /** Scale an example amount and round it to two significant figures (2,325 → 2,300). */

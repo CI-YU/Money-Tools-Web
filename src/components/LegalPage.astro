@@ -33,7 +33,7 @@ const ui = t(lang);
 	<div class="wrap">
 		<article class="prose">
 			<h1>{frontmatter.title}</h1>
-			{page !== 'about' && <p class="muted small">{ui.lastUpdated}{lang === 'fr' ? '\u00a0:' : ':'} {SITE.legalUpdated}</p>}
+			{page !== 'about' && <p class="muted small">{ui.lastUpdated}{lang === 'fr' ? '\u00a0:' : lang === 'zh-tw' ? '：' : ':'} {SITE.legalUpdated}</p>}
 			<Content />
 			<slot />
 		</article>

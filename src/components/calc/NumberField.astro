@@ -1,5 +1,5 @@
 ---
-import { DEFAULT_CURRENCY, makeFormatter } from '../../lib/currency';
+import { AMOUNT_SCALE, DEFAULT_CURRENCY, makeFormatter } from '../../lib/currency';
 
 interface Props {
 	id: string;
@@ -14,11 +14,17 @@ interface Props {
 	suffix?: string;
 	hint?: string;
 	integer?: boolean;
+	/** The value is already in the page's own currency (a zh-tw default in NT$): don't scale it. */
+	exact?: boolean;
 }
-const { id, name, label, value, min, max, step = 'any', prefix, suffix, hint, integer = false } = Astro.props;
+const { id, name, label, step = 'any', prefix, suffix, hint, integer = false, min, exact = false } = Astro.props;
+const lang = (Astro.params.lang ?? 'en') as string;
+// Money fields on a page whose currency counts in bigger numbers (NT$) scale the example amounts.
+const k = prefix === 'currency' ? (AMOUNT_SCALE[lang] ?? 1) : 1;
+const value = exact ? Astro.props.value : Astro.props.value * k; // ×30 exactly: 350,000 → 10,500,000
+const max = Astro.props.max * k;
 const hintId = hint ? `${id}-hint` : undefined;
 // Pre-fill the separator echo for the default value so it doesn't pop in (layout shift) once the script runs.
-const lang = (Astro.params.lang ?? 'en') as string;
 const echo = prefix === 'currency' && Math.abs(value) >= 1000 ? makeFormatter(DEFAULT_CURRENCY[lang] ?? 'USD', lang).money(value) : '';
 ---
 

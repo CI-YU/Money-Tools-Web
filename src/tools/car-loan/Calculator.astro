@@ -22,7 +22,7 @@ const c = calcStrings(lang);
 		<NumberField id="cl-price" name="price" label={s.price} value={35000} min={0} max={10000000} prefix="currency" />
 		<NumberField id="cl-down" name="down" label={s.down} value={5000} min={0} max={10000000} prefix="currency" />
 		<NumberField id="cl-trade" name="trade" label={s.tradeIn} value={8000} min={0} max={10000000} prefix="currency" />
-		<NumberField id="cl-rate" name="rate" label={s.rate} value={7} min={0} max={50} suffix="%" />
+		<NumberField id="cl-rate" name="rate" label={s.rate} value={lang === 'zh-tw' ? 3.5 : 7} min={0} max={50} suffix="%" />
 		<SelectField
 			id="cl-months"
 			name="months"
@@ -35,7 +35,7 @@ const c = calcStrings(lang);
 	<details class="calc-advanced">
 		<summary>{c.more}</summary>
 		<div class="field-grid">
-			<NumberField id="cl-tax" name="tax" label={s.taxRate} hint={s.taxHint} value={7} min={0} max={30} suffix="%" />
+			<NumberField id="cl-tax" name="tax" label={s.taxRate} hint={s.taxHint} value={lang === 'zh-tw' ? 0 : 7} min={0} max={30} suffix="%" />
 			<NumberField id="cl-fees" name="fees" label={s.fees} hint={s.feesHint} value={500} min={0} max={1000000} prefix="currency" />
 			<NumberField id="cl-owed" name="owed" label={s.tradeInOwed} hint={s.tradeInOwedHint} value={0} min={0} max={10000000} prefix="currency" />
 		</div>

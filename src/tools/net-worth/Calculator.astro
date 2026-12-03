@@ -11,7 +11,7 @@ interface Props {
 }
 const { lang } = Astro.props;
 const s = strings(lang);
-const k = { en: 1, de: 1, es: 0.8, fr: 1, pt: 3 }[lang];
+const k = { en: 1, de: 1, es: 0.8, fr: 1, pt: 3, 'zh-tw': 1 }[lang];
 const v = (n: number) => Math.round((n * k) / 1000) * 1000;
 const ASSETS = ['cash', 'investments', 'retirement', 'home', 'vehicles', 'otherAssets'] as const;
 const DEBTS = ['mortgage', 'carLoan', 'studentLoans', 'cards', 'otherDebts'] as const;

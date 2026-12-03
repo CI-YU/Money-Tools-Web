@@ -12,13 +12,15 @@ interface Props {
 }
 const { lang } = Astro.props;
 const s = strings(lang);
+// Taiwan: a typical NT$8M loan at about 2.2% (the article's example).
+const tw = lang === 'zh-tw';
 const c = calcStrings(lang);
 ---
 
 <CalcForm id="mo-form" lang={lang} strings={s}>
 	<div class="field-grid">
-		<NumberField id="mo-balance" name="balance" label={s.balance} hint={s.balanceHint} value={250000} min={1000} max={100000000} prefix="currency" />
-		<NumberField id="mo-rate" name="rate" label={s.rate} value={6.5} min={0} max={30} suffix="%" />
+		<NumberField id="mo-balance" name="balance" label={s.balance} hint={s.balanceHint} value={tw ? 8000000 : 250000} exact={tw} min={1000} max={100000000} prefix="currency" />
+		<NumberField id="mo-rate" name="rate" label={s.rate} value={tw ? 2.2 : 6.5} min={0} max={30} suffix="%" />
 		<NumberField id="mo-years" name="years" label={s.years} value={30} min={1} max={50} integer suffix={c.years} />
 		<NumberField id="mo-extra" name="extra" label={s.extraMonthly} value={250} min={0} max={10000000} prefix="currency" />
 		<CurrencyField id="mo-currency" lang={lang} />

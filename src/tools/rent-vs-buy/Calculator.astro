@@ -13,15 +13,17 @@ interface Props {
 }
 const { lang } = Astro.props;
 const s = strings(lang);
+// Taiwan defaults (the zh-tw article's example): price-to-rent around 50, cheap mortgages.
+const tw = lang === 'zh-tw';
 const c = calcStrings(lang);
 ---
 
 <CalcForm id="rb-form" lang={lang} strings={s}>
 	<div class="field-grid">
-		<NumberField id="rb-price" name="price" label={s.price} value={400000} min={1000} max={100000000} prefix="currency" />
+		<NumberField id="rb-price" name="price" label={s.price} value={tw ? 15000000 : 400000} exact={tw} min={1000} max={100000000} prefix="currency" />
 		<NumberField id="rb-down" name="down" label={s.downPct} value={20} min={0} max={100} suffix="%" />
-		<NumberField id="rb-rate" name="rate" label={s.rate} value={6.5} min={0} max={30} suffix="%" />
-		<NumberField id="rb-rent" name="rent" label={s.rent} value={2200} min={0} max={10000000} prefix="currency" />
+		<NumberField id="rb-rate" name="rate" label={s.rate} value={tw ? 2.2 : 6.5} min={0} max={30} suffix="%" />
+		<NumberField id="rb-rent" name="rent" label={s.rent} value={tw ? 25000 : 2200} exact={tw} min={0} max={10000000} prefix="currency" />
 		<NumberField id="rb-years" name="years" label={s.years} value={10} min={1} max={MAX_YEARS} integer suffix={c.years} />
 		<CurrencyField id="rb-currency" lang={lang} />
 	</div>
@@ -29,14 +31,14 @@ const c = calcStrings(lang);
 		<summary>{c.more}</summary>
 		<div class="field-grid">
 			<NumberField id="rb-term" name="term" label={s.termYears} value={30} min={1} max={50} integer suffix={c.years} />
-			<NumberField id="rb-tax" name="tax" label={s.propertyTaxPct} hint={s.propertyTaxHint} value={1.1} min={0} max={10} suffix="%" />
-			<NumberField id="rb-maint" name="maint" label={s.maintenancePct} hint={s.maintenanceHint} value={1} min={0} max={10} suffix="%" />
-			<NumberField id="rb-ins" name="ins" label={s.insurance} value={1500} min={0} max={1000000} prefix="currency" />
-			<NumberField id="rb-hoa" name="hoa" label={s.otherMonthly} value={0} min={0} max={1000000} prefix="currency" />
-			<NumberField id="rb-app" name="app" label={s.appreciation} hint={s.appreciationHint} value={3.5} min={-20} max={30} suffix="%" />
-			<NumberField id="rb-buycost" name="buycost" label={s.buyCostPct} hint={s.buyCostHint} value={3} min={0} max={30} suffix="%" />
-			<NumberField id="rb-sellcost" name="sellcost" label={s.sellCostPct} hint={s.sellCostHint} value={6} min={0} max={30} suffix="%" />
-			<NumberField id="rb-rentinc" name="rentinc" label={s.rentIncrease} hint={s.rentIncreaseHint} value={3.5} min={-20} max={30} suffix="%" />
+			<NumberField id="rb-tax" name="tax" label={s.propertyTaxPct} hint={s.propertyTaxHint} value={tw ? 0.2 : 1.1} min={0} max={10} suffix="%" />
+			<NumberField id="rb-maint" name="maint" label={s.maintenancePct} hint={s.maintenanceHint} value={tw ? 0.5 : 1} min={0} max={10} suffix="%" />
+			<NumberField id="rb-ins" name="ins" label={s.insurance} value={tw ? 2000 : 1500} exact={tw} min={0} max={1000000} prefix="currency" />
+			<NumberField id="rb-hoa" name="hoa" label={s.otherMonthly} value={tw ? 2500 : 0} exact={tw} min={0} max={1000000} prefix="currency" />
+			<NumberField id="rb-app" name="app" label={s.appreciation} hint={s.appreciationHint} value={tw ? 3 : 3.5} min={-20} max={30} suffix="%" />
+			<NumberField id="rb-buycost" name="buycost" label={s.buyCostPct} hint={s.buyCostHint} value={tw ? 2 : 3} min={0} max={30} suffix="%" />
+			<NumberField id="rb-sellcost" name="sellcost" label={s.sellCostPct} hint={s.sellCostHint} value={tw ? 5 : 6} min={0} max={30} suffix="%" />
+			<NumberField id="rb-rentinc" name="rentinc" label={s.rentIncrease} hint={s.rentIncreaseHint} value={tw ? 1.5 : 3.5} min={-20} max={30} suffix="%" />
 			<NumberField id="rb-ret" name="ret" label={s.investReturn} hint={s.investReturnHint} value={6} min={-20} max={30} suffix="%" />
 		</div>
 	</details>

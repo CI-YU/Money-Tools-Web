@@ -21,7 +21,8 @@ export const GET: APIRoute = async ({ params }) => {
 				description: tool.locales[lang]!.description,
 				badge: ui.privacyBadge,
 				icon: tool.icon,
+				lang,
 			})
-		: await ogPng({ kicker: '', title: ui.homeTitle, description: ui.homeIntro, badge: ui.privacyBadge });
+		: await ogPng({ kicker: '', title: ui.homeTitle, description: ui.homeIntro, badge: ui.privacyBadge, lang });
 	return new Response(new Uint8Array(png), { headers: { 'Content-Type': 'image/png' } });
 };

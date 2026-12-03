@@ -13,15 +13,11 @@ interface Props {
 const { lang } = Astro.props;
 const s = strings(lang);
 const c = calcStrings(lang);
-const items = [
-	['housing', 1500],
-	['utilities', 250],
-	['food', 500],
-	['transport', 300],
-	['insurance', 200],
-	['debt', 250],
-	['other', 0],
-] as const;
+const tw = lang === 'zh-tw';
+// Taiwan: NT$ amounts for a renter outside the most expensive areas (the zh-tw article's example).
+const items = (tw
+	? [['housing', 15000], ['utilities', 3000], ['food', 9000], ['transport', 2000], ['insurance', 3000], ['debt', 3000], ['other', 0]]
+	: [['housing', 1500], ['utilities', 250], ['food', 500], ['transport', 300], ['insurance', 200], ['debt', 250], ['other', 0]]) as [keyof typeof s, number][];
 ---
 
 <CalcForm id="ef-form" lang={lang} strings={s}>
@@ -29,19 +25,19 @@ const items = [
 		<legend>{s.essentialsTitle}</legend>
 		<p class="hint muted small">{s.essentialsHint}</p>
 		<div class="field-grid">
-			{items.map(([k, v]) => <NumberField id={`ef-${k}`} name={k} label={s[k]} value={v} min={0} max={10000000} prefix="currency" />)}
+			{items.map(([k, v]) => <NumberField id={`ef-${k}`} name={k} label={s[k] as string} value={v} exact={tw} min={0} max={10000000} prefix="currency" />)}
 		</div>
 	</fieldset>
 	<div class="field-grid" style="margin-top:16px">
 		<NumberField id="ef-months" name="months" label={s.months} hint={s.monthsHint} value={6} min={1} max={24} integer suffix={c.months} />
-		<NumberField id="ef-current" name="current" label={s.current} value={3000} min={0} max={100000000} prefix="currency" />
-		<NumberField id="ef-saving" name="saving" label={s.saving} value={500} min={0} max={10000000} prefix="currency" />
+		<NumberField id="ef-current" name="current" label={s.current} value={tw ? 35000 : 3000} exact={tw} min={0} max={100000000} prefix="currency" />
+		<NumberField id="ef-saving" name="saving" label={s.saving} value={tw ? 6000 : 500} exact={tw} min={0} max={10000000} prefix="currency" />
 		<CurrencyField id="ef-currency" lang={lang} />
 	</div>
 	<details class="calc-advanced">
 		<summary>{c.more}</summary>
 		<div class="field-grid">
-			<NumberField id="ef-rate" name="rate" label={s.rate} value={4} min={0} max={20} suffix="%" />
+			<NumberField id="ef-rate" name="rate" label={s.rate} value={tw ? 1.5 : 4} min={0} max={20} suffix="%" />
 		</div>
 	</details>
 

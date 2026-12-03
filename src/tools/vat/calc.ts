@@ -55,7 +55,7 @@ export function countryName(id: string, lang: string): string {
 }
 
 /** Country picked by default for each site language. */
-export const DEFAULT_COUNTRY: Record<string, string> = { en: 'gb', de: 'de', fr: 'fr', es: 'es', pt: 'pt' };
+export const DEFAULT_COUNTRY: Record<string, string> = { en: 'gb', de: 'de', fr: 'fr', es: 'es', pt: 'pt', 'zh-tw': 'tw' };
 
 export const presetLabel = (p: { id: string; tax: string; rate: number }, lang: string) =>
 	`${countryName(p.id, lang)} — ${p.tax} ${new Intl.NumberFormat(lang).format(p.rate)}%`;

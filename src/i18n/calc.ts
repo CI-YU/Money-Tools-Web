@@ -5,7 +5,7 @@ import en from './calc/en';
 export type CalcStrings = typeof en;
 const files = import.meta.glob<{ default: CalcStrings }>('./calc/*.ts', { eager: true });
 const STRINGS = Object.fromEntries(Object.entries(files).map(([path, mod]) => [path.slice(7, -3), mod.default])) as Partial<Record<string, CalcStrings>>;
-export const calcStrings = (lang: Locale | string): CalcStrings => STRINGS[lang] ?? STRINGS[String(lang).slice(0, 2)] ?? en;
+export const calcStrings = (lang: Locale | string): CalcStrings => STRINGS[lang] ?? STRINGS[String(lang).toLowerCase()] ?? STRINGS[String(lang).slice(0, 2)] ?? en;
 
 /** Page language on the client (falls back to English on the server). */
 const pageLang = () => (typeof document !== 'undefined' ? document.documentElement.lang : 'en') || 'en';

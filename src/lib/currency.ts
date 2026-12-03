@@ -21,7 +21,13 @@ export const CURRENCIES = [
 
 export type Currency = (typeof CURRENCIES)[number];
 
-export const DEFAULT_CURRENCY: Record<string, string> = { en: 'USD', de: 'EUR', es: 'EUR', fr: 'EUR', pt: 'BRL' };
+export const DEFAULT_CURRENCY: Record<string, string> = { en: 'USD', de: 'EUR', es: 'EUR', fr: 'EUR', pt: 'BRL', 'zh-tw': 'TWD' };
+
+/**
+ * Example amounts in the calculators are written once, in dollar/euro-sized numbers. A page whose
+ * default currency is counted in much bigger numbers multiplies them (NT$ ≈ 30 × US$).
+ */
+export const AMOUNT_SCALE: Record<string, number> = { 'zh-tw': 30 };
 
 export interface Fmt {
 	code: string;
@@ -36,16 +42,17 @@ export interface Fmt {
 }
 
 /** On non-English pages numbers follow the reader's language (10 000 € in French, 10.000 € in German). */
-const PAGE_LOCALE: Record<string, string> = { de: 'de-DE', es: 'es-ES', fr: 'fr-FR', pt: 'pt-BR' };
+const PAGE_LOCALE: Record<string, string> = { de: 'de-DE', es: 'es-ES', fr: 'fr-FR', pt: 'pt-BR', 'zh-tw': 'zh-TW' };
 
 export function makeFormatter(code: string, lang?: string): Fmt {
+	lang = lang?.toLowerCase(); // <html lang="zh-TW"> → zh-tw
 	const own = CURRENCIES.find((c) => c.code === code)?.locale ?? 'en-US';
 	const page = lang ? PAGE_LOCALE[lang] : undefined;
 	// A currency whose home locale speaks the page's language keeps its local style
 	// (MXN on a Spanish page → $16.00, CHF on a German page → CHF 8.10).
 	const locale = !page
 		? own
-		: own.split('-')[0] === lang
+		: own.split('-')[0] === lang || (lang === 'zh-tw' && code === 'TWD')
 			? own
 			: lang === 'pt' && code === 'EUR'
 				? 'pt-PT'

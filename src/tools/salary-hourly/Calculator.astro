@@ -14,13 +14,15 @@ interface Props {
 }
 const { lang } = Astro.props;
 const s = strings(lang);
+// Taiwan thinks in monthly pay (月薪).
+const tw = lang === 'zh-tw';
 const c = calcStrings(lang);
 ---
 
 <CalcForm id="sh-form" lang={lang} strings={s}>
 	<div class="field-grid">
-		<NumberField id="sh-amount" name="amount" label={s.amount} value={50000} min={0} max={1000000000} prefix="currency" />
-		<SelectField id="sh-period" name="period" label={s.period} value="yearly" options={PERIODS.map((p) => ({ value: p, label: s.periods[p] }))} />
+		<NumberField id="sh-amount" name="amount" label={s.amount} value={tw ? 45000 : 50000} exact={tw} min={0} max={1000000000} prefix="currency" />
+		<SelectField id="sh-period" name="period" label={s.period} value={tw ? 'monthly' : 'yearly'} options={PERIODS.map((p) => ({ value: p, label: s.periods[p] }))} />
 		<NumberField id="sh-hours" name="hours" label={s.hoursPerWeek} value={40} min={1} max={100} suffix="h" />
 		<CurrencyField id="sh-currency" lang={lang} />
 	</div>
@@ -62,12 +64,13 @@ const c = calcStrings(lang);
 <script>
 	import { initCalculator, renderRows } from '../../lib/calc-ui';
 	import { convert, PERIODS, type Period } from './calc';
+	import { scaleAmount } from '../../lib/region';
 	import type { HourlyStrings } from './i18n';
 
 	initCalculator<'amount' | 'hours' | 'days' | 'weeks', HourlyStrings>({
 		formId: 'sh-form',
 		numeric: ['amount', 'hours', 'days', 'weeks'],
-		update(v, { fmt, strings: s, out, select }) {
+		update(v, { fmt, strings: s, out, select, form }) {
 			const p = select('period') as Period;
 			const base = { hoursPerWeek: v.hours, daysPerWeek: v.days, weeksPerYear: v.weeks };
 			const r = convert({ ...base, amount: v.amount, period: PERIODS.includes(p) ? p : 'yearly' });
@@ -82,7 +85,9 @@ const c = calcStrings(lang);
 			renderRows(out('rows'), PERIODS.map((x) => [s.periods[x], x === 'hourly' || x === 'daily' ? fmt.money2(r[x]) : fmt.money(r[x])]));
 			renderRows(
 				out('quick'),
-				[20000, 30000, 40000, 50000, 60000, 75000, 100000, 150000].map((y) => {
+				[20000, 30000, 40000, 50000, 60000, 75000, 100000, 150000].map((ex) => {
+					// Dollar-sized examples, scaled like the form's amounts (NT$ pages, ¥ visitors).
+					const y = scaleAmount(ex, Number(form.dataset.amountScale) || 1);
 					const q = convert({ ...base, amount: y, period: 'yearly' });
 					return [fmt.money(y), fmt.money2(q.hourly), fmt.money(q.monthly)];
 				}),

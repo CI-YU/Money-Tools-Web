@@ -37,7 +37,7 @@ const crumbs = [
 	{ name: meta.name, path },
 ];
 const related = relatedTools(lang, tool);
-const colon = lang === 'fr' ? '\u00a0:' : ':';
+const colon = lang === 'fr' ? '\u00a0:' : lang === 'zh-tw' ? '：' : ':';
 const esc = (x: string) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 // In-article links: after the article's first section, point to related tools (crawlable, contextual).
 const also = related.slice(1, 4);

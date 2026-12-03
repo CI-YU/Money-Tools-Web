@@ -13,7 +13,7 @@ interface Props {
 const { lang } = Astro.props;
 const s = strings(lang);
 const c = calcStrings(lang);
-const income = { en: 4000, de: 3000, es: 2200, fr: 2500, pt: 6000 }[lang];
+const income = { en: 4000, de: 3000, es: 2200, fr: 2500, pt: 6000, 'zh-tw': 1700 }[lang]; // zh-tw ×30 on the page
 ---
 
 <CalcForm id="bg-form" lang={lang} strings={s}>

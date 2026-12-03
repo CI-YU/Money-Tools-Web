@@ -13,15 +13,17 @@ interface Props {
 }
 const { lang } = Astro.props;
 const s = strings(lang);
+// Taiwan defaults (the zh-tw article's example).
+const tw = lang === 'zh-tw';
 const c = calcStrings(lang);
 ---
 
 <CalcForm id="fi-form" lang={lang} strings={s}>
 	<div class="field-grid">
 		<NumberField id="fi-age" name="age" label={s.age} value={30} min={14} max={90} integer />
-		<NumberField id="fi-savings" name="savings" label={s.savings} hint={s.savingsHint} value={50000} min={0} max={1000000000} prefix="currency" />
-		<NumberField id="fi-income" name="income" label={s.income} hint={s.incomeHint} value={80000} min={0} max={1000000000} prefix="currency" />
-		<NumberField id="fi-spending" name="spending" label={s.spending} value={50000} min={0} max={1000000000} prefix="currency" />
+		<NumberField id="fi-savings" name="savings" label={s.savings} hint={s.savingsHint} value={tw ? 1000000 : 50000} exact={tw} min={0} max={1000000000} prefix="currency" />
+		<NumberField id="fi-income" name="income" label={s.income} hint={s.incomeHint} value={tw ? 1000000 : 80000} exact={tw} min={0} max={1000000000} prefix="currency" />
+		<NumberField id="fi-spending" name="spending" label={s.spending} value={tw ? 600000 : 50000} exact={tw} min={0} max={1000000000} prefix="currency" />
 		<NumberField id="fi-return" name="ret" label={s.realReturn} hint={s.realReturnHint} value={5} min={-10} max={20} suffix="%" />
 		<CurrencyField id="fi-currency" lang={lang} />
 	</div>
