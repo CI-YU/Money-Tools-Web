@@ -40,7 +40,7 @@ L’aperçu se met à jour au fil de la saisie, et votre brouillon est conservé
 | Sous-total, TVA et total | TVA indiquée séparément si vous êtes assujetti |
 | Modalités de paiement | Coordonnées bancaires ou lien de paiement, et conditions |
 
-En France, la facturation électronique entre entreprises devient progressivement obligatoire selon un calendrier qui dépend de la taille de l’entreprise : un simple PDF peut ne plus suffire pour vos factures B2B. Vérifiez les obligations qui s’appliquent à vous.
+En France, toutes les entreprises doivent pouvoir recevoir des factures électroniques depuis le 1er septembre 2026 ; l’émission est obligatoire depuis cette date pour les grandes entreprises et les ETI, et le sera au 1er septembre 2027 pour les PME et les micro-entreprises. Un simple PDF ne suffira alors plus pour vos factures B2B. Vérifiez les obligations qui s’appliquent à vous.
 
 ## Conseils pour être payé plus vite
 

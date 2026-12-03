@@ -8,7 +8,7 @@ faq:
   - q: Was ist der Unterschied zwischen Sollzins und effektivem Jahreszins?
     a: Der Sollzins ist der Preis für das geliehene Geld. Der effektive Jahreszins enthält zusätzlich die meisten Kosten und zeigt so die tatsächlichen jährlichen Kosten. Vergleiche beim Kreditvergleich immer den effektiven Jahreszins. Für die genaueste Rate gibst du den effektiven Jahreszins aus deinem Angebot ein.
   - q: Kann ich meinen Kredit vorzeitig zurückzahlen?
-    a: Meistens ja, und das spart Zinsen, weil diese auf die Restschuld berechnet werden. Manche Banken verlangen eine Vorfälligkeitsentschädigung – bei Verbraucherkrediten ist sie in Deutschland gesetzlich begrenzt –, also prüfe deinen Vertrag. Mit unserem Sondertilgungsrechner kannst du Zusatzzahlungen für jeden Annuitätenkredit durchspielen.
+    a: Meistens ja, und das spart Zinsen, weil diese auf die Restschuld berechnet werden. Manche Banken verlangen eine Vorfälligkeitsentschädigung – bei Ratenkrediten für Verbraucher ist sie in Deutschland gesetzlich auf höchstens 1 % des vorzeitig zurückgezahlten Betrags begrenzt (0,5 % bei weniger als einem Jahr Restlaufzeit) –, also prüfe deinen Vertrag. Mit unserem Sondertilgungsrechner kannst du Zusatzzahlungen für jeden Annuitätenkredit durchspielen.
   - q: Warum geht am Anfang der Großteil meiner Rate für Zinsen drauf?
     a: Die Zinsen werden jeden Monat auf die offene Restschuld berechnet, und die ist am Anfang am größten. Je mehr du tilgst, desto kleiner wird der Zinsanteil und desto mehr jeder Rate verringert die Schuld. Du siehst diese Verschiebung im Tilgungsplan unter dem Rechner.
 ---

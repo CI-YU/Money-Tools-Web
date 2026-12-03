@@ -21,7 +21,7 @@ const de: MortgageStrings = {
 	table: 'Restschuld Jahr für Jahr',
 	interestPaid: 'Gezahlte Zinsen',
 	balanceCol: 'Restschuld',
-	limitNote: 'Viele Banken begrenzen kostenlose Sondertilgungen (üblich sind 5–10 % der Darlehenssumme pro Jahr). Prüfe zuerst deinen Darlehensvertrag.',
+	limitNote: 'Viele Banken begrenzen kostenlose Sondertilgungen (häufig 5 %, manchmal bis zu 10 % der ursprünglichen Darlehenssumme pro Jahr). Prüfe zuerst deinen Darlehensvertrag.',
 };
 
 export default de;

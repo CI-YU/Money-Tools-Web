@@ -6,7 +6,7 @@ faq:
   - q: Senken Sondertilgungen meine Monatsrate oder meine Laufzeit?
     a: Das hängt von deiner Bank ab. Dieser Rechner geht davon aus, dass die Monatsrate gleich bleibt und sich die Laufzeit verkürzt – das spart die meisten Zinsen. Manche Banken berechnen stattdessen eine niedrigere Rate bei gleichem Laufzeitende; dann sparst du weniger Zinsen, hast aber eine geringere Pflichtrate.
   - q: Kostet es etwas, einen Immobilienkredit vorzeitig zurückzuzahlen?
-    a: In Deutschland erlauben viele Darlehensverträge kostenlose Sondertilgungen von meist 5 bis 10 % der Darlehenssumme pro Jahr. Wer darüber hinaus während der Zinsbindung vorzeitig zurückzahlen will, muss oft eine Vorfälligkeitsentschädigung zahlen. In Österreich, der Schweiz und anderen Ländern gelten wieder eigene Regeln. Prüfe deshalb immer zuerst deinen Darlehensvertrag.
+    a: In Deutschland erlauben viele Darlehensverträge kostenlose Sondertilgungen von häufig 5 %, manchmal bis zu 10 % der ursprünglichen Darlehenssumme pro Jahr. Wer darüber hinaus während der Zinsbindung vorzeitig zurückzahlen will, muss oft eine Vorfälligkeitsentschädigung zahlen. In Österreich, der Schweiz und anderen Ländern gelten wieder eigene Regeln. Prüfe deshalb immer zuerst deinen Darlehensvertrag.
   - q: Ist eine Einmalzahlung oder eine monatliche Sondertilgung besser?
     a: Je früher Geld eingezahlt wird, desto mehr Zinsen spart es – eine Einmalzahlung heute schlägt also denselben Betrag verteilt über mehrere Jahre. Regelmäßige monatliche Zusatzzahlungen passen aber in die meisten Budgets besser und machen trotzdem einen großen Unterschied. Im Beispiel unten sparen 250 € zusätzlich pro Monat mehr als eine einmalige Zahlung von 10.000 €.
   - q: Sollte ich vor einer Sondertilgung einen Notgroschen haben?
@@ -62,7 +62,7 @@ Ohne Kredit sinken außerdem deine Fixkosten, was eine Frührente oder einen Job
 
 ## Bevor du sondertilgst
 
-- **Prüfe die Vertragsbedingungen.** Viele Darlehen mit Zinsbindung begrenzen kostenlose Sondertilgungen, häufig auf 5 bis 10 % der Darlehenssumme pro Jahr; darüber hinaus kann eine Vorfälligkeitsentschädigung anfallen. Ein guter Zeitpunkt für größere Beträge ist oft das Ende der Zinsbindung bei der Anschlussfinanzierung.
+- **Prüfe die Vertragsbedingungen.** Viele Darlehen mit Zinsbindung begrenzen kostenlose Sondertilgungen, häufig auf 5 %, manchmal bis zu 10 % der ursprünglichen Darlehenssumme pro Jahr; darüber hinaus kann eine Vorfälligkeitsentschädigung anfallen. Ein guter Zeitpunkt für größere Beträge ist oft das Ende der Zinsbindung bei der Anschlussfinanzierung.
 - **Sag deiner Bank, wie sie die Zahlung verbuchen soll.** Bitte darum, dass Sondertilgungen die **Laufzeit** (bzw. die Restschuld) verkürzen und nicht als vorgezogene reguläre Rate gelten.
 - **Behalte einen Notgroschen.** Geld, das in deinem Haus steckt, bekommst du nur langsam oder teuer wieder heraus.
 - **Tilge teure Schulden zuerst.** Eine Kreditkarte oder ein Dispo mit 20 % und mehr sollte vor einem Immobilienkredit mit 6 % abbezahlt werden.
