@@ -1,0 +1,82 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const c = calcStrings(lang);
+---
+
+<CalcForm id="ir-form" lang={lang} strings={s}>
+	<div class="field-grid">
+		<NumberField id="ir-start" name="start" label={s.start} value={10000} min={0.01} max={1000000000} prefix="currency" />
+		<NumberField id="ir-end" name="end" label={s.end} hint={s.endHint} value={18000} min={0} max={1000000000} prefix="currency" />
+		<NumberField id="ir-years" name="years" label={s.years} hint={s.yearsHint} value={7} min={0.1} max={100} suffix={c.years} />
+		<CurrencyField id="ir-currency" lang={lang} />
+	</div>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.cagr} out="cagr" />
+			<Stat label={s.roi} out="roi" />
+			<Stat label={s.gain} out="gain" />
+			<Stat label={s.doubling} out="doubling" />
+		</div>
+		<p class="muted small calc-note" data-out="summary"></p>
+
+		<h2 class="calc-h">{s.chartTitle}</h2>
+		<div class="chart" data-out="chart" role="img" aria-label={s.chartTitle}></div>
+
+		<details class="table-wrap">
+			<summary class="table-toggle">{s.table}</summary>
+			<div class="table-scroll">
+				<table class="data">
+					<thead><tr><th scope="col">{c.year}</th><th scope="col">{s.value}</th></tr></thead>
+					<tbody data-out="rows"></tbody>
+				</table>
+			</div>
+		</details>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { lineChart } from '../../lib/charts';
+	import { investmentReturn } from './calc';
+	import type { ReturnStrings } from './i18n';
+
+	initCalculator<'start' | 'end' | 'years', ReturnStrings>({
+		formId: 'ir-form',
+		numeric: ['start', 'end', 'years'],
+		update(v, { fmt, strings: s, common, out }) {
+			const r = investmentReturn(v);
+			out('cagr').textContent = Number.isFinite(r.cagr) ? fmt.pct(r.cagr, 2) : '–';
+			out('roi').textContent = fmt.pct(r.roi, 1);
+			out('gain').textContent = fmt.money(r.gain);
+			out('doubling').textContent = Number.isFinite(r.doubling) ? s.doublingValue.replace('{n}', fmt.num(r.doubling, 1)) : '–';
+			out('summary').textContent = s.summary
+				.replace('{start}', fmt.money(v.start))
+				.replace('{end}', fmt.money(v.end))
+				.replace('{years}', fmt.num(v.years, 1))
+				.replace('{roi}', fmt.pct(r.roi, 1))
+				.replace('{cagr}', Number.isFinite(r.cagr) ? fmt.pct(r.cagr, 2) : '–');
+			const xs = r.path.map((_, i) => i);
+			lineChart(out('chart'), {
+				xs,
+				xName: common.year,
+				compact: fmt.compact,
+				full: fmt.money,
+				series: [{ label: s.value, color: 'var(--chart-a)', values: r.path }],
+			});
+			renderRows(out('rows'), r.path.map((val, i) => [i, fmt.money(val)]));
+		},
+	});
+</script>

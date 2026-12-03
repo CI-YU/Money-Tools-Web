@@ -1,0 +1,31 @@
+---
+/**
+ * One-tap scenarios for the most uncertain input (usually the return rate):
+ * conservative / balanced / optimistic. calc-ui wires the buttons and marks the active one.
+ */
+import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
+
+interface Props {
+	lang: Locale;
+	/** name of the input the scenarios set */
+	field: string;
+	/** [conservative, balanced, optimistic] percent values */
+	values: [number, number, number];
+}
+const { lang, field, values } = Astro.props;
+const c = calcStrings(lang);
+const pct = new Intl.NumberFormat(lang, { style: 'percent', maximumFractionDigits: 2 });
+const labels = [c.conservative, c.balanced, c.optimistic];
+---
+
+<div class="presets" role="group" aria-label={c.scenarios}>
+	<span class="presets-label">{c.scenarios}</span>
+	{
+		values.map((v, i) => (
+			<button type="button" class="preset" data-preset-field={field} data-preset-value={String(v)} aria-pressed="false">
+				{labels[i]} <span class="preset-value">{pct.format(v / 100)}</span>
+			</button>
+		))
+	}
+</div>

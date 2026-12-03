@@ -141,8 +141,49 @@ export function initCalculator<K extends string, S = Record<string, string>>(opt
 		}
 	}
 
+	// Scenario buttons set one field; the matching one shows as pressed.
+	const presets = Array.from(form.querySelectorAll<HTMLButtonElement>('[data-preset-field]'));
+	for (const b of presets) {
+		b.addEventListener('click', () => {
+			const el = field(b.dataset.presetField!);
+			el.value = b.dataset.presetValue!;
+			el.dispatchEvent(new Event('input', { bubbles: true }));
+		});
+	}
+	function refreshPresets() {
+		for (const b of presets) {
+			const on = Number(field(b.dataset.presetField!).value) === Number(b.dataset.presetValue);
+			b.setAttribute('aria-pressed', on ? 'true' : 'false');
+		}
+	}
+
+	// Every results table can be downloaded as CSV (Excel-friendly: ; outside English, with BOM).
+	const lang = document.documentElement.lang || 'en';
+	form.querySelectorAll<HTMLTableElement>('.results table.data').forEach((table, i) => {
+		const btn = document.createElement('button');
+		btn.type = 'button';
+		btn.className = 'btn btn-small csv-btn';
+		btn.textContent = cfg.common.downloadCsv;
+		(table.closest('.table-scroll') ?? table).after(btn);
+		btn.addEventListener('click', () => {
+			const sep = lang === 'en' ? ',' : ';';
+			const cell = (t: string) => `"${t.replace(/\s+/g, ' ').replace(' ←', '').trim().replace(/"/g, '""')}"`;
+			const rows = Array.from(table.querySelectorAll('tr')).map((tr) =>
+				Array.from(tr.querySelectorAll('th, td')).map((c) => cell(c.textContent ?? '')).join(sep),
+			);
+			const blob = new Blob(['\ufeff' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+			const a = document.createElement('a');
+			a.href = URL.createObjectURL(blob);
+			a.download = `${toolId}${i ? `-${i + 1}` : ''}.csv`;
+			a.click();
+			setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+			track('tool_download', { tool_name: toolId, tool_category: category });
+		});
+	});
+
 	function update() {
 		refreshChanged();
+		refreshPresets();
 		const c = ctx();
 		form.querySelectorAll('[data-currency-symbol]').forEach((n) => (n.textContent = c.fmt.symbol));
 		// Big amounts are hard to read in a bare number input: echo them with separators.

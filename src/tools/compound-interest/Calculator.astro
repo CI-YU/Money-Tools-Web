@@ -1,6 +1,7 @@
 ---
 import CalcForm from '../../components/calc/CalcForm.astro';
 import NumberField from '../../components/calc/NumberField.astro';
+import Presets from '../../components/calc/Presets.astro';
 import SelectField from '../../components/calc/SelectField.astro';
 import CurrencyField from '../../components/calc/CurrencyField.astro';
 import Stat from '../../components/calc/Stat.astro';
@@ -32,6 +33,7 @@ const c = calcStrings(lang);
 		/>
 		<CurrencyField id="ci-currency" lang={lang} />
 	</div>
+	<Presets lang={lang} field="rate" values={[4, 7, 10]} />
 
 	<details class="calc-advanced">
 		<summary>{s.advanced}</summary>

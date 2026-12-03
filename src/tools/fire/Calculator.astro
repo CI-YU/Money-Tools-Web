@@ -1,6 +1,7 @@
 ---
 import CalcForm from '../../components/calc/CalcForm.astro';
 import NumberField from '../../components/calc/NumberField.astro';
+import Presets from '../../components/calc/Presets.astro';
 import CurrencyField from '../../components/calc/CurrencyField.astro';
 import Stat from '../../components/calc/Stat.astro';
 import type { Locale } from '../../i18n/locales';
@@ -24,6 +25,7 @@ const c = calcStrings(lang);
 		<NumberField id="fi-return" name="ret" label={s.realReturn} hint={s.realReturnHint} value={5} min={-10} max={20} suffix="%" />
 		<CurrencyField id="fi-currency" lang={lang} />
 	</div>
+	<Presets lang={lang} field="ret" values={[3, 5, 7]} />
 	<details class="calc-advanced">
 		<summary>{c.more}</summary>
 		<div class="field-grid">

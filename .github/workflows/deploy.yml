@@ -25,6 +25,8 @@ jobs:
       - uses: actions/configure-pages@v5
       - run: bun install --frozen-lockfile
       - run: bun test
+      - name: Translations complete
+        run: bun run check:i18n
       - name: Build
         run: bun run build
         env:
@@ -34,6 +36,8 @@ jobs:
           PUBLIC_ADSENSE_CLIENT: ${{ vars.PUBLIC_ADSENSE_CLIENT }}
           PUBLIC_GSC_VERIFICATION: ${{ vars.PUBLIC_GSC_VERIFICATION }}
           PUBLIC_CONTACT_EMAIL: ${{ vars.PUBLIC_CONTACT_EMAIL }}
+      - name: No sideways scrolling on phones (every page, 320–768px)
+        run: bun run check:layout
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

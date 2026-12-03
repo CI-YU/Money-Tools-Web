@@ -32,6 +32,24 @@ const meta: LocaleMeta = {
 			name: 'Cuánta vivienda puedo pagar',
 			description: 'Calcula qué precio de vivienda puedes permitirte según tus ingresos, tus deudas, tus ahorros y el tipo de interés. Gratis y privada.',
 		},
+		'investment-return': {
+			slug: 'calculadora-rentabilidad-inversion',
+			title: 'Calculadora de rentabilidad: ROI y rentabilidad anual (TAC)',
+			name: 'Rentabilidad de una inversión',
+			description: 'Calcula la rentabilidad total (ROI) y la tasa anual compuesta (TAC) de cualquier inversión a partir de lo que pusiste, lo que vale hoy y el tiempo invertido.',
+		},
+		'refinance': {
+			slug: 'calculadora-cambio-de-hipoteca',
+			title: 'Calculadora de cambio de hipoteca: ¿compensa?',
+			name: 'Cambiar de hipoteca',
+			description: 'Compara tu hipoteca o préstamo con un tipo nuevo: ahorro mensual, cuándo recuperas los gastos y el ahorro total durante el préstamo.',
+		},
+		'withdrawal': {
+			slug: 'calculadora-cuanto-dura-mi-dinero',
+			title: 'Calculadora: ¿cuánto me durarán los ahorros?',
+			name: 'Cuánto duran tus ahorros',
+			description: 'Descubre cuánto duran tus ahorros con retiradas mensuales que suben con la inflación y cuánto puedes retirar cada mes durante 20 o 30 años.',
+		},
 		'fire': {
 			slug: 'calculadora-fire-jubilacion-anticipada',
 			title: 'Calculadora FIRE: ¿cuándo puedo jubilarme antes?',

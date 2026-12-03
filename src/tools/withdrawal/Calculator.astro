@@ -1,0 +1,95 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Presets from '../../components/calc/Presets.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const c = calcStrings(lang);
+const D = {
+	en: { savings: 600000, monthly: 2500 },
+	de: { savings: 400000, monthly: 1800 },
+	es: { savings: 300000, monthly: 1400 },
+	fr: { savings: 350000, monthly: 1600 },
+	pt: { savings: 1000000, monthly: 6000 },
+}[lang];
+---
+
+<CalcForm id="wd-form" lang={lang} strings={s}>
+	<div class="field-grid">
+		<NumberField id="wd-savings" name="savings" label={s.savings} value={D.savings} min={1} max={1000000000} prefix="currency" />
+		<NumberField id="wd-monthly" name="monthly" label={s.monthly} hint={s.monthlyHint} value={D.monthly} min={1} max={100000000} prefix="currency" />
+		<NumberField id="wd-ret" name="ret" label={s.ret} hint={s.retHint} value={5} min={-10} max={20} suffix="%" />
+		<NumberField id="wd-inflation" name="inflation" label={s.inflation} value={2.5} min={0} max={20} suffix="%" />
+		<CurrencyField id="wd-currency" lang={lang} />
+	</div>
+	<Presets lang={lang} field="ret" values={[3, 5, 7]} />
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.lasts} out="lasts" />
+			<Stat label={s.safe30} out="safe30" />
+			<Stat label={s.safe20} out="safe20" />
+			<Stat label={s.withdrawn} out="withdrawn" />
+		</div>
+		<p class="muted small calc-note" data-out="summary"></p>
+
+		<h2 class="calc-h">{s.chartTitle}</h2>
+		<div class="chart" data-out="chart" role="img" aria-label={s.chartTitle}></div>
+
+		<details class="table-wrap">
+			<summary class="table-toggle">{s.table}</summary>
+			<div class="table-scroll">
+				<table class="data">
+					<thead><tr><th scope="col">{c.year}</th><th scope="col">{s.balance}</th></tr></thead>
+					<tbody data-out="rows"></tbody>
+				</table>
+			</div>
+		</details>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { lineChart } from '../../lib/charts';
+	import { formatDuration } from '../../i18n/calc';
+	import { drawdown, sustainable } from './calc';
+	import type { DrawStrings } from './i18n';
+
+	initCalculator<'savings' | 'monthly' | 'ret' | 'inflation', DrawStrings>({
+		formId: 'wd-form',
+		numeric: ['savings', 'monthly', 'ret', 'inflation'],
+		update(v, { fmt, strings: s, common, out }) {
+			const r = drawdown(v);
+			const base = { savings: v.savings, ret: v.ret, inflation: v.inflation };
+			const forever = !Number.isFinite(r.months);
+			out('lasts').textContent = forever ? s.forever : formatDuration(Math.floor(r.months));
+			out('safe30').textContent = fmt.money(sustainable(base, 30));
+			out('safe20').textContent = fmt.money(sustainable(base, 20));
+			out('withdrawn').textContent = fmt.money(r.withdrawn);
+			out('summary').textContent = (forever ? s.summaryForever : s.summary)
+				.replace('{monthly}', fmt.money(v.monthly))
+				.replace('{savings}', fmt.money(v.savings))
+				.replace('{lasts}', formatDuration(Math.floor(r.months)))
+				.replace('{ret}', fmt.pct(v.ret, 2))
+				.replace('{inflation}', fmt.pct(v.inflation, 2));
+			const shown = r.balances.slice(0, 51);
+			lineChart(out('chart'), {
+				xs: shown.map((_, i) => i),
+				xName: common.year,
+				compact: fmt.compact,
+				full: fmt.money,
+				series: [{ label: s.balance, color: 'var(--chart-a)', values: shown }],
+			});
+			renderRows(out('rows'), shown.map((b, i) => [i, fmt.money(b)]));
+		},
+	});
+</script>

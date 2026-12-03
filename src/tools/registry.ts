@@ -76,6 +76,27 @@ const BASE: ToolBase[] = [
 		related: ['mortgage-overpayment', 'rent-vs-buy', 'loan-payment'],
 	},
 	{
+		id: 'investment-return',
+		category: 'personal-finance',
+		icon: 'M3 20h18M6 16l4-5 3 3 5-7M15 7h3v3',
+		updated: '2026-12-03',
+		related: ['compound-interest', 'inflation', 'retirement'],
+	},
+	{
+		id: 'refinance',
+		category: 'personal-finance',
+		icon: 'M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4',
+		updated: '2026-12-03',
+		related: ['mortgage-overpayment', 'loan-payment', 'mortgage-affordability'],
+	},
+	{
+		id: 'withdrawal',
+		category: 'personal-finance',
+		icon: 'M12 3v12M7 10l5 5 5-5M4 21h16',
+		updated: '2026-12-03',
+		related: ['retirement', 'fire', 'inflation'],
+	},
+	{
 		id: 'fire',
 		category: 'personal-finance',
 		icon: 'M12 3c.5 3 5 5.5 5 10a5 5 0 0 1-10 0c0-2.4 1.3-4 2.6-5 .2 1.6 1 2.6 2.4 3C12 8.5 11 6 12 3z',

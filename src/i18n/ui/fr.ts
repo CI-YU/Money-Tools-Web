@@ -20,6 +20,7 @@ const fr: UIStrings = {
 	lastUpdated: 'Dernière mise à jour',
 	nextStep: 'Étape suivante',
 	startHere: 'Pour commencer',
+	alsoUseful: 'À voir aussi',
 	advertisement: 'Publicité',
 	privacyBadge: 'Fonctionne dans votre navigateur · rien n’est envoyé',
 	disclaimer:

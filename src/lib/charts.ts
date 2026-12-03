@@ -68,15 +68,17 @@ export function lineChart(
 		const pts = s.values.map((v, i) => (Number.isFinite(v) ? `${x(i).toFixed(1)},${y(v).toFixed(1)}` : null)).filter(Boolean);
 		svg += `<polyline fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"${s.dashed ? ' stroke-dasharray="6 5"' : ''} points="${pts.join(' ')}"/>`;
 	}
-	// Hover targets (one per x) listing every series value.
-	const step = Math.ceil(xs.length / Math.max(10, Math.floor((W - padL) / 10)));
+	// Tap/hover targets: one full-height column per x, listing every series value.
+	const col = (W - padL - padR) / Math.max(1, xs.length - 1);
 	xs.forEach((xv, i) => {
-		if (i % step !== 0 && i !== xs.length - 1) return;
-		const title = `${opts.xName} ${xv}: ` + series.map((s) => `${s.label} ${Number.isFinite(s.values[i]!) ? opts.full(s.values[i]!) : '–'}`).join(' · ');
-		svg += `<rect class="hit" x="${x(i) - 6}" y="${padT}" width="12" height="${H - padT - padB}" fill="transparent"><title>${escapeHtml(title)}</title></rect>`;
+		const tip = `${opts.xName} ${xv}${colon()} ` + series.map((s) => `${s.label} ${Number.isFinite(s.values[i]!) ? opts.full(s.values[i]!) : '–'}`).join(' · ');
+		const left = Math.max(padL, x(i) - col / 2);
+		const right = Math.min(W - padR, x(i) + col / 2);
+		svg += `<rect class="hit" x="${left}" y="${padT}" width="${Math.max(1, right - left)}" height="${H - padT - padB}" fill="transparent" data-tip="${escapeHtml(tip)}"/>`;
 	});
 	svg += `</svg>`;
 	el.innerHTML = svg;
+	bindTips();
 }
 
 /**
@@ -120,14 +122,56 @@ export function stackedBars(
 		const x = padL + k * slot + (slot - bw) / 2;
 		const b = opts.bottom.values[i]!;
 		const t = opts.top.values[i]!;
-		const title = `${opts.xName} ${opts.xs[i]}: ${opts.full(b + t)} (${opts.bottom.label} ${opts.full(b)}, ${opts.top.label} ${opts.full(t)})`;
-		svg += `<g><title>${escapeHtml(title)}</title>`;
+		const title = `${opts.xName} ${opts.xs[i]}${colon()} ${opts.full(b + t)} (${opts.bottom.label} ${opts.full(b)}, ${opts.top.label} ${opts.full(t)})`;
+		svg += `<g class="hit-bar" data-tip="${escapeHtml(title)}"><rect x="${padL + k * slot}" y="${padT}" width="${slot}" height="${H - padT - padB}" fill="transparent"/>`;
 		svg += `<rect x="${x}" y="${y(b)}" width="${bw}" height="${Math.max(0, y(0) - y(b))}" fill="${opts.bottom.color}" rx="1"/>`;
 		svg += `<rect x="${x}" y="${y(b + t)}" width="${bw}" height="${Math.max(0, y(b) - y(b + t))}" fill="${opts.top.color}" rx="1"/>`;
 		svg += `</g>`;
 		if ((idx.length - 1 - k) % labelEvery === 0) svg += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${opts.xs[i]}</text>`;
 	});
 	el.innerHTML = svg + `</svg>`;
+	bindTips();
+}
+
+/**
+ * Chart values on tap (phones) and hover (mouse): a small label inside the chart,
+ * driven by the data-tip of the column under the pointer. Bound once per page.
+ */
+const colon = () => (document.documentElement.lang === 'fr' ? '\u00a0:' : ':');
+let tipsBound = false;
+function bindTips() {
+	if (tipsBound) return;
+	tipsBound = true;
+	const clear = () => {
+		document.querySelectorAll('.chart .is-active').forEach((n) => n.classList.remove('is-active'));
+		document.querySelectorAll('.chart-tip').forEach((n) => n.remove());
+	};
+	const show = (e: PointerEvent) => {
+		const target = e.target instanceof Element ? e.target : null;
+		const hit = target?.closest<SVGElement>('[data-tip]');
+		const chart = target?.closest<HTMLElement>('.chart');
+		if (!hit || !chart) {
+			if (e.type === 'pointerdown' || e.pointerType === 'mouse') clear();
+			return;
+		}
+		chart.querySelectorAll('.is-active').forEach((n) => n.classList.remove('is-active'));
+		hit.classList.add('is-active');
+		let tip = chart.querySelector<HTMLElement>('.chart-tip');
+		if (!tip) {
+			tip = document.createElement('div');
+			tip.className = 'chart-tip';
+			tip.setAttribute('aria-hidden', 'true');
+			chart.append(tip);
+		}
+		tip.textContent = hit.getAttribute('data-tip');
+		const box = chart.getBoundingClientRect();
+		const x = e.clientX - box.left;
+		tip.style.left = `${Math.min(Math.max(x - tip.offsetWidth / 2, 0), Math.max(0, box.width - tip.offsetWidth))}px`;
+	};
+	document.addEventListener('pointerdown', show);
+	document.addEventListener('pointermove', (e) => {
+		if (e.pointerType === 'mouse') show(e);
+	});
 }
 
 /** One horizontal 100% stacked bar, e.g. where an hourly rate goes. */

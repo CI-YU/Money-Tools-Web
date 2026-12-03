@@ -20,6 +20,7 @@ const es: UIStrings = {
 	lastUpdated: 'Última actualización',
 	nextStep: 'Siguiente paso',
 	startHere: 'Empieza aquí',
+	alsoUseful: 'También te puede servir',
 	advertisement: 'Publicidad',
 	privacyBadge: 'Funciona en tu navegador · no se sube nada',
 	disclaimer:

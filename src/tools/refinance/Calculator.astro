@@ -1,0 +1,93 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const c = calcStrings(lang);
+const D = {
+	en: { balance: 250000, rate: 7, years: 25, newRate: 6, newYears: 25, costs: 5000 },
+	de: { balance: 200000, rate: 4.5, years: 15, newRate: 3.5, newYears: 15, costs: 3000 },
+	es: { balance: 150000, rate: 4.5, years: 20, newRate: 3, newYears: 20, costs: 2500 },
+	fr: { balance: 180000, rate: 4.5, years: 18, newRate: 3.3, newYears: 18, costs: 3500 },
+	pt: { balance: 300000, rate: 12, years: 25, newRate: 10.5, newYears: 25, costs: 6000 },
+}[lang];
+---
+
+<CalcForm id="rf-form" lang={lang} strings={s}>
+	<h2 class="calc-h">{s.currentLoan}</h2>
+	<div class="field-grid">
+		<NumberField id="rf-balance" name="balance" label={s.balance} value={D.balance} min={1} max={100000000} prefix="currency" />
+		<NumberField id="rf-rate" name="rate" label={s.rate} value={D.rate} min={0} max={50} suffix="%" />
+		<NumberField id="rf-years" name="years" label={s.years} value={D.years} min={1} max={50} integer suffix={c.years} />
+		<CurrencyField id="rf-currency" lang={lang} />
+	</div>
+	<h2 class="calc-h">{s.newLoan}</h2>
+	<div class="field-grid">
+		<NumberField id="rf-newrate" name="newRate" label={s.newRate} value={D.newRate} min={0} max={50} suffix="%" />
+		<NumberField id="rf-newyears" name="newYears" label={s.newYears} value={D.newYears} min={1} max={50} integer suffix={c.years} />
+		<NumberField id="rf-costs" name="costs" label={s.costs} hint={s.costsHint} value={D.costs} min={0} max={10000000} prefix="currency" />
+	</div>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.monthlySaving} out="saving" />
+			<Stat label={s.breakEven} out="breakeven" />
+			<Stat label={s.lifetimeSaving} out="lifetime" />
+			<Stat label={s.newPayment} out="newpay" />
+		</div>
+		<p class="muted small calc-note" data-out="summary"></p>
+
+		<h2 class="calc-h">{s.compareTitle}</h2>
+		<div class="table-scroll">
+			<table class="data">
+				<thead><tr><th scope="col"></th><th scope="col">{s.currentLoan}</th><th scope="col">{s.newLoan}</th></tr></thead>
+				<tbody data-out="compare"></tbody>
+			</table>
+		</div>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { formatDuration } from '../../i18n/calc';
+	import { refinance } from './calc';
+	import type { RefiStrings } from './i18n';
+
+	type K = 'balance' | 'rate' | 'years' | 'newRate' | 'newYears' | 'costs';
+	initCalculator<K, RefiStrings>({
+		formId: 'rf-form',
+		numeric: ['balance', 'rate', 'years', 'newRate', 'newYears', 'costs'],
+		update(v, { fmt, strings: s, out }) {
+			const r = refinance({ ...v, years: Math.round(v.years), newYears: Math.round(v.newYears) });
+			out('saving').textContent = fmt.money(r.monthlySaving);
+			out('breakeven').textContent = Number.isFinite(r.breakEven) ? formatDuration(Math.ceil(r.breakEven)) : s.never;
+			out('lifetime').textContent = fmt.money(r.lifetimeSaving);
+			out('newpay').textContent = fmt.money2(r.newPayment);
+			let summary: string;
+			if (r.monthlySaving <= 0) summary = s.summaryNoSaving;
+			else if (r.lifetimeSaving < 0) summary = s.summaryCostsMore.replace('{saving}', fmt.money(r.monthlySaving)).replace('{extra}', fmt.money(-r.lifetimeSaving));
+			else
+				summary = s.summaryGood
+					.replace('{saving}', fmt.money(r.monthlySaving))
+					.replace('{breakeven}', formatDuration(Math.ceil(r.breakEven)))
+					.replace('{lifetime}', fmt.money(r.lifetimeSaving));
+			out('summary').textContent = summary;
+			renderRows(out('compare'), [
+				[s.payment, fmt.money2(r.oldPayment), fmt.money2(r.newPayment)],
+				[s.term, formatDuration(Math.round(v.years) * 12), formatDuration(Math.round(v.newYears) * 12)],
+				[s.interest, fmt.money(r.oldInterest), fmt.money(r.newInterest)],
+				[s.costs, fmt.money(0), fmt.money(v.costs)],
+				[s.totalCost, fmt.money(r.oldTotal), fmt.money(r.newTotal)],
+			]);
+		},
+	});
+</script>

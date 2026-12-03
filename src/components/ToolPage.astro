@@ -38,9 +38,20 @@ const crumbs = [
 ];
 const related = relatedTools(lang, tool);
 const colon = lang === 'fr' ? '\u00a0:' : ':';
+const esc = (x: string) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+// In-article links: after the article's first section, point to related tools (crawlable, contextual).
+const also = related.slice(1, 4);
+const alsoHtml = also.length
+	? `<p class="also-useful"><span class="muted">${ui.alsoUseful}${colon}</span> ${also
+			.map((r) => `<a href="${toolPath(lang, r)}">${esc(r.locales[lang]!.name)}</a>`)
+			.join(', ')}</p>`
+	: '';
+let article = await Astro.slots.render('default');
+const secondH2 = article.indexOf('<h2', article.indexOf('<h2') + 1);
+article = secondH2 > 0 ? article.slice(0, secondH2) + alsoHtml + article.slice(secondH2) : article + alsoHtml;
 const updated = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(tool.updated));
 const jsonLd = [
-	webAppLd({ name: meta.title, description: meta.description, path, lang }),
+	webAppLd({ name: meta.title, description: meta.description, path, lang, updated: tool.updated, image: `/og/${lang}/${tool.id}.png` }),
 	breadcrumbLd(crumbs),
 	...(faq.length ? [faqLd(faq)] : []),
 ];
@@ -83,7 +94,7 @@ const jsonLd = [
 		<AdSlot position="toolTop" lang={lang} />
 
 		<article class="prose">
-			<slot />
+			<Fragment set:html={article} />
 		</article>
 
 		<AdSlot position="toolMiddle" lang={lang} />

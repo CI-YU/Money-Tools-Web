@@ -32,6 +32,24 @@ const meta: LocaleMeta = {
 			name: 'Capacité d’emprunt',
 			description: 'Estimez le prix du bien que vous pouvez financer selon vos revenus, vos crédits, votre apport et le taux, avec la règle des 35 %. Gratuit et confidentiel.',
 		},
+		'investment-return': {
+			slug: 'calculateur-rendement-investissement',
+			title: 'Calculateur de rendement : ROI et rendement annuel (TCAC)',
+			name: 'Rendement d’un placement',
+			description: 'Calculez le rendement total (ROI) et le taux de croissance annuel composé (TCAC) d’un placement à partir du montant investi, de sa valeur et de la durée.',
+		},
+		'refinance': {
+			slug: 'simulateur-rachat-de-credit',
+			title: 'Simulateur de rachat de crédit immobilier : est-ce rentable ?',
+			name: 'Rachat de crédit',
+			description: 'Comparez votre prêt avec un nouveau taux : économie mensuelle, délai pour amortir les frais et économie totale sur la durée du prêt.',
+		},
+		'withdrawal': {
+			slug: 'simulateur-combien-de-temps-dure-mon-epargne',
+			title: 'Combien de temps va durer mon épargne ? Simulateur de retraits',
+			name: 'Durée de l’épargne',
+			description: 'Voyez combien de temps dure votre épargne avec des retraits mensuels indexés sur l’inflation, et combien retirer chaque mois sur 20 ou 30 ans.',
+		},
 		'fire': {
 			slug: 'calculateur-fire-retraite-anticipee',
 			title: 'Calculateur FIRE : quand pourrai-je prendre une retraite anticipée ?',

@@ -3,6 +3,9 @@ import CompoundInterest from './compound-interest/Page.astro';
 import MortgageOverpayment from './mortgage-overpayment/Page.astro';
 import RentVsBuy from './rent-vs-buy/Page.astro';
 import MortgageAffordability from './mortgage-affordability/Page.astro';
+import InvestmentReturn from './investment-return/Page.astro';
+import Refinance from './refinance/Page.astro';
+import Withdrawal from './withdrawal/Page.astro';
 import Fire from './fire/Page.astro';
 import DebtPayoff from './debt-payoff/Page.astro';
 import FreelanceHourlyRate from './freelance-hourly-rate/Page.astro';
@@ -25,6 +28,9 @@ export const TOOL_PAGES: Record<string, any> = {
 	'mortgage-overpayment': MortgageOverpayment,
 	'rent-vs-buy': RentVsBuy,
 	'mortgage-affordability': MortgageAffordability,
+	'investment-return': InvestmentReturn,
+	refinance: Refinance,
+	withdrawal: Withdrawal,
 	fire: Fire,
 	'debt-payoff': DebtPayoff,
 	'freelance-hourly-rate': FreelanceHourlyRate,

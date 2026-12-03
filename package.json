@@ -9,7 +9,9 @@
 		"preview": "astro preview --host 127.0.0.1",
 		"check": "astro check",
 		"test": "bun test",
-		"astro": "astro"
+		"astro": "astro",
+		"check:i18n": "bun scripts/check-i18n.ts",
+		"check:layout": "bun scripts/check-layout.ts"
 	},
 	"dependencies": {
 		"@astrojs/sitemap": "^3.7.4",
@@ -20,6 +22,7 @@
 		"@fontsource/inter": "5.1.1",
 		"@resvg/resvg-js": "2.6.2",
 		"@types/bun": "1.4.4",
+		"playwright-core": "1.49.1",
 		"satori": "0.12.2",
 		"typescript": "6.0.3"
 	}

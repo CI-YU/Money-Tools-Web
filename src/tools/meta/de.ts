@@ -32,6 +32,24 @@ const meta: LocaleMeta = {
 			name: 'Leistbarer Kaufpreis',
 			description: 'Berechne, wie viel Immobilie du dir mit deinem Einkommen, deinen Krediten, deinem Eigenkapital und dem aktuellen Zins leisten kannst. Kostenlos und privat.',
 		},
+		'investment-return': {
+			slug: 'rendite-rechner',
+			title: 'Renditerechner: ROI und jährliche Rendite (CAGR)',
+			name: 'Renditerechner',
+			description: 'Berechne die Gesamtrendite (ROI) und die durchschnittliche jährliche Rendite (CAGR) einer Geldanlage aus Einsatz, heutigem Wert und Anlagedauer.',
+		},
+		'refinance': {
+			slug: 'umschuldung-rechner',
+			title: 'Umschuldungsrechner: Lohnt sich eine Anschlussfinanzierung?',
+			name: 'Umschuldung',
+			description: 'Vergleiche dein Darlehen mit einem neuen Zins: monatliche Ersparnis, ab wann sich die Kosten lohnen und die Ersparnis über die gesamte Laufzeit.',
+		},
+		'withdrawal': {
+			slug: 'entnahmerechner',
+			title: 'Entnahmerechner: Wie lange reicht mein Geld?',
+			name: 'Wie lange reicht mein Geld',
+			description: 'Sieh, wie lange dein Vermögen bei monatlichen Entnahmen reicht, die mit der Inflation steigen, und wie viel du 20 oder 30 Jahre lang entnehmen kannst.',
+		},
 		'fire': {
 			slug: 'fire-rechner',
 			title: 'FIRE-Rechner: Wann kann ich früher in Rente gehen?',

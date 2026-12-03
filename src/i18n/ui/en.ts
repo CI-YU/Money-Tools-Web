@@ -18,6 +18,7 @@ export default {
 	lastUpdated: 'Last updated',
 	nextStep: 'Next step',
 	startHere: 'Start here',
+	alsoUseful: 'Also useful',
 	advertisement: 'Advertisement',
 	privacyBadge: 'Runs in your browser · nothing is uploaded',
 	disclaimer:

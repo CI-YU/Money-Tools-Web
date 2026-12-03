@@ -31,13 +31,16 @@ export const faqLd = (items: FaqItem[]) => ({
 	})),
 });
 
-export const webAppLd = (opts: { name: string; description: string; path: string; lang: string }) => ({
+export const webAppLd = (opts: { name: string; description: string; path: string; lang: string; updated?: string; image?: string }) => ({
 	'@context': 'https://schema.org',
 	'@type': 'WebApplication',
 	name: opts.name,
 	description: opts.description,
 	url: `${SITE.url}${opts.path}`,
 	inLanguage: opts.lang,
+	...(opts.updated ? { dateModified: opts.updated } : {}),
+	...(opts.image ? { image: `${SITE.url}${opts.image}` } : {}),
+	publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url },
 	applicationCategory: 'FinanceApplication',
 	operatingSystem: 'Any (web browser)',
 	isAccessibleForFree: true,

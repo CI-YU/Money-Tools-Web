@@ -36,6 +36,24 @@ const meta: LocaleMeta = {
 			name: 'Home affordability',
 			description: 'See how much house you can afford from your income, debts, down payment and mortgage rate, using the 28/36 rule or your own limits. Free and private.',
 		},
+		'investment-return': {
+			slug: 'roi-calculator',
+			title: 'ROI & CAGR Calculator: Annual Return on an Investment',
+			name: 'Investment return (ROI)',
+			description: 'Work out the total return (ROI) and the compound annual growth rate (CAGR) of any investment from what you put in, what it is worth and how long you held it.',
+		},
+		'refinance': {
+			slug: 'refinance-calculator',
+			title: 'Refinance Calculator: Is It Worth Refinancing?',
+			name: 'Refinance',
+			description: 'Compare your current mortgage or loan with a new rate: monthly saving, break-even point after closing costs and total saving over the life of the loan.',
+		},
+		'withdrawal': {
+			slug: 'retirement-withdrawal-calculator',
+			title: 'Retirement Withdrawal Calculator: How Long Will My Money Last?',
+			name: 'How long savings last',
+			description: 'See how long your savings last with monthly withdrawals that rise with inflation, and how much you can take each month for 20 or 30 years.',
+		},
 		'fire': {
 			slug: 'fire-calculator',
 			title: 'FIRE Calculator: When Can I Retire Early?',

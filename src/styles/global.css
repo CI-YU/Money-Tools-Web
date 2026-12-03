@@ -748,8 +748,75 @@ table.data thead th {
 	stroke-width: 1;
 }
 
-.chart .hit:hover {
-	fill: color-mix(in srgb, var(--ink) 6%, transparent);
+.chart {
+	position: relative;
+}
+
+.chart .hit.is-active,
+.chart .hit-bar.is-active > rect:first-child {
+	fill: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.chart-tip {
+	position: absolute;
+	top: 0;
+	max-width: 100%;
+	padding: 6px 10px;
+	border: 1px solid var(--rule);
+	border-radius: 8px;
+	background: var(--surface);
+	color: var(--ink);
+	box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+	font-size: 0.8rem;
+	font-variant-numeric: tabular-nums;
+	pointer-events: none;
+}
+
+/* Scenario buttons and CSV download */
+.presets {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin: 12px 0 0;
+}
+
+.presets-label {
+	color: var(--ink-soft);
+	font-size: 0.85rem;
+	font-weight: 600;
+}
+
+.preset {
+	min-height: 44px;
+	padding: 6px 14px;
+	border: 1px solid var(--rule);
+	border-radius: 999px;
+	background: var(--surface);
+	color: var(--ink);
+	font: inherit;
+	font-size: 0.875rem;
+	cursor: pointer;
+}
+
+.preset .preset-value {
+	color: var(--ink-soft);
+	font-variant-numeric: tabular-nums;
+}
+
+.preset[aria-pressed='true'] {
+	border-color: var(--brand);
+	background: var(--brand-soft);
+	color: var(--brand);
+	font-weight: 600;
+}
+
+.preset[aria-pressed='true'] .preset-value {
+	color: inherit;
+}
+
+.csv-btn {
+	margin-top: 8px;
 }
 
 .split-bar {
@@ -1258,4 +1325,11 @@ h3,
 .tool-link strong {
 	overflow-wrap: break-word;
 	hyphens: auto;
+}
+
+.also-useful {
+	margin: 24px 0;
+	padding: 12px 16px;
+	border-radius: 10px;
+	background: var(--surface-alt);
 }

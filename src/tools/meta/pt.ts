@@ -31,6 +31,24 @@ const meta: LocaleMeta = {
 			name: 'Quanto posso financiar',
 			description: 'Descubra quanto de imóvel você pode financiar com sua renda, dívidas, entrada e taxa de juros, usando o limite de 30% da renda ou o seu. Grátis e privado.',
 		},
+		'investment-return': {
+			slug: 'calculadora-rentabilidade-investimento',
+			title: 'Calculadora de rentabilidade: ROI e retorno anual (CAGR)',
+			name: 'Rentabilidade do investimento',
+			description: 'Calcule o retorno total (ROI) e a taxa de crescimento anual composta (CAGR) de qualquer investimento a partir do valor aplicado, do valor atual e do prazo.',
+		},
+		'refinance': {
+			slug: 'calculadora-portabilidade-financiamento',
+			title: 'Calculadora de portabilidade: vale a pena trocar o financiamento?',
+			name: 'Portabilidade de crédito',
+			description: 'Compare seu financiamento com uma nova taxa: economia mensal, em quanto tempo os custos se pagam e a economia total no prazo do contrato.',
+		},
+		'withdrawal': {
+			slug: 'calculadora-quanto-tempo-dura-meu-dinheiro',
+			title: 'Calculadora: quanto tempo meu dinheiro vai durar?',
+			name: 'Quanto tempo o dinheiro dura',
+			description: 'Veja quanto tempo seu patrimônio dura com retiradas mensais corrigidas pela inflação e quanto dá para retirar por mês durante 20 ou 30 anos.',
+		},
 		'fire': {
 			slug: 'calculadora-independencia-financeira-fire',
 			title: 'Calculadora FIRE: quando posso me aposentar cedo?',
