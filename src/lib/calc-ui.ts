@@ -127,6 +127,12 @@ export function initCalculator<K extends string, S = Record<string, string>>(opt
 	function update() {
 		const c = ctx();
 		form.querySelectorAll('[data-currency-symbol]').forEach((n) => (n.textContent = c.fmt.symbol));
+		// Big amounts are hard to read in a bare number input: echo them with separators.
+		form.querySelectorAll<HTMLElement>('[data-num-echo]').forEach((n) => {
+			const input = n.closest('.field')?.querySelector('input');
+			const v = input && input.value.trim() !== '' ? Number(input.value) : NaN;
+			n.textContent = Number.isFinite(v) && Math.abs(v) >= 1000 ? c.fmt.money(v) : '';
+		});
 		const values = {} as Record<K, number>;
 		let ok = true;
 		for (const n of opts.numeric) {

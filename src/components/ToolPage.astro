@@ -1,4 +1,5 @@
 ---
+import ToolIcon from './ToolIcon.astro';
 /**
  * Shared shell for every tool page:
  *   breadcrumbs → H1 + intro → calculator (slot "tool") → [top ad, after the answer]
@@ -36,6 +37,7 @@ const crumbs = [
 	{ name: meta.name, path },
 ];
 const related = relatedTools(lang, tool);
+const updated = new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }).format(new Date(tool.updated));
 const jsonLd = [
 	webAppLd({ name: meta.title, description: meta.description, path, lang }),
 	breadcrumbLd(crumbs),
@@ -57,18 +59,29 @@ const jsonLd = [
 		<header class="tool-head">
 			<h1>{meta.title}</h1>
 			<p class="lede">{intro}</p>
-			<p class="badge"><Icon name="lock" size={14} /> {ui.privacyBadge}</p>
+			<p class="tool-meta">
+				<span class="badge"><Icon name="lock" size={14} /> {ui.privacyBadge}</span>
+				<span class="muted small">{ui.lastUpdated}: <time datetime={tool.updated}>{updated}</time></span>
+			</p>
 		</header>
 
 		<section class="tool-card" aria-label={meta.title}>
 			<slot name="tool" />
 		</section>
 
+		{
+			related[0] && (
+				<p class="next-step">
+					<span class="muted">{ui.nextStep}:</span>{' '}
+					<a href={toolPath(lang, related[0])}>{related[0].locales[lang]!.name}</a>
+				</p>
+			)
+		}
+
 		<AdSlot position="toolTop" lang={lang} />
 
 		<article class="prose">
 			<slot />
-			<p class="muted small">{ui.lastUpdated}: <time datetime={tool.updated}>{tool.updated}</time></p>
 		</article>
 
 		<AdSlot position="toolMiddle" lang={lang} />
@@ -97,7 +110,7 @@ const jsonLd = [
 						{related.map((r) => (
 							<li>
 								<a class="tool-link" href={toolPath(lang, r)}>
-									<span class="tool-icon" aria-hidden="true">{r.icon}</span>
+									<ToolIcon d={r.icon} />
 									<span>
 										<strong>{r.locales[lang]!.name}</strong>
 										<span class="muted small">{r.locales[lang]!.description}</span>

@@ -1,16 +1,19 @@
 ---
+import ToolIcon from '../../components/ToolIcon.astro';
 import BaseLayout from '../../components/BaseLayout.astro';
 import Icon from '../../components/Icon.astro';
 import { SITE } from '../../config/site';
 import { enabledLocales, localeStaticPaths, type Locale } from '../../i18n/locales';
 import { t } from '../../i18n/ui';
-import { activeCategories, categoryPath, toolPath, toolsInCategory } from '../../tools/registry';
+import { activeCategories, categoryPath, toolById, toolPath, toolsInCategory, type ToolEntry } from '../../tools/registry';
 
 export const getStaticPaths = localeStaticPaths;
 
 const lang = Astro.params.lang as Locale;
 const ui = t(lang);
 const path = `/${lang}/`;
+const START_HERE = ['compound-interest', 'loan-payment', 'freelance-hourly-rate', 'vat'];
+const startHere = START_HERE.map(toolById).filter((tool): tool is ToolEntry => !!tool?.locales[lang]);
 const jsonLd = [
 	{
 		'@context': 'https://schema.org',
@@ -37,6 +40,21 @@ const jsonLd = [
 			<p class="lede">{ui.homeIntro}</p>
 			<p class="badge"><Icon name="lock" size={14} /> {ui.privacyBadge}</p>
 		</section>
+		<section class="start-here" aria-labelledby="start-here-title">
+			<h2 id="start-here-title">{ui.startHere}</h2>
+			<ul>
+				{
+					startHere.map((tool) => (
+						<li>
+							<a href={toolPath(lang, tool)}>
+								<ToolIcon d={tool.icon} size={20} />
+								<span>{tool.locales[lang]!.name}</span>
+							</a>
+						</li>
+					))
+				}
+			</ul>
+		</section>
 		{
 			activeCategories(lang).map((c) => (
 				<section class="category-block" aria-labelledby={`cat-${c}`}>
@@ -48,7 +66,7 @@ const jsonLd = [
 						{toolsInCategory(lang, c).map((tool) => (
 							<li>
 								<a class="tool-link" href={toolPath(lang, tool)}>
-									<span class="tool-icon" aria-hidden="true">{tool.icon}</span>
+									<ToolIcon d={tool.icon} />
 									<span>
 										<strong>{tool.locales[lang]!.name}</strong>
 										<span class="muted small">{tool.locales[lang]!.description}</span>

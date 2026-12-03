@@ -36,15 +36,15 @@ const pt: InvoiceStrings = {
 	total: 'Total a pagar',
 	preview: 'Pré-visualização',
 	privacy: 'Tudo fica no seu navegador. Nada é enviado, e o rascunho é guardado apenas neste dispositivo.',
-	sampleFromName: 'Alex Rivera Design',
-	sampleFromDetails: 'Rua do Comércio, 12\nSão Paulo\nhello@example.com',
-	sampleToName: 'Estúdio Northwind Ltda.',
-	sampleToDetails: 'Avenida do Porto, 400\nRio de Janeiro',
+	sampleFromName: '[Seu nome ou empresa]',
+	sampleFromDetails: '[Endereço]\n[Cidade]\n[seu@email.com]',
+	sampleToName: '[Nome do cliente]',
+	sampleToDetails: '[Endereço do cliente]',
 	sampleItem1: 'Design de site — página inicial e 4 páginas internas',
 	sampleItem2: 'Revisões (horas)',
 	sampleTaxLabel: 'ISS',
 	sampleTaxRate: '5',
-	sampleNotes: 'Pagamento em até 30 dias.\nBanco: Banco Exemplo · Conta 12345678\nObrigado pela preferência!',
+	sampleNotes: 'Pagamento em até 30 dias.\nBanco: [Nome do banco] · Chave Pix / conta: [seus dados]\nObrigado pela preferência!',
 };
 
 export default pt;

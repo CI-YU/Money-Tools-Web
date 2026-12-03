@@ -36,15 +36,15 @@ const es: InvoiceStrings = {
 	total: 'Total a pagar',
 	preview: 'Vista previa',
 	privacy: 'Todo se queda en tu navegador. No se sube nada y el borrador se guarda solo en este dispositivo.',
-	sampleFromName: 'Alex Rivera Diseño',
-	sampleFromDetails: 'Calle Mayor 12\n28001 Madrid\nhola@example.com',
-	sampleToName: 'Estudio Norte S.L.',
-	sampleToDetails: 'Avenida del Puerto 400\nValencia',
+	sampleFromName: '[Tu nombre o empresa]',
+	sampleFromDetails: '[Dirección]\n[Código postal y ciudad]\n[tu@email.com]',
+	sampleToName: '[Nombre del cliente]',
+	sampleToDetails: '[Dirección del cliente]',
 	sampleItem1: 'Diseño web: página de inicio y 4 páginas interiores',
 	sampleItem2: 'Revisiones (horas)',
 	sampleTaxLabel: 'IVA',
 	sampleTaxRate: '21',
-	sampleNotes: 'Pago en un plazo de 30 días.\nBanco: Banco Ejemplo · Cuenta 12345678\n¡Gracias por tu confianza!',
+	sampleNotes: 'Pago en un plazo de 30 días.\nBanco: [Nombre del banco] · IBAN: [tu IBAN]\n¡Gracias por tu confianza!',
 };
 
 export default es;

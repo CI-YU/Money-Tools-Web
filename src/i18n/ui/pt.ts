@@ -17,6 +17,8 @@ const pt: UIStrings = {
 	relatedTools: 'Ferramentas relacionadas',
 	faq: 'Perguntas frequentes',
 	lastUpdated: 'Última atualização',
+	nextStep: 'Próximo passo',
+	startHere: 'Comece por aqui',
 	advertisement: 'Publicidade',
 	privacyBadge: 'Roda no seu navegador · nada é enviado',
 	disclaimer:

@@ -18,6 +18,8 @@ const fr: UIStrings = {
 	relatedTools: 'Outils associés',
 	faq: 'Questions fréquentes',
 	lastUpdated: 'Dernière mise à jour',
+	nextStep: 'Étape suivante',
+	startHere: 'Pour commencer',
 	advertisement: 'Publicité',
 	privacyBadge: 'Fonctionne dans votre navigateur · rien n’est envoyé',
 	disclaimer:

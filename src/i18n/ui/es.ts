@@ -18,6 +18,8 @@ const es: UIStrings = {
 	relatedTools: 'Herramientas relacionadas',
 	faq: 'Preguntas frecuentes',
 	lastUpdated: 'Última actualización',
+	nextStep: 'Siguiente paso',
+	startHere: 'Empieza aquí',
 	advertisement: 'Publicidad',
 	privacyBadge: 'Funciona en tu navegador · no se sube nada',
 	disclaimer:

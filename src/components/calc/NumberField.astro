@@ -34,5 +34,6 @@ const hintId = hint ? `${id}-hint` : undefined;
 		/>
 		{suffix && <span class="affix" aria-hidden="true">{suffix}</span>}
 	</div>
+	{prefix === 'currency' && <span class="num-echo" data-num-echo aria-hidden="true"></span>}
 	{hint && <span class="hint" id={hintId}>{hint}</span>}
 </div>

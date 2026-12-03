@@ -36,15 +36,15 @@ const fr: InvoiceStrings = {
 	total: 'Total à payer',
 	preview: 'Aperçu',
 	privacy: 'Tout reste dans votre navigateur. Rien n’est envoyé, et le brouillon est enregistré uniquement sur cet appareil.',
-	sampleFromName: 'Camille Martin Design',
-	sampleFromDetails: '12 rue du Marché\nVilleneuve\nbonjour@example.com',
-	sampleToName: 'Studio Nordvent SARL',
-	sampleToDetails: '400 quai du Port\nPortville',
+	sampleFromName: '[Votre nom ou entreprise]',
+	sampleFromDetails: '[Adresse]\n[Code postal et ville]\n[votre@email.fr]',
+	sampleToName: '[Nom du client]',
+	sampleToDetails: '[Adresse du client]',
 	sampleItem1: 'Conception de site web : page d’accueil et 4 pages intérieures',
 	sampleItem2: 'Modifications (heures)',
 	sampleTaxLabel: 'TVA',
 	sampleTaxRate: '20',
-	sampleNotes: 'Paiement à 30 jours.\nBanque : Banque Exemple · Compte 12345678\nMerci pour votre confiance !',
+	sampleNotes: 'Paiement à 30 jours.\nBanque : [Nom de la banque] · IBAN : [votre IBAN]\nMerci pour votre confiance !',
 };
 
 export default fr;

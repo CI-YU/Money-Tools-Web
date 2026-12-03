@@ -36,15 +36,15 @@ const de: InvoiceStrings = {
 	total: 'Gesamtbetrag',
 	preview: 'Vorschau',
 	privacy: 'Alles bleibt in deinem Browser. Nichts wird hochgeladen, und der Entwurf wird nur auf diesem Gerät gespeichert.',
-	sampleFromName: 'Alex Rivera Design',
-	sampleFromDetails: 'Marktstraße 12\n12345 Musterstadt\nhallo@example.com',
-	sampleToName: 'Northwind Studio GmbH',
-	sampleToDetails: 'Hafenweg 400\n20457 Hafenstadt',
+	sampleFromName: '[Dein Name oder Firma]',
+	sampleFromDetails: '[Straße und Hausnummer]\n[PLZ Ort]\n[deine@email.de]',
+	sampleToName: '[Name des Kunden]',
+	sampleToDetails: '[Adresse des Kunden]',
 	sampleItem1: 'Webdesign – Startseite und 4 Unterseiten',
 	sampleItem2: 'Korrekturen (Stunden)',
 	sampleTaxLabel: 'USt.',
 	sampleTaxRate: '19',
-	sampleNotes: 'Zahlbar innerhalb von 30 Tagen.\nBank: Beispielbank · IBAN DE00 0000 0000 0000 0000 00\nVielen Dank für deinen Auftrag!',
+	sampleNotes: 'Zahlbar innerhalb von 30 Tagen.\nBank: [Name der Bank] · IBAN: [deine IBAN]\nVielen Dank für deinen Auftrag!',
 };
 
 export default de;

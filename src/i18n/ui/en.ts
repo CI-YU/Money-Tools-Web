@@ -16,6 +16,8 @@ export default {
 	relatedTools: 'Related tools',
 	faq: 'Frequently asked questions',
 	lastUpdated: 'Last updated',
+	nextStep: 'Next step',
+	startHere: 'Start here',
 	advertisement: 'Advertisement',
 	privacyBadge: 'Runs in your browser · nothing is uploaded',
 	disclaimer:
