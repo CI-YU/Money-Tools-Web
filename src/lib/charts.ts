@@ -12,6 +12,11 @@ export interface Series {
  * Size the SVG's coordinate system to the element's real width, so 1 unit ≈ 1 CSS px
  * and the 12px axis text stays 12px on a phone instead of being scaled down.
  */
+/** Left padding that fits the longest y-axis label (12px text ≈ 7px per character). */
+function axisPad(labels: string[]) {
+	return Math.max(40, Math.ceil(Math.max(...labels.map((l) => l.length)) * 7.2) + 10);
+}
+
 export function chartSize(el: HTMLElement) {
 	const W = Math.round(Math.min(Math.max(el.clientWidth || 640, 280), 960));
 	const H = W < 520 ? Math.round(Math.max(200, W * 0.66)) : 280;
@@ -38,12 +43,12 @@ export function lineChart(
 		return;
 	}
 	const { W, H } = chartSize(el);
-	const padL = 60, padR = 12, padT = 10, padB = 26;
 	const all = series.flatMap((s) => s.values).filter(Number.isFinite);
 	const rawMax = Math.max(0, ...all);
 	const rawMin = Math.min(0, ...all);
 	const max = niceCeil(rawMax);
 	const min = rawMin < 0 ? -niceCeil(-rawMin) : 0;
+	const padL = axisPad([max, min, (max + min) / 2].map(opts.compact)), padR = 12, padT = 10, padB = 26;
 	const y = (v: number) => padT + (H - padT - padB) * (1 - (v - min) / (max - min || 1));
 	const x = (i: number) => padL + ((W - padL - padR) * i) / Math.max(1, xs.length - 1);
 
@@ -95,7 +100,8 @@ export function stackedBars(
 		return;
 	}
 	const { W, H } = chartSize(el);
-	const padL = 60, padR = 8, padT = 10, padB = 26;
+	const peak = niceCeil(Math.max(1, ...opts.bottom.values.map((b, i) => b + (opts.top.values[i] ?? 0))));
+	const padL = axisPad([peak, peak * 0.75].map(opts.compact)), padR = 8, padT = 10, padB = 26;
 	const step = Math.ceil(n / Math.max(8, Math.floor((W - padL) / 14)));
 	const idx = Array.from({ length: n }, (_, i) => i).filter((i) => (n - 1 - i) % step === 0);
 	const totals = idx.map((i) => opts.bottom.values[i]! + opts.top.values[i]!);

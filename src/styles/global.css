@@ -11,7 +11,7 @@
 	--accent: #c47f12;
 	--danger: #b3261e;
 	--chart-a: #0f6e56;
-	--chart-b: #7cc4a6;
+	--chart-b: #4f9f80;
 	--chart-c: #c47f12;
 	--radius: 12px;
 	--shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 16px rgb(0 0 0 / 0.05);
@@ -34,7 +34,7 @@
 		--accent: #e7a948;
 		--danger: #f2857c;
 		--chart-a: #4fbf95;
-		--chart-b: #2a6b53;
+		--chart-b: #3a8a6c;
 		--chart-c: #e7a948;
 		--shadow: none;
 		color-scheme: dark;
@@ -575,9 +575,18 @@ input[type='number']::-webkit-outer-spin-button {
 }
 
 .stat-row {
-	display: grid;
+	display: flex;
+	flex-wrap: wrap;
 	gap: 12px;
-	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.stat-row > .stat {
+	flex: 1 1 124px;
+	min-width: 0;
+}
+
+.stat-row > .stat.primary {
+	flex-basis: 100%;
 }
 
 .stat {
@@ -1161,4 +1170,69 @@ li {
 .start-here .tool-icon {
 	width: 36px;
 	height: 36px;
+}
+
+/* ---------- One hero answer ---------- */
+.stat-row > .stat.primary {
+	grid-column: 1 / -1;
+	padding: 16px 20px 18px;
+}
+
+.stat-row > .stat.primary .label {
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+
+.stat-row > .stat.primary .value {
+	font-size: clamp(2rem, 1.4rem + 3vw, 2.75rem);
+	line-height: 1.1;
+	letter-spacing: -0.02em;
+}
+
+/* The sentence that explains the answer reads as part of it, not as fine print */
+.stat-row + .calc-note {
+	font-size: 1rem;
+	color: var(--ink);
+	max-width: 68ch;
+}
+
+/* "More options · 2 changed" */
+.changed-count {
+	margin-left: 8px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: var(--brand-soft);
+	color: var(--brand);
+	font-size: 0.8rem;
+	font-weight: 600;
+}
+
+.changed-count:empty {
+	display: none;
+}
+
+/* Undo after removing a row */
+.undo-note {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 12px;
+	margin: 0 0 8px;
+	color: var(--ink-soft);
+	font-size: 0.875rem;
+}
+
+.undo-note[hidden] {
+	display: none;
+}
+
+/* A verdict sentence that *is* the answer (rent vs buy) gets the hero treatment */
+.calc-callout.calc-verdict {
+	padding: 16px 20px;
+	background: var(--brand);
+	color: var(--brand-ink);
+	font-size: clamp(1.2rem, 1rem + 1.2vw, 1.5rem);
+	font-weight: 700;
+	line-height: 1.3;
+	text-wrap: balance;
 }

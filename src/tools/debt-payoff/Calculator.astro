@@ -8,12 +8,14 @@ import Stat from '../../components/calc/Stat.astro';
 import Icon from '../../components/Icon.astro';
 import type { Locale } from '../../i18n/locales';
 import { defaultDebts, strings } from './i18n';
+import { calcStrings } from '../../i18n/calc';
 
 interface Props {
 	lang: Locale;
 }
 const { lang } = Astro.props;
 const s = strings(lang);
+const c = calcStrings(lang);
 ---
 
 <CalcForm id="dp-form" lang={lang} strings={{ ...s, defaults: defaultDebts(s.defaultNames) }}>
@@ -22,6 +24,10 @@ const s = strings(lang);
 		<div class="debt-head" aria-hidden="true">
 			<span>{s.name}</span><span>{s.balance}</span><span>{s.apr}</span><span>{s.minPayment}</span><span></span>
 		</div>
+		<p class="undo-note" data-undo hidden role="status">
+			<span data-undo-text></span>
+			<button type="button" class="link-btn" data-undo-btn>{c.undo}</button>
+		</p>
 		<div data-debt-list>{defaultDebts(s.defaultNames).map((d) => <DebtRow s={s} d={d} />)}</div>
 		<template data-debt-template>
 			<DebtRow s={s} />
@@ -196,12 +202,28 @@ const s = strings(lang);
 
 	type S = DebtStrings & { defaults: Debt[] };
 	const form = document.getElementById('dp-form') as HTMLFormElement;
-	const cfg = JSON.parse(form.querySelector('[data-calc-config]')!.textContent!) as { strings: S };
+	const cfg = JSON.parse(form.querySelector('[data-calc-config]')!.textContent!) as { strings: S; common: { removed: string } };
 	const s = cfg.strings;
 	const list = form.querySelector<HTMLElement>('[data-debt-list]')!;
 	const tpl = form.querySelector<HTMLTemplateElement>('[data-debt-template]')!;
 	const DEFAULT_STR = serialiseDebts(s.defaults);
 	let calc: { update: () => void } | undefined;
+
+	// Removing a row can be undone for a few seconds.
+	const undoNote = form.querySelector<HTMLElement>('[data-undo]')!;
+	const undoText = form.querySelector<HTMLElement>('[data-undo-text]')!;
+	let removed: { row: HTMLElement; before: Element | null } | null = null;
+	let undoTimer: number | undefined;
+	form.querySelector('[data-undo-btn]')!.addEventListener('click', () => {
+		if (!removed) return;
+		const { row, before } = removed;
+		if (before && before.parentElement === list) list.insertBefore(row, before);
+		else list.append(row);
+		removed = null;
+		undoNote.hidden = true;
+		calc?.update();
+		row.querySelector<HTMLInputElement>('[data-k="name"]')?.focus();
+	});
 
 	function addRow(d: Debt) {
 		const row = tpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
@@ -217,13 +239,20 @@ const s = strings(lang);
 		nameInput.addEventListener('input', syncName);
 		removeBtn.addEventListener('click', () => {
 			const next = row.nextElementSibling ?? row.previousElementSibling;
+			removed = { row, before: row.nextElementSibling };
 			row.remove();
 			calc?.update();
+			undoText.textContent = cfg.common.removed.replace('{name}', nameInput.value.trim() || s.newDebt);
+			undoNote.hidden = false;
+			clearTimeout(undoTimer);
+			undoTimer = window.setTimeout(() => (undoNote.hidden = true), 10000);
 			(next?.querySelector('[data-k="name"]') as HTMLInputElement | null)?.focus();
 		});
 		list.append(row);
 	}
 	function setRows(debts: Debt[]) {
+		removed = null;
+		undoNote.hidden = true;
 		list.innerHTML = '';
 		debts.forEach(addRow);
 	}

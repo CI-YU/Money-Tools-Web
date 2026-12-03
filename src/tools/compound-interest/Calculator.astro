@@ -111,7 +111,7 @@ const c = calcStrings(lang);
 			out('real').textContent = fmt.money(r.realBalance);
 			const dbl = doublingYears(v.rate, frequency);
 			out('summary').textContent = dbl
-				? s.summary.replace('{apy}', `${effectiveAnnualRate(v.rate, frequency).toFixed(2)}%`).replace('{double}', dbl.toFixed(1))
+				? s.summary.replace('{apy}', fmt.pct(effectiveAnnualRate(v.rate, frequency), 2)).replace('{double}', fmt.num(dbl, 1))
 				: s.summaryNoGrowth;
 			stackedBars(out('chart'), {
 				xs: r.rows.map((row) => row.year),

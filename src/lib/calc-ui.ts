@@ -124,7 +124,25 @@ export function initCalculator<K extends string, S = Record<string, string>>(opt
 		}, 700);
 	}
 
+	// "More options · 2 changed": show how many hidden assumptions differ from the defaults.
+	const advanced = Array.from(form.querySelectorAll<HTMLDetailsElement>('details.calc-advanced')).map((d) => {
+		const badge = document.createElement('span');
+		badge.className = 'changed-count';
+		d.querySelector('summary')?.append(badge);
+		return { d, badge };
+	});
+	function refreshChanged() {
+		for (const { d, badge } of advanced) {
+			let n = 0;
+			d.querySelectorAll<HTMLInputElement | HTMLSelectElement>('input[name], select[name]').forEach((el) => {
+				if (el.name in DEFAULTS && el.value !== DEFAULTS[el.name]) n++;
+			});
+			badge.textContent = n ? cfg.common.changedCount.replace('{n}', String(n)) : '';
+		}
+	}
+
 	function update() {
+		refreshChanged();
 		const c = ctx();
 		form.querySelectorAll('[data-currency-symbol]').forEach((n) => (n.textContent = c.fmt.symbol));
 		// Big amounts are hard to read in a bare number input: echo them with separators.
