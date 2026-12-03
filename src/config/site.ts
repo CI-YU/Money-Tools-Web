@@ -17,7 +17,7 @@ export const SITE = {
 	/** AdSense publisher ID (public: it appears in page HTML and ads.txt). */
 	adsenseClient: env.PUBLIC_ADSENSE_CLIENT || 'ca-pub-9244396601307203',
 	gscVerification: env.PUBLIC_GSC_VERIFICATION || '',
-	contactEmail: env.PUBLIC_CONTACT_EMAIL || '',
+	contactEmail: env.PUBLIC_CONTACT_EMAIL || 'a5678bill@gmail.com',
 	/** Date shown on legal pages. Update when you change them. */
 	legalUpdated: '2026-12-01',
 } as const;

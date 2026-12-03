@@ -10,13 +10,13 @@ const lang = Astro.params.lang as Locale;
 
 <LegalPage lang={lang} page="contact" description={t(lang).legalDescriptions.contact}>
 	{
-		SITE.contactEmail ? (
+		SITE.contactEmail && (
 			<p>
 				{t(lang).contactEmail}: <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
 			</p>
-		) : (
-			<p>
-				{t(lang).contactGithub.split('{link}')[0]}<a href={SITE.github}>GitHub</a>{t(lang).contactGithub.split('{link}')[1]}
-			</p>
 		)
-	}</LegalPage>
+	}
+	<p>
+		{t(lang).contactGithub.split('{link}')[0]}<a href={SITE.github}>GitHub</a>{t(lang).contactGithub.split('{link}')[1]}
+	</p>
+</LegalPage>
