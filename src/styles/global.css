@@ -253,7 +253,10 @@ main {
 .crumbs ol {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px;
+	/* Links carry padding for a bigger tap target; the current page's name doesn't, so line up
+	   the text baselines rather than the boxes (otherwise the last crumb sits ~4px too high). */
+	align-items: baseline;
+	gap: 0 6px;
 	list-style: none;
 	margin: 0;
 	padding: 0;
