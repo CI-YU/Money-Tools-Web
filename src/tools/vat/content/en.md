@@ -46,6 +46,7 @@ To remove VAT, **divide** by 1 + the rate. Don't subtract the percentage: 20% of
 | Canada | GST (federal) | 5% |
 | Japan | Consumption tax | 10% |
 | Singapore | GST | 9% |
+| Taiwan | Business tax | 5% |
 | India | GST | 18% (standard slab) |
 | Mexico | IVA | 16% |
 

@@ -10,6 +10,8 @@ export const CURRENCIES = [
 	{ code: 'CHF', locale: 'de-CH' },
 	{ code: 'BRL', locale: 'pt-BR' },
 	{ code: 'MXN', locale: 'es-MX' },
+	// en-US style shows "NT$", which can't be mistaken for US dollars (zh-TW shows a bare "$").
+	{ code: 'TWD', locale: 'en-US' },
 ] as const;
 
 export type Currency = (typeof CURRENCIES)[number];

@@ -46,6 +46,7 @@ Para quitar el IVA, **divide** entre 1 + el tipo. No restes el porcentaje: el 20
 | Canadá | GST (federal) | 5 % |
 | Japón | Impuesto sobre el consumo | 10 % |
 | Singapur | GST | 9 % |
+| Taiwán | Impuesto comercial | 5 % |
 | India | GST | 18 % (tramo general) |
 | México | IVA | 16 % |
 

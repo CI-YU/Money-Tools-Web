@@ -425,7 +425,7 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 </style>
 
 <script>
-	import { regionalCurrency, userRegion } from '../../lib/region';
+	import { amountScale, regionalCurrency, scaleAmount, userRegion } from '../../lib/region';
 	import { PRESETS } from '../vat/calc';
 	import { makeFormatter } from '../../lib/currency';
 	import { track, trackFirstUse } from '../../lib/analytics';
@@ -438,6 +438,7 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 	// The visitor's own currency and tax (en-AU → AUD, GST 10%) for a new invoice.
 	const lang = document.documentElement.lang || 'en';
 	const localCurrency = regionalCurrency(lang);
+	const k = localCurrency ? amountScale(cfg.defaultCurrency, localCurrency) : 1;
 	const localTax = PRESETS.find((p) => p.id === userRegion(lang)?.toLowerCase());
 	const isUS = userRegion(lang) === 'US';
 	const s = cfg.s;
@@ -480,8 +481,8 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 				notes: s.sampleNotes,
 			},
 			items: [
-				{ description: s.sampleItem1, quantity: 1, unitPrice: 2400 },
-				{ description: s.sampleItem2, quantity: 3, unitPrice: 75 },
+				{ description: s.sampleItem1, quantity: 1, unitPrice: scaleAmount(2400, k) },
+				{ description: s.sampleItem2, quantity: 3, unitPrice: scaleAmount(75, k) },
 			],
 		};
 	}

@@ -4,7 +4,7 @@
  * copy-link / reset buttons and GA4 events.
  */
 import { makeFormatter, type Fmt } from './currency';
-import { regionalCurrency } from './region';
+import { amountScale, regionalCurrency, scaleAmount } from './region';
 import { track, trackFirstUse } from './analytics';
 import type { CalcStrings } from '../i18n/calc';
 
@@ -56,7 +56,20 @@ export function initCalculator<K extends string, S = Record<string, string>>(opt
 	const currencySelect = form.elements.namedItem('currency');
 	if (currencySelect instanceof HTMLSelectElement) {
 		const local = regionalCurrency(document.documentElement.lang || 'en');
-		if (local && [...currencySelect.options].some((o) => o.value === local)) currencySelect.value = local;
+		if (local && [...currencySelect.options].some((o) => o.value === local)) {
+			// Example amounts are written for the page's own currency; rescale them so a NT$ or ¥
+			// visitor sees believable numbers. (Scenario presets are percentages, so they stay.)
+			const k = amountScale(currencySelect.value, local);
+			currencySelect.value = local;
+			if (k !== 1) {
+				const money = (el: Element | null) => !!el?.closest('.field')?.querySelector('[data-num-echo]');
+				form.querySelectorAll<HTMLInputElement>('input[type="number"]').forEach((el) => {
+					if (!money(el) || el.closest('[data-dynamic]')) return;
+					if (el.max) el.max = String(Number(el.max) * k);
+					if (el.value !== '') el.value = String(scaleAmount(Number(el.value), k));
+				});
+			}
+		}
 	}
 
 	// Defaults = initial values of every named control (dynamic rows use `extra`).

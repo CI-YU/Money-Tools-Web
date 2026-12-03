@@ -5,9 +5,9 @@
  */
 import { CURRENCIES } from './currency';
 
-const EURO = ['AT', 'BE', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SI', 'SK'];
+const EURO = ['AT', 'BE', 'BG', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SI', 'SK'];
 const REGION_CURRENCY: Record<string, string> = {
-	US: 'USD', GB: 'GBP', CA: 'CAD', AU: 'AUD', IN: 'INR', JP: 'JPY', CH: 'CHF', LI: 'CHF', BR: 'BRL', MX: 'MXN',
+	US: 'USD', GB: 'GBP', CA: 'CAD', AU: 'AUD', IN: 'INR', JP: 'JPY', CH: 'CHF', LI: 'CHF', BR: 'BRL', MX: 'MXN', TW: 'TWD',
 	...Object.fromEntries(EURO.map((c) => [c, 'EUR'])),
 };
 
@@ -43,4 +43,34 @@ export function regionalCurrency(pageLang: string): string | null {
 	const region = userRegion(pageLang);
 	const code = region ? REGION_CURRENCY[region] : undefined;
 	return code && CURRENCIES.some((c) => c.code === code) ? code : null;
+}
+
+/**
+ * Rough units per US dollar (late 2026), only to scale example amounts: a NT$ visitor should see
+ * a NT$ 9,000,000 home, not NT$ 300,000. Never used in a calculation result.
+ */
+const PER_USD: Record<string, number> = {
+	USD: 1, EUR: 0.86, GBP: 0.75, CAD: 1.38, AUD: 1.52, CHF: 0.8, INR: 88, JPY: 150, BRL: 5.4, MXN: 18.5, TWD: 31,
+};
+
+/**
+ * How much to multiply the page's example amounts by when the visitor's own currency replaces the
+ * page's default one. Only ever scales up, into currencies counted in much bigger numbers (NT$, ¥, ₹, MX$):
+ * between close currencies it would only add noise, and scaling down by exchange rate undershoots
+ * (R$ 250,000 → € 40,000 is no Portuguese mortgage), so the page's own figures are kept.
+ */
+export function amountScale(from: string, to: string): number {
+	const a = PER_USD[from];
+	const b = PER_USD[to];
+	if (!a || !b) return 1;
+	const f = b / a;
+	return f >= 3 ? f : 1;
+}
+
+/** Scale an example amount and round it to two significant figures (2,325 → 2,300). */
+export function scaleAmount(v: number, factor: number): number {
+	if (factor === 1 || !v) return v;
+	const x = v * factor;
+	const p = 10 ** Math.max(0, Math.floor(Math.log10(Math.abs(x))) - 1);
+	return Math.round(x / p) * p;
 }

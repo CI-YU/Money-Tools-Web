@@ -46,6 +46,7 @@ Pour retirer la TVA, **divisez** par 1 + le taux. Ne soustrayez pas le pourcenta
 | Canada | TPS / GST (fédérale) | 5 % |
 | Japon | Taxe à la consommation | 10 % |
 | Singapour | GST | 9 % |
+| Taïwan | Taxe sur les affaires | 5 % |
 | Inde | GST | 18 % (tranche standard) |
 | Mexique | IVA | 16 % |
 

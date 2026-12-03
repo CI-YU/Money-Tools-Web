@@ -46,6 +46,7 @@ Um die Mehrwertsteuer herauszurechnen, **teilst** du durch 1 + Satz. Zieh nicht 
 | Kanada | GST (Bund) | 5 % |
 | Japan | Verbrauchsteuer | 10 % |
 | Singapur | GST | 9 % |
+| Taiwan | Umsatzsteuer | 5 % |
 | Indien | GST | 18 % (Standardstufe) |
 | Mexiko | IVA | 16 % |
 

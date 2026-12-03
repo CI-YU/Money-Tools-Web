@@ -195,6 +195,7 @@ const c = calcStrings(lang);
 
 <script>
 	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { amountScale, regionalCurrency, scaleAmount } from '../../lib/region';
 	import { lineChart } from '../../lib/charts';
 	import { formatDuration } from '../../i18n/calc';
 	import { parseDebts, plan, serialiseDebts, type Debt } from './calc';
@@ -204,6 +205,11 @@ const c = calcStrings(lang);
 	const form = document.getElementById('dp-form') as HTMLFormElement;
 	const cfg = JSON.parse(form.querySelector('[data-calc-config]')!.textContent!) as { strings: S; common: { removed: string } };
 	const s = cfg.strings;
+	// Same rescaling calc-ui applies to plain fields, for the example debts (NT$ / ¥ visitors).
+	const pageCurrency = (form.elements.namedItem('currency') as HTMLSelectElement).value;
+	const k = amountScale(pageCurrency, regionalCurrency(document.documentElement.lang || 'en') ?? pageCurrency);
+	const money = (v: number) => scaleAmount(v, k);
+	s.defaults = s.defaults.map((d) => ({ ...d, balance: money(d.balance), minPayment: money(d.minPayment) }));
 	const list = form.querySelector<HTMLElement>('[data-debt-list]')!;
 	const tpl = form.querySelector<HTMLTemplateElement>('[data-debt-template]')!;
 	const DEFAULT_STR = serialiseDebts(s.defaults);
@@ -276,7 +282,7 @@ const c = calcStrings(lang);
 	setRows(s.defaults);
 	form.querySelector('[data-add]')!.addEventListener('click', () => {
 		if (list.children.length >= 12) return;
-		addRow({ name: `${s.newDebt} ${list.children.length + 1}`, balance: 1000, apr: 15, minPayment: 50 });
+		addRow({ name: `${s.newDebt} ${list.children.length + 1}`, balance: money(1000), apr: 15, minPayment: money(50) });
 		calc?.update();
 	});
 
