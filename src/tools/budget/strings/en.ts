@@ -1,0 +1,20 @@
+/** English strings — the reference every other language must match (see ../i18n.ts). */
+export default {
+	income: "Monthly take-home pay",
+	incomeHint: "After tax and deductions",
+	needsPct: "Needs",
+	needsHint: "Rent, groceries, utilities, insurance, minimum debt payments",
+	wantsPct: "Wants",
+	wantsHint: "Eating out, hobbies, subscriptions, holidays",
+	needs: "Needs",
+	wants: "Wants",
+	savings: "Savings & extra debt payments",
+	yearly: "Saved per year",
+	summary: "Spend up to {needs} on needs and {wants} on wants, and put {savings} ({pct}) toward savings and paying off debt each month.",
+	over: "Needs and wants add up to more than 100% of your pay. Lower one of them in More options.",
+	splitTitle: "Where each month’s pay goes",
+	growthTitle: "What the savings part adds up to",
+	after: "After",
+	saved: "Kept in cash",
+	invested: "Invested at 5% a year",
+};

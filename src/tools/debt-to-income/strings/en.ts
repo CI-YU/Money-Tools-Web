@@ -1,0 +1,23 @@
+/** English strings — the reference every other language must match (see ../i18n.ts). */
+export default {
+	income: "Gross monthly income",
+	incomeHint: "Before tax, all household earners",
+	housing: "Rent or mortgage payment",
+	housingHint: "Include property tax, insurance and HOA",
+	car: "Car loan",
+	student: "Student loans",
+	cards: "Credit card minimums",
+	cardsHint: "The minimum due, not the balance",
+	other: "Other loans",
+	otherHint: "Personal loans, child support, alimony",
+	limit: "Lender’s limit",
+	limitHint: "Many lenders look for 36% or less; some allow up to about 43–50%",
+	dti: "Debt-to-income ratio",
+	housingRatio: "Housing ratio",
+	total: "Monthly debt payments",
+	room: "Room under the limit",
+	good: "Comfortably under the {limit} limit. You could take on up to {room} more in monthly payments and still qualify, but that doesn’t mean you should.",
+	ok: "Under the {limit} limit with {room} a month to spare. Lenders will usually be happy with this.",
+	high: "Close to the {limit} limit — only {room} a month to spare. Paying off a small loan or a card first would improve your chances.",
+	over: "Over the {limit} limit by {room} a month. Pay down debts, add a co-borrower’s income or borrow less before applying.",
+};

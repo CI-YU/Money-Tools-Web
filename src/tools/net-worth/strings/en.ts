@@ -1,0 +1,23 @@
+/** English strings — the reference every other language must match (see ../i18n.ts). */
+export default {
+	assetsTitle: "What you own",
+	debtsTitle: "What you owe",
+	cash: "Cash and savings accounts",
+	investments: "Investments",
+	retirement: "Retirement accounts",
+	home: "Home (market value)",
+	vehicles: "Vehicles",
+	otherAssets: "Other assets",
+	mortgage: "Mortgage",
+	carLoan: "Car loans",
+	studentLoans: "Student loans",
+	cards: "Credit cards",
+	otherDebts: "Other debts",
+	netWorth: "Net worth",
+	totalAssets: "Total assets",
+	totalDebts: "Total debts",
+	debtRatio: "Debts as % of assets",
+	summary: "You own {assets} and owe {debts}, so your net worth is {nw}. Of that, {liquid} is cash or investments you could reach quickly.",
+	summaryNegative: "You owe {debts} against {assets} of assets, a net worth of {nw}. That’s common early on, especially with student loans; paying down the highest-rate debt first turns it around fastest.",
+	splitTitle: "What your assets are made of",
+};

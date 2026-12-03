@@ -1,0 +1,78 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const k = { en: 1, de: 1, es: 0.8, fr: 1, pt: 3 }[lang];
+const v = (n: number) => Math.round((n * k) / 1000) * 1000;
+const ASSETS = ['cash', 'investments', 'retirement', 'home', 'vehicles', 'otherAssets'] as const;
+const DEBTS = ['mortgage', 'carLoan', 'studentLoans', 'cards', 'otherDebts'] as const;
+const DEF: Record<string, number> = { cash: 15000, investments: 40000, retirement: 80000, home: 350000, vehicles: 15000, otherAssets: 0, mortgage: 250000, carLoan: 12000, studentLoans: lang === 'en' ? 20000 : 0, cards: 3000, otherDebts: 0 };
+---
+
+<CalcForm id="nw-form" lang={lang} strings={s}>
+	<h2 class="calc-h">{s.assetsTitle}</h2>
+	<div class="field-grid">
+		{ASSETS.map((f) => <NumberField id={`nw-${f}`} name={f} label={s[f]} value={v(DEF[f]!)} min={0} max={10000000000} prefix="currency" />)}
+	</div>
+	<h2 class="calc-h">{s.debtsTitle}</h2>
+	<div class="field-grid">
+		{DEBTS.map((f) => <NumberField id={`nw-${f}`} name={f} label={s[f]} value={v(DEF[f]!)} min={0} max={10000000000} prefix="currency" />)}
+		<CurrencyField id="nw-currency" lang={lang} />
+	</div>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.netWorth} out="nw" />
+			<Stat label={s.totalAssets} out="assets" />
+			<Stat label={s.totalDebts} out="debts" />
+			<Stat label={s.debtRatio} out="ratio" />
+		</div>
+		<p class="muted small calc-note" data-out="summary"></p>
+		<h2 class="calc-h">{s.splitTitle}</h2>
+		<div data-out="split"></div>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator } from '../../lib/calc-ui';
+	import { splitBar } from '../../lib/charts';
+	import { netWorth } from './calc';
+	import type { NetWorthStrings } from './i18n';
+
+	const A = ['cash', 'investments', 'retirement', 'home', 'vehicles', 'otherAssets'] as const;
+	const D = ['mortgage', 'carLoan', 'studentLoans', 'cards', 'otherDebts'] as const;
+	type K = (typeof A)[number] | (typeof D)[number];
+	const colors = ['var(--chart-a)', 'var(--chart-b)', 'var(--chart-c)', 'var(--brand)', 'var(--ink-soft)', 'var(--rule)'];
+
+	initCalculator<K, NetWorthStrings>({
+		formId: 'nw-form',
+		numeric: [...A, ...D],
+		update(v, { fmt, strings: s, out }) {
+			const r = netWorth({ assets: A.map((f) => v[f]), debts: D.map((f) => v[f]) });
+			out('nw').textContent = fmt.money(r.netWorth);
+			out('assets').textContent = fmt.money(r.assets);
+			out('debts').textContent = fmt.money(r.debts);
+			out('ratio').textContent = Number.isFinite(r.debtRatio) ? fmt.pct(r.debtRatio, 0) : '–';
+			const liquid = v.cash + v.investments;
+			out('summary').textContent = (r.netWorth >= 0 ? s.summary : s.summaryNegative)
+				.replace('{nw}', fmt.money(r.netWorth))
+				.replace('{assets}', fmt.money(r.assets))
+				.replace('{debts}', fmt.money(r.debts))
+				.replace('{liquid}', fmt.money(liquid));
+			splitBar(
+				out('split'),
+				A.map((f, i) => ({ label: s[f], value: v[f], color: colors[i]! })),
+				fmt.money,
+			);
+		},
+	});
+</script>

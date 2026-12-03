@@ -1,0 +1,74 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const c = calcStrings(lang);
+const D = {
+	en: { income: 6500, housing: 1500, car: 300, student: 150, cards: 50, other: 0, limit: 36 },
+	de: { income: 4500, housing: 1200, car: 250, student: 0, cards: 0, other: 100, limit: 40 },
+	es: { income: 3500, housing: 850, car: 150, student: 0, cards: 0, other: 0, limit: 35 },
+	fr: { income: 4000, housing: 1000, car: 200, student: 0, cards: 0, other: 0, limit: 35 },
+	pt: { income: 12000, housing: 2400, car: 500, student: 0, cards: 0, other: 0, limit: 30 },
+}[lang];
+---
+
+<CalcForm id="dti-form" lang={lang} strings={s}>
+	<div class="field-grid">
+		<NumberField id="dti-income" name="income" label={s.income} hint={s.incomeHint} value={D.income} min={1} max={100000000} prefix="currency" />
+		<NumberField id="dti-housing" name="housing" label={s.housing} hint={s.housingHint} value={D.housing} min={0} max={100000000} prefix="currency" />
+		<NumberField id="dti-car" name="car" label={s.car} value={D.car} min={0} max={100000000} prefix="currency" />
+		<NumberField id="dti-student" name="student" label={s.student} value={D.student} min={0} max={100000000} prefix="currency" />
+		<NumberField id="dti-cards" name="cards" label={s.cards} hint={s.cardsHint} value={D.cards} min={0} max={100000000} prefix="currency" />
+		<NumberField id="dti-other" name="other" label={s.other} hint={s.otherHint} value={D.other} min={0} max={100000000} prefix="currency" />
+		<CurrencyField id="dti-currency" lang={lang} />
+	</div>
+	<details class="calc-advanced">
+		<summary>{c.more}</summary>
+		<div class="field-grid">
+			<NumberField id="dti-limit" name="limit" label={s.limit} hint={s.limitHint} value={D.limit} min={1} max={100} suffix="%" />
+		</div>
+	</details>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.dti} out="dti" />
+			<Stat label={s.housingRatio} out="front" />
+			<Stat label={s.total} out="total" />
+			<Stat label={s.room} out="room" />
+		</div>
+		<p class="calc-callout" data-out="verdict"></p>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator } from '../../lib/calc-ui';
+	import { dti } from './calc';
+	import type { DtiStrings } from './i18n';
+
+	type K = 'income' | 'housing' | 'car' | 'student' | 'cards' | 'other' | 'limit';
+	initCalculator<K, DtiStrings>({
+		formId: 'dti-form',
+		numeric: ['income', 'housing', 'car', 'student', 'cards', 'other', 'limit'],
+		update(v, { fmt, strings: s, out }) {
+			const r = dti({ income: v.income, housing: v.housing, other: v.car + v.student + v.cards + v.other, limit: v.limit });
+			out('dti').textContent = fmt.pct(r.dti, 1);
+			out('front').textContent = fmt.pct(r.housingRatio, 1);
+			out('total').textContent = fmt.money(r.total);
+			out('room').textContent = fmt.money(Math.max(0, r.room));
+			const msg = { good: s.good, ok: s.ok, high: s.high, over: s.over }[r.band];
+			const el = out('verdict');
+			el.textContent = msg.replace('{limit}', fmt.pct(v.limit, 0)).replace('{room}', fmt.money(Math.abs(r.room)));
+			el.classList.toggle('warn', r.band === 'high' || r.band === 'over');
+		},
+	});
+</script>

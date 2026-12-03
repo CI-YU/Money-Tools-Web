@@ -49,6 +49,30 @@ const meta: LocaleMeta = {
 			name: 'Quanto tempo o dinheiro dura',
 			description: 'Veja quanto tempo seu patrimônio dura com retiradas mensais corrigidas pela inflação e quanto dá para retirar por mês durante 20 ou 30 anos.',
 		},
+		'budget': {
+			slug: 'calculadora-orcamento-50-30-20',
+			title: 'Calculadora de orçamento 50/30/20',
+			name: 'Orçamento 50/30/20',
+			description: 'Divida sua renda líquida entre necessidades, desejos e poupança com a regra 50/30/20 ou seus próprios percentuais, e veja quanto a poupança rende.',
+		},
+		'net-worth': {
+			slug: 'calculadora-patrimonio-liquido',
+			title: 'Calculadora de patrimônio líquido',
+			name: 'Patrimônio líquido',
+			description: 'Some o que você tem e o que você deve para ver seu patrimônio líquido, a relação dívidas/bens e do que seu patrimônio é feito.',
+		},
+		'debt-to-income': {
+			slug: 'calculadora-comprometimento-de-renda',
+			title: 'Calculadora de comprometimento de renda',
+			name: 'Comprometimento de renda',
+			description: 'Calcule quanto da sua renda vai para parcelas, a folga até o limite do banco e quanto de parcela ainda cabe no orçamento.',
+		},
+		'pay-raise': {
+			slug: 'calculadora-aumento-salarial',
+			title: 'Calculadora de aumento salarial: quanto vale de verdade?',
+			name: 'Aumento salarial',
+			description: 'Veja seu novo salário, quanto ganha a mais por mês e por hora e se o aumento supera a inflação, com seu salário daqui a cinco anos em dinheiro de hoje.',
+		},
 		'fire': {
 			slug: 'calculadora-independencia-financeira-fire',
 			title: 'Calculadora FIRE: quando posso me aposentar cedo?',

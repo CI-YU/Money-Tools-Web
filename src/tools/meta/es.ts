@@ -50,6 +50,30 @@ const meta: LocaleMeta = {
 			name: 'Cuánto duran tus ahorros',
 			description: 'Descubre cuánto duran tus ahorros con retiradas mensuales que suben con la inflación y cuánto puedes retirar cada mes durante 20 o 30 años.',
 		},
+		'budget': {
+			slug: 'calculadora-regla-50-30-20',
+			title: 'Calculadora de presupuesto 50/30/20',
+			name: 'Presupuesto 50/30/20',
+			description: 'Reparte tu sueldo neto entre necesidades, caprichos y ahorro con la regla 50/30/20 o con tus propios porcentajes, y mira cuánto suma tu ahorro.',
+		},
+		'net-worth': {
+			slug: 'calculadora-patrimonio-neto',
+			title: 'Calculadora de patrimonio neto',
+			name: 'Patrimonio neto',
+			description: 'Suma lo que tienes y lo que debes para ver tu patrimonio neto, tu ratio de endeudamiento y de qué se compone tu patrimonio.',
+		},
+		'debt-to-income': {
+			slug: 'calculadora-tasa-de-endeudamiento',
+			title: 'Calculadora de tasa de endeudamiento',
+			name: 'Tasa de endeudamiento',
+			description: 'Calcula qué parte de tus ingresos se va en cuotas, cuánto te falta para el límite del banco y cuánta cuota más podrías asumir.',
+		},
+		'pay-raise': {
+			slug: 'calculadora-subida-de-sueldo',
+			title: 'Calculadora de subida de sueldo: ¿cuánto ganas de verdad?',
+			name: 'Subida de sueldo',
+			description: 'Mira tu sueldo nuevo, cuánto ganas de más al mes y por hora, y si la subida supera a la inflación, con tu sueldo dentro de cinco años en dinero de hoy.',
+		},
 		'fire': {
 			slug: 'calculadora-fire-jubilacion-anticipada',
 			title: 'Calculadora FIRE: ¿cuándo puedo jubilarme antes?',

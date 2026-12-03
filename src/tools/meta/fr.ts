@@ -50,6 +50,30 @@ const meta: LocaleMeta = {
 			name: 'Durée de l’épargne',
 			description: 'Voyez combien de temps dure votre épargne avec des retraits mensuels indexés sur l’inflation, et combien retirer chaque mois sur 20 ou 30 ans.',
 		},
+		'budget': {
+			slug: 'calculateur-budget-50-30-20',
+			title: 'Calculateur de budget 50/30/20',
+			name: 'Budget 50/30/20',
+			description: 'Répartissez votre revenu net entre besoins, envies et épargne avec la règle 50/30/20 ou vos propres pourcentages, et voyez ce que représente votre épargne.',
+		},
+		'net-worth': {
+			slug: 'calculateur-patrimoine-net',
+			title: 'Calculateur de patrimoine net',
+			name: 'Patrimoine net',
+			description: 'Additionnez ce que vous possédez et ce que vous devez pour connaître votre patrimoine net, votre ratio dettes/actifs et sa composition.',
+		},
+		'debt-to-income': {
+			slug: 'calculateur-taux-endettement',
+			title: 'Calculateur de taux d’endettement',
+			name: 'Taux d’endettement',
+			description: 'Calculez votre taux d’endettement et la part du logement, voyez votre marge sous le plafond de 35 % et la mensualité que vous pouvez encore ajouter.',
+		},
+		'pay-raise': {
+			slug: 'calculateur-augmentation-de-salaire',
+			title: 'Calculateur d’augmentation de salaire : que vaut-elle vraiment ?',
+			name: 'Augmentation de salaire',
+			description: 'Voyez votre nouveau salaire, le gain par mois et par heure, et si l’augmentation bat l’inflation, avec votre salaire dans cinq ans en euros d’aujourd’hui.',
+		},
 		'fire': {
 			slug: 'calculateur-fire-retraite-anticipee',
 			title: 'Calculateur FIRE : quand pourrai-je prendre une retraite anticipée ?',

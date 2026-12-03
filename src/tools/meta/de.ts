@@ -50,6 +50,30 @@ const meta: LocaleMeta = {
 			name: 'Wie lange reicht mein Geld',
 			description: 'Sieh, wie lange dein Vermögen bei monatlichen Entnahmen reicht, die mit der Inflation steigen, und wie viel du 20 oder 30 Jahre lang entnehmen kannst.',
 		},
+		'budget': {
+			slug: '50-30-20-regel-rechner',
+			title: '50-30-20-Regel: Budgetrechner',
+			name: '50-30-20-Budget',
+			description: 'Teile dein Nettoeinkommen nach der 50-30-20-Regel oder eigenen Anteilen in Fixkosten, Wünsche und Sparen auf und sieh, was aus dem Sparanteil wird.',
+		},
+		'net-worth': {
+			slug: 'vermoegensrechner',
+			title: 'Vermögensrechner: Nettovermögen berechnen',
+			name: 'Nettovermögen',
+			description: 'Rechne zusammen, was du besitzt und was du schuldest, und sieh dein Nettovermögen, deine Schuldenquote und woraus dein Vermögen besteht.',
+		},
+		'debt-to-income': {
+			slug: 'schuldenquote-rechner',
+			title: 'Schuldenquote berechnen: Wie viel Kredit ist tragbar?',
+			name: 'Schuldenquote',
+			description: 'Berechne, welcher Anteil deines Einkommens in Kreditraten fließt, wie weit du von der Grenze der Bank entfernt bist und wie viel Rate noch passt.',
+		},
+		'pay-raise': {
+			slug: 'gehaltserhoehung-rechner',
+			title: 'Gehaltserhöhung berechnen: Was bleibt nach Inflation?',
+			name: 'Gehaltserhöhung',
+			description: 'Sieh dein neues Gehalt, das Plus pro Monat und Stunde und ob die Erhöhung die Inflation schlägt – plus dein Gehalt in fünf Jahren in heutigem Geld.',
+		},
 		'fire': {
 			slug: 'fire-rechner',
 			title: 'FIRE-Rechner: Wann kann ich früher in Rente gehen?',

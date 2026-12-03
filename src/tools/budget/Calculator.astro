@@ -1,0 +1,93 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const c = calcStrings(lang);
+const income = { en: 4000, de: 3000, es: 2200, fr: 2500, pt: 6000 }[lang];
+---
+
+<CalcForm id="bg-form" lang={lang} strings={s}>
+	<div class="field-grid">
+		<NumberField id="bg-income" name="income" label={s.income} hint={s.incomeHint} value={income} min={0} max={10000000} prefix="currency" />
+		<CurrencyField id="bg-currency" lang={lang} />
+	</div>
+	<details class="calc-advanced">
+		<summary>{c.more}</summary>
+		<div class="field-grid">
+			<NumberField id="bg-needs" name="needs" label={s.needsPct} hint={s.needsHint} value={50} min={0} max={100} suffix="%" />
+			<NumberField id="bg-wants" name="wants" label={s.wantsPct} hint={s.wantsHint} value={30} min={0} max={100} suffix="%" />
+		</div>
+	</details>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.savings} out="savings" />
+			<Stat label={s.needs} out="needs" />
+			<Stat label={s.wants} out="wants" />
+			<Stat label={s.yearly} out="yearly" />
+		</div>
+		<p class="muted small calc-note" data-out="summary"></p>
+
+		<h2 class="calc-h">{s.splitTitle}</h2>
+		<div data-out="split"></div>
+
+		<h2 class="calc-h">{s.growthTitle}</h2>
+		<div class="table-scroll">
+			<table class="data">
+				<thead><tr><th scope="col">{s.after}</th><th scope="col">{s.saved}</th><th scope="col">{s.invested}</th></tr></thead>
+				<tbody data-out="growth"></tbody>
+			</table>
+		</div>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { splitBar } from '../../lib/charts';
+	import { formatDuration } from '../../i18n/calc';
+	import { budget } from './calc';
+	import type { BudgetStrings } from './i18n';
+
+	initCalculator<'income' | 'needs' | 'wants', BudgetStrings>({
+		formId: 'bg-form',
+		numeric: ['income', 'needs', 'wants'],
+		update(v, { fmt, strings: s, out }) {
+			const r = budget(v);
+			const over = r.savingsPct < 0;
+			out('savings').textContent = fmt.money(Math.max(0, r.savings));
+			out('needs').textContent = fmt.money(r.needs);
+			out('wants').textContent = fmt.money(r.wants);
+			out('yearly').textContent = fmt.money(Math.max(0, r.savings) * 12);
+			out('summary').textContent = over
+				? s.over
+				: s.summary
+						.replace('{needs}', fmt.money(r.needs))
+						.replace('{wants}', fmt.money(r.wants))
+						.replace('{savings}', fmt.money(r.savings))
+						.replace('{pct}', fmt.pct(r.savingsPct, 0));
+			splitBar(
+				out('split'),
+				[
+					{ label: s.needs, value: r.needs, color: 'var(--chart-a)' },
+					{ label: s.wants, value: r.wants, color: 'var(--chart-c)' },
+					{ label: s.savings, value: Math.max(0, r.savings), color: 'var(--chart-b)' },
+				],
+				fmt.money,
+			);
+			renderRows(
+				out('growth'),
+				[1, 5, 10, 20].map((y) => [formatDuration(y * 12), fmt.money(over ? 0 : r.grown(y, 0)), fmt.money(over ? 0 : r.grown(y, 5))]),
+			);
+		},
+	});
+</script>

@@ -54,6 +54,30 @@ const meta: LocaleMeta = {
 			name: 'How long savings last',
 			description: 'See how long your savings last with monthly withdrawals that rise with inflation, and how much you can take each month for 20 or 30 years.',
 		},
+		'budget': {
+			slug: 'budget-calculator',
+			title: '50/30/20 Budget Calculator',
+			name: '50/30/20 budget',
+			description: 'Split your take-home pay into needs, wants and savings with the 50/30/20 rule, or your own percentages, and see what the savings part adds up to.',
+		},
+		'net-worth': {
+			slug: 'net-worth-calculator',
+			title: 'Net Worth Calculator',
+			name: 'Net worth',
+			description: 'Add up what you own and what you owe to see your net worth, your debt-to-asset ratio and what your wealth is made of. Nothing is uploaded.',
+		},
+		'debt-to-income': {
+			slug: 'debt-to-income-ratio-calculator',
+			title: 'Debt-to-Income Ratio Calculator (DTI)',
+			name: 'Debt-to-income ratio',
+			description: 'Work out your debt-to-income ratio and housing ratio, see how far you are from a lender’s limit and how much monthly debt still fits.',
+		},
+		'pay-raise': {
+			slug: 'pay-raise-calculator',
+			title: 'Pay Raise Calculator: What Is My Raise Worth?',
+			name: 'Pay raise',
+			description: 'See your new salary, the extra per month and hour, and whether your raise beats inflation — plus your pay in five years in today’s money.',
+		},
 		'fire': {
 			slug: 'fire-calculator',
 			title: 'FIRE Calculator: When Can I Retire Early?',

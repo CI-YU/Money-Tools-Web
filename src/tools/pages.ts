@@ -6,6 +6,10 @@ import MortgageAffordability from './mortgage-affordability/Page.astro';
 import InvestmentReturn from './investment-return/Page.astro';
 import Refinance from './refinance/Page.astro';
 import Withdrawal from './withdrawal/Page.astro';
+import Budget from './budget/Page.astro';
+import NetWorth from './net-worth/Page.astro';
+import DebtToIncome from './debt-to-income/Page.astro';
+import PayRaise from './pay-raise/Page.astro';
 import Fire from './fire/Page.astro';
 import DebtPayoff from './debt-payoff/Page.astro';
 import FreelanceHourlyRate from './freelance-hourly-rate/Page.astro';
@@ -31,6 +35,10 @@ export const TOOL_PAGES: Record<string, any> = {
 	'investment-return': InvestmentReturn,
 	refinance: Refinance,
 	withdrawal: Withdrawal,
+	budget: Budget,
+	'net-worth': NetWorth,
+	'debt-to-income': DebtToIncome,
+	'pay-raise': PayRaise,
 	fire: Fire,
 	'debt-payoff': DebtPayoff,
 	'freelance-hourly-rate': FreelanceHourlyRate,

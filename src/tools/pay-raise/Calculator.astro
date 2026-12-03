@@ -1,0 +1,83 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const c = calcStrings(lang);
+const D = {
+	en: { salary: 60000, inflation: 3, hours: 40 },
+	de: { salary: 50000, inflation: 2.5, hours: 40 },
+	es: { salary: 30000, inflation: 2.5, hours: 40 },
+	fr: { salary: 40000, inflation: 2, hours: 35 },
+	pt: { salary: 80000, inflation: 4.5, hours: 44 },
+}[lang];
+---
+
+<CalcForm id="pr-form" lang={lang} strings={s}>
+	<div class="field-grid">
+		<NumberField id="pr-salary" name="salary" label={s.salary} hint={s.salaryHint} value={D.salary} min={1} max={100000000} prefix="currency" />
+		<NumberField id="pr-raise" name="raise" label={s.raisePct} value={4} min={-50} max={500} suffix="%" />
+		<NumberField id="pr-inflation" name="inflation" label={s.inflation} hint={s.inflationHint} value={D.inflation} min={-10} max={100} suffix="%" />
+		<CurrencyField id="pr-currency" lang={lang} />
+	</div>
+	<details class="calc-advanced">
+		<summary>{c.more}</summary>
+		<div class="field-grid">
+			<NumberField id="pr-hours" name="hours" label={s.hours} value={D.hours} min={1} max={100} suffix="h" />
+		</div>
+	</details>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.newSalary} out="new" />
+			<Stat label={s.monthlyIncrease} out="monthly" />
+			<Stat label={s.realRaise} out="real" />
+			<Stat label={s.newHourly} out="hourly" />
+		</div>
+		<p class="calc-callout" data-out="verdict"></p>
+
+		<h2 class="calc-h">{s.yearsTitle}</h2>
+		<div class="table-scroll">
+			<table class="data">
+				<thead><tr><th scope="col">{c.year}</th><th scope="col">{s.pay}</th><th scope="col">{s.todayMoney}</th></tr></thead>
+				<tbody data-out="rows"></tbody>
+			</table>
+		</div>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { payRaise } from './calc';
+	import type { RaiseStrings } from './i18n';
+
+	initCalculator<'salary' | 'raise' | 'inflation' | 'hours', RaiseStrings>({
+		formId: 'pr-form',
+		numeric: ['salary', 'raise', 'inflation', 'hours'],
+		update(v, { fmt, strings: s, out }) {
+			const r = payRaise(v);
+			out('new').textContent = fmt.money(r.newSalary);
+			out('monthly').textContent = fmt.money(r.monthlyIncrease);
+			out('real').textContent = fmt.pct(r.realRaise, 2);
+			out('hourly').textContent = fmt.money2(r.newHourly);
+			const el = out('verdict');
+			const cut = r.realRaise < 0;
+			el.textContent = (cut ? s.cut : s.gain)
+				.replace('{raise}', fmt.pct(v.raise, 2))
+				.replace('{inflation}', fmt.pct(v.inflation, 2))
+				.replace('{real}', fmt.pct(Math.abs(r.realRaise), 2))
+				.replace('{needed}', fmt.money(r.breakEven));
+			el.classList.toggle('warn', cut);
+			renderRows(out('rows'), r.years.map((y) => [y.year, fmt.money(y.pay), fmt.money(y.real)]));
+		},
+	});
+</script>
