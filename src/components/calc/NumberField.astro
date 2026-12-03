@@ -1,4 +1,6 @@
 ---
+import { DEFAULT_CURRENCY, makeFormatter } from '../../lib/currency';
+
 interface Props {
 	id: string;
 	name: string;
@@ -15,6 +17,9 @@ interface Props {
 }
 const { id, name, label, value, min, max, step = 'any', prefix, suffix, hint, integer = false } = Astro.props;
 const hintId = hint ? `${id}-hint` : undefined;
+// Pre-fill the separator echo for the default value so it doesn't pop in (layout shift) once the script runs.
+const lang = (Astro.params.lang ?? 'en') as string;
+const echo = prefix === 'currency' && Math.abs(value) >= 1000 ? makeFormatter(DEFAULT_CURRENCY[lang] ?? 'USD').money(value) : '';
 ---
 
 <div class="field">
@@ -34,6 +39,6 @@ const hintId = hint ? `${id}-hint` : undefined;
 		/>
 		{suffix && <span class="affix" aria-hidden="true">{suffix}</span>}
 	</div>
-	{prefix === 'currency' && <span class="num-echo" data-num-echo aria-hidden="true"></span>}
+	{prefix === 'currency' && <span class="num-echo" data-num-echo aria-hidden="true">{echo}</span>}
 	{hint && <span class="hint" id={hintId}>{hint}</span>}
 </div>

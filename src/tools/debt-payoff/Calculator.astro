@@ -1,4 +1,5 @@
 ---
+import DebtRow from './DebtRow.astro';
 import CalcForm from '../../components/calc/CalcForm.astro';
 import NumberField from '../../components/calc/NumberField.astro';
 import SelectField from '../../components/calc/SelectField.astro';
@@ -21,15 +22,9 @@ const s = strings(lang);
 		<div class="debt-head" aria-hidden="true">
 			<span>{s.name}</span><span>{s.balance}</span><span>{s.apr}</span><span>{s.minPayment}</span><span></span>
 		</div>
-		<div data-debt-list></div>
+		<div data-debt-list>{defaultDebts(s.defaultNames).map((d) => <DebtRow s={s} d={d} />)}</div>
 		<template data-debt-template>
-			<div class="debt-row">
-				<label class="debt-cell"><span class="cell-label">{s.name}</span><input data-k="name" type="text" maxlength="40" /></label>
-				<label class="debt-cell"><span class="cell-label">{s.balance}</span><span class="input-wrap"><span class="affix" data-currency-symbol>$</span><input data-k="balance" type="number" inputmode="decimal" min="0" max="100000000" step="any" /></span></label>
-				<label class="debt-cell"><span class="cell-label">{s.apr}</span><span class="input-wrap"><input data-k="apr" type="number" inputmode="decimal" min="0" max="100" step="any" /><span class="affix">%</span></span></label>
-				<label class="debt-cell"><span class="cell-label">{s.minPayment}</span><span class="input-wrap"><span class="affix" data-currency-symbol>$</span><input data-k="min" type="number" inputmode="decimal" min="0" max="10000000" step="any" /></span></label>
-				<button type="button" class="btn remove" data-remove aria-label={s.remove}><Icon name="close" /><span class="remove-text">{s.remove}</span></button>
-			</div>
+			<DebtRow s={s} />
 		</template>
 		<button type="button" class="btn" data-add><Icon name="plus" />{s.add}</button>
 	</fieldset>

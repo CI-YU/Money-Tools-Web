@@ -1,0 +1,19 @@
+---
+/** One debt row. Rendered on the server for the defaults (no layout shift) and as the client template. */
+import Icon from '../../components/Icon.astro';
+import type { DebtStrings } from './i18n';
+
+interface Props {
+	s: DebtStrings;
+	d?: { name: string; balance: number; apr: number; minPayment: number };
+}
+const { s, d } = Astro.props;
+---
+
+<div class="debt-row">
+	<label class="debt-cell"><span class="cell-label">{s.name}</span><input data-k="name" type="text" value={d?.name} maxlength="40" /></label>
+	<label class="debt-cell"><span class="cell-label">{s.balance}</span><span class="input-wrap"><span class="affix" data-currency-symbol>$</span><input data-k="balance" type="number" value={d?.balance} inputmode="decimal" min="0" max="100000000" step="any" /></span></label>
+	<label class="debt-cell"><span class="cell-label">{s.apr}</span><span class="input-wrap"><input data-k="apr" type="number" value={d?.apr} inputmode="decimal" min="0" max="100" step="any" /><span class="affix">%</span></span></label>
+	<label class="debt-cell"><span class="cell-label">{s.minPayment}</span><span class="input-wrap"><span class="affix" data-currency-symbol>$</span><input data-k="min" type="number" value={d?.minPayment} inputmode="decimal" min="0" max="10000000" step="any" /></span></label>
+	<button type="button" class="btn remove" data-remove aria-label={s.remove}><Icon name="close" /><span class="remove-text">{s.remove}</span></button>
+</div>
