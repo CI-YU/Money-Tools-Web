@@ -26,6 +26,12 @@ const meta: LocaleMeta = {
 			name: 'Alquilar o comprar',
 			description: '¿Te conviene alquilar o comprar una vivienda? Compara tu patrimonio a lo largo del tiempo con hipoteca, impuestos, mantenimiento, gastos de compraventa y rentabilidad de la inversión.',
 		},
+		'mortgage-affordability': {
+			slug: 'calculadora-cuanta-hipoteca-puedo-pagar',
+			title: 'Calculadora: ¿cuánta hipoteca puedo pagar?',
+			name: 'Cuánta vivienda puedo pagar',
+			description: 'Calcula qué precio de vivienda puedes permitirte según tus ingresos, tus deudas, tus ahorros y el tipo de interés. Gratis y privada.',
+		},
 		'fire': {
 			slug: 'calculadora-fire-jubilacion-anticipada',
 			title: 'Calculadora FIRE: ¿cuándo puedo jubilarme antes?',

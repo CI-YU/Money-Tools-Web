@@ -26,6 +26,12 @@ const meta: LocaleMeta = {
 			name: 'Louer ou acheter',
 			description: 'Vaut-il mieux louer ou acheter son logement ? Comparez l’évolution de votre patrimoine avec le crédit, les impôts, l’entretien, les frais d’achat et de revente, et le rendement de vos placements.',
 		},
+		'mortgage-affordability': {
+			slug: 'simulateur-capacite-emprunt-immobilier',
+			title: 'Simulateur de capacité d’emprunt immobilier',
+			name: 'Capacité d’emprunt',
+			description: 'Estimez le prix du bien que vous pouvez financer selon vos revenus, vos crédits, votre apport et le taux, avec la règle des 35 %. Gratuit et confidentiel.',
+		},
 		'fire': {
 			slug: 'calculateur-fire-retraite-anticipee',
 			title: 'Calculateur FIRE : quand pourrai-je prendre une retraite anticipée ?',

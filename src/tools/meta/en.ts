@@ -30,6 +30,12 @@ const meta: LocaleMeta = {
 			name: 'Rent vs buy',
 			description: 'Should you rent or buy a home? Compare net worth over time with mortgage, taxes, maintenance, buying and selling costs, and investment returns.',
 		},
+		'mortgage-affordability': {
+			slug: 'mortgage-affordability-calculator',
+			title: 'Mortgage Affordability Calculator: How Much House Can I Afford?',
+			name: 'Home affordability',
+			description: 'See how much house you can afford from your income, debts, down payment and mortgage rate, using the 28/36 rule or your own limits. Free and private.',
+		},
 		'fire': {
 			slug: 'fire-calculator',
 			title: 'FIRE Calculator: When Can I Retire Early?',

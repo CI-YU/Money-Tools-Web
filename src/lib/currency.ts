@@ -28,8 +28,12 @@ export interface Fmt {
 	num: (n: number, digits?: number) => string;
 }
 
-export function makeFormatter(code: string): Fmt {
-	const locale = CURRENCIES.find((c) => c.code === code)?.locale ?? 'en-US';
+/** On non-English pages numbers follow the reader's language (10 000 € in French, 10.000 € in German). */
+const PAGE_LOCALE: Record<string, string> = { de: 'de-DE', es: 'es-ES', fr: 'fr-FR', pt: 'pt-BR' };
+
+export function makeFormatter(code: string, lang?: string): Fmt {
+	const page = lang ? PAGE_LOCALE[lang] : undefined;
+	const locale = page ? (lang === 'pt' && code === 'EUR' ? 'pt-PT' : page) : (CURRENCIES.find((c) => c.code === code)?.locale ?? 'en-US');
 	const money = new Intl.NumberFormat(locale, { style: 'currency', currency: code, maximumFractionDigits: 0 });
 	const money2 = new Intl.NumberFormat(locale, { style: 'currency', currency: code, minimumFractionDigits: 2, maximumFractionDigits: 2 });
 	const compact = new Intl.NumberFormat(locale, { style: 'currency', currency: code, notation: 'compact', maximumFractionDigits: 1 });
@@ -41,7 +45,7 @@ export function makeFormatter(code: string): Fmt {
 		money: (n) => money.format(n),
 		money2: (n) => money2.format(n),
 		compact: (n) => compact.format(n),
-		pct: (n, digits = 1) => `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(n)}%`,
+		pct: (n, digits = 1) => new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: digits }).format(n / 100),
 		num: (n, digits = 1) => new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(n),
 	};
 }

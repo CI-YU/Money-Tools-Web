@@ -87,7 +87,7 @@ export function initCalculator<K extends string, S = Record<string, string>>(opt
 	}
 
 	function ctx(): Ctx<S> {
-		return { form, fmt: makeFormatter(select('currency') || 'USD'), strings: cfg.strings, common: cfg.common, out, field, select };
+		return { form, fmt: makeFormatter(select('currency') || 'USD', document.documentElement.lang), strings: cfg.strings, common: cfg.common, out, field, select };
 	}
 
 	const results = form.querySelector<HTMLElement>('.results');

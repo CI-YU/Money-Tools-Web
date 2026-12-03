@@ -19,7 +19,7 @@ const { id, name, label, value, min, max, step = 'any', prefix, suffix, hint, in
 const hintId = hint ? `${id}-hint` : undefined;
 // Pre-fill the separator echo for the default value so it doesn't pop in (layout shift) once the script runs.
 const lang = (Astro.params.lang ?? 'en') as string;
-const echo = prefix === 'currency' && Math.abs(value) >= 1000 ? makeFormatter(DEFAULT_CURRENCY[lang] ?? 'USD').money(value) : '';
+const echo = prefix === 'currency' && Math.abs(value) >= 1000 ? makeFormatter(DEFAULT_CURRENCY[lang] ?? 'USD', lang).money(value) : '';
 ---
 
 <div class="field">

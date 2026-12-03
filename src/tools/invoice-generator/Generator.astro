@@ -446,7 +446,7 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 
 	function render() {
 		const d = read();
-		const fmt = makeFormatter(d.fields.currency || 'USD');
+		const fmt = makeFormatter(d.fields.currency || 'USD', document.documentElement.lang);
 		const t = totals(d.items, Number(d.fields.discount), Number(d.fields.taxRate));
 		for (const k of ['fromName', 'fromDetails', 'toName', 'toDetails', 'number', 'notes']) p(k).textContent = d.fields[k] ?? '';
 		p('issued').textContent = fmtDate(d.fields.issued ?? '');

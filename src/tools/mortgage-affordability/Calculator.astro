@@ -1,0 +1,114 @@
+---
+import CalcForm from '../../components/calc/CalcForm.astro';
+import NumberField from '../../components/calc/NumberField.astro';
+import CurrencyField from '../../components/calc/CurrencyField.astro';
+import Stat from '../../components/calc/Stat.astro';
+import type { Locale } from '../../i18n/locales';
+import { calcStrings } from '../../i18n/calc';
+import { strings } from './i18n';
+
+interface Props {
+	lang: Locale;
+}
+const { lang } = Astro.props;
+const s = strings(lang);
+const c = calcStrings(lang);
+
+/** Example starting values that look plausible in each market. */
+const D = {
+	en: { income: 90000, debts: 400, down: 60000, rate: 6.5, years: 30, costs: 1.5, housing: 28, debt: 36 },
+	de: { income: 70000, debts: 200, down: 60000, rate: 3.5, years: 25, costs: 0.4, housing: 35, debt: 40 },
+	es: { income: 50000, debts: 200, down: 50000, rate: 3, years: 25, costs: 0.4, housing: 35, debt: 35 },
+	fr: { income: 55000, debts: 200, down: 40000, rate: 3.3, years: 25, costs: 0.5, housing: 35, debt: 35 },
+	pt: { income: 180000, debts: 800, down: 100000, rate: 11, years: 30, costs: 0.5, housing: 30, debt: 30 },
+}[lang];
+---
+
+<CalcForm id="ma-form" lang={lang} strings={s}>
+	<div class="field-grid">
+		<NumberField id="ma-income" name="income" label={s.income} hint={s.incomeHint} value={D.income} min={0} max={100000000} prefix="currency" />
+		<NumberField id="ma-debts" name="debts" label={s.debts} hint={s.debtsHint} value={D.debts} min={0} max={10000000} prefix="currency" />
+		<NumberField id="ma-down" name="down" label={s.down} value={D.down} min={0} max={100000000} prefix="currency" />
+		<NumberField id="ma-rate" name="rate" label={s.rate} value={D.rate} min={0} max={50} suffix="%" />
+		<NumberField id="ma-years" name="years" label={s.years} value={D.years} min={1} max={50} integer suffix={c.years} />
+		<CurrencyField id="ma-currency" lang={lang} />
+	</div>
+	<details class="calc-advanced">
+		<summary>{c.more}</summary>
+		<div class="field-grid">
+			<NumberField id="ma-costs" name="costs" label={s.costs} hint={s.costsHint} value={D.costs} min={0} max={10} suffix="%" />
+			<NumberField id="ma-housing" name="housing" label={s.housingLimit} hint={s.housingLimitHint} value={D.housing} min={1} max={100} suffix="%" />
+			<NumberField id="ma-debt" name="debtLimit" label={s.debtLimit} hint={s.debtLimitHint} value={D.debt} min={1} max={100} suffix="%" />
+		</div>
+	</details>
+
+	<Fragment slot="results">
+		<div class="stat-row">
+			<Stat primary label={s.price} out="price" />
+			<Stat label={s.loan} out="loan" />
+			<Stat label={s.payment} out="payment" />
+			<Stat label={s.dti} out="dti" />
+		</div>
+		<p class="muted small calc-note" data-out="summary"></p>
+
+		<h2 class="calc-h">{s.breakdownTitle}</h2>
+		<div class="table-scroll">
+			<table class="data">
+				<tbody>
+					<tr><th scope="row">{s.loanPayment}</th><td data-out="pi"></td></tr>
+					<tr><th scope="row">{s.monthlyCosts}</th><td data-out="tax"></td></tr>
+					<tr><th scope="row">{s.debts}</th><td data-out="other"></td></tr>
+					<tr><th scope="row">{s.left}</th><td data-out="left"></td></tr>
+				</tbody>
+			</table>
+		</div>
+
+		<h2 class="calc-h">{s.ratesTitle}</h2>
+		<div class="table-scroll">
+			<table class="data">
+				<thead><tr><th scope="col">{s.rate}</th><th scope="col">{s.price}</th><th scope="col">{s.payment}</th></tr></thead>
+				<tbody data-out="rates"></tbody>
+			</table>
+		</div>
+	</Fragment>
+</CalcForm>
+
+<script>
+	import { initCalculator, renderRows } from '../../lib/calc-ui';
+	import { affordable } from './calc';
+	import type { AffordStrings } from './i18n';
+
+	type K = 'income' | 'debts' | 'down' | 'rate' | 'years' | 'costs' | 'housing' | 'debtLimit';
+	initCalculator<K, AffordStrings>({
+		formId: 'ma-form',
+		numeric: ['income', 'debts', 'down', 'rate', 'years', 'costs', 'housing', 'debtLimit'],
+		update(v, { fmt, strings: s, out }) {
+			const input = { income: v.income, debts: v.debts, down: v.down, rate: v.rate, years: Math.round(v.years), costs: v.costs, housingLimit: v.housing, debtLimit: v.debtLimit };
+			const r = affordable(input);
+			out('price').textContent = fmt.money(r.price);
+			out('loan').textContent = fmt.money(r.loan);
+			out('payment').textContent = fmt.money(r.housing);
+			out('dti').textContent = fmt.pct(r.dti);
+			out('summary').textContent =
+				r.loan === 0 && v.income > 0
+					? s.overLimit
+					: (r.limitedBy === 'debt' ? s.summaryDebt : s.summaryHousing)
+							.replace('{price}', fmt.money(r.price))
+							.replace('{payment}', fmt.money(r.housing))
+							.replace('{limit}', fmt.pct(r.limitedBy === 'debt' ? v.debtLimit : v.housing, 0));
+			const monthly = v.income / 12;
+			out('pi').textContent = fmt.money(r.loanPayment);
+			out('tax').textContent = fmt.money(r.monthlyCosts);
+			out('other').textContent = fmt.money(v.debts);
+			out('left').textContent = fmt.money(monthly - r.housing - v.debts);
+			const rates = [-1, -0.5, 0, 0.5, 1].map((d) => Math.max(0, Math.round((v.rate + d) * 100) / 100));
+			renderRows(
+				out('rates'),
+				[...new Set(rates)].map((rt) => {
+					const x = affordable({ ...input, rate: rt });
+					return [`${fmt.pct(rt, 2)}${rt === v.rate ? ' ←' : ''}`, fmt.money(x.price), fmt.money(x.housing)];
+				}),
+			);
+		},
+	});
+</script>

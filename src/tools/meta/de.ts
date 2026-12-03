@@ -26,6 +26,12 @@ const meta: LocaleMeta = {
 			name: 'Mieten oder kaufen',
 			description: 'Solltest du mieten oder kaufen? Vergleiche dein Vermögen über die Zeit mit Kredit, Grundsteuer, Instandhaltung, Kauf- und Verkaufskosten und Anlagerenditen.',
 		},
+		'mortgage-affordability': {
+			slug: 'wie-viel-haus-kann-ich-mir-leisten',
+			title: 'Wie viel Haus kann ich mir leisten? Rechner',
+			name: 'Leistbarer Kaufpreis',
+			description: 'Berechne, wie viel Immobilie du dir mit deinem Einkommen, deinen Krediten, deinem Eigenkapital und dem aktuellen Zins leisten kannst. Kostenlos und privat.',
+		},
 		'fire': {
 			slug: 'fire-rechner',
 			title: 'FIRE-Rechner: Wann kann ich früher in Rente gehen?',

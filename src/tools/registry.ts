@@ -59,14 +59,21 @@ const BASE: ToolBase[] = [
 		category: 'personal-finance',
 		icon: 'M3 10.5 12 3l9 7.5V21H3zM9 21v-6h6v6',
 		updated: '2026-12-03',
-		related: ['rent-vs-buy', 'debt-payoff', 'compound-interest'],
+		related: ['mortgage-affordability', 'rent-vs-buy', 'debt-payoff', 'compound-interest'],
 	},
 	{
 		id: 'rent-vs-buy',
 		category: 'personal-finance',
 		icon: 'M7.5 19a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM10 13l10-10M16 7l3 3M13.5 9.5l2 2',
 		updated: '2026-12-03',
-		related: ['mortgage-overpayment', 'compound-interest', 'fire'],
+		related: ['mortgage-affordability', 'mortgage-overpayment', 'compound-interest', 'fire'],
+	},
+	{
+		id: 'mortgage-affordability',
+		category: 'personal-finance',
+		icon: 'M3 10.5 12 3l9 7.5V21H3zM12 17v-5M9.5 14.5 12 12l2.5 2.5',
+		updated: '2026-12-03',
+		related: ['mortgage-overpayment', 'rent-vs-buy', 'loan-payment'],
 	},
 	{
 		id: 'fire',

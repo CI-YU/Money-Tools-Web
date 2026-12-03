@@ -25,6 +25,12 @@ const meta: LocaleMeta = {
 			name: 'Alugar ou comprar',
 			description: 'Vale mais a pena alugar ou comprar um imóvel? Compare o patrimônio ao longo do tempo com financiamento, impostos, manutenção, custos de compra e venda e rendimento dos investimentos.',
 		},
+		'mortgage-affordability': {
+			slug: 'calculadora-quanto-posso-financiar-imovel',
+			title: 'Calculadora: quanto posso financiar de imóvel?',
+			name: 'Quanto posso financiar',
+			description: 'Descubra quanto de imóvel você pode financiar com sua renda, dívidas, entrada e taxa de juros, usando o limite de 30% da renda ou o seu. Grátis e privado.',
+		},
 		'fire': {
 			slug: 'calculadora-independencia-financeira-fire',
 			title: 'Calculadora FIRE: quando posso me aposentar cedo?',
