@@ -7,7 +7,7 @@ import { CURRENCIES } from './currency';
 
 const EURO = ['AT', 'BE', 'BG', 'CY', 'DE', 'EE', 'ES', 'FI', 'FR', 'GR', 'HR', 'IE', 'IT', 'LT', 'LU', 'LV', 'MT', 'NL', 'PT', 'SI', 'SK'];
 const REGION_CURRENCY: Record<string, string> = {
-	US: 'USD', GB: 'GBP', CA: 'CAD', AU: 'AUD', IN: 'INR', JP: 'JPY', CH: 'CHF', LI: 'CHF', BR: 'BRL', MX: 'MXN', TW: 'TWD',
+	US: 'USD', GB: 'GBP', CA: 'CAD', AU: 'AUD', IN: 'INR', JP: 'JPY', CH: 'CHF', LI: 'CHF', BR: 'BRL', MX: 'MXN', TW: 'TWD', HK: 'HKD', SG: 'SGD', CN: 'CNY', KR: 'KRW',
 	...Object.fromEntries(EURO.map((c) => [c, 'EUR'])),
 };
 
@@ -51,6 +51,7 @@ export function regionalCurrency(pageLang: string): string | null {
  */
 const PER_USD: Record<string, number> = {
 	USD: 1, EUR: 0.86, GBP: 0.75, CAD: 1.38, AUD: 1.52, CHF: 0.8, INR: 88, JPY: 150, BRL: 5.4, MXN: 18.5, TWD: 31,
+	HKD: 7.8, SGD: 1.3, CNY: 7.1, KRW: 1400,
 };
 
 /**

@@ -12,6 +12,11 @@ export const CURRENCIES = [
 	{ code: 'MXN', locale: 'es-MX' },
 	// en-US style shows "NT$", which can't be mistaken for US dollars (zh-TW shows a bare "$").
 	{ code: 'TWD', locale: 'en-US' },
+	// Same reasoning: HK$, SGD, CN¥ and ₩ stay unambiguous next to $ and ¥.
+	{ code: 'HKD', locale: 'en-US' },
+	{ code: 'SGD', locale: 'en-US' },
+	{ code: 'CNY', locale: 'en-US' },
+	{ code: 'KRW', locale: 'en-US' },
 ] as const;
 
 export type Currency = (typeof CURRENCIES)[number];
@@ -50,7 +55,9 @@ export function makeFormatter(code: string, lang?: string): Fmt {
 						? 'fr-CH'
 						: page;
 	const money = new Intl.NumberFormat(locale, { style: 'currency', currency: code, maximumFractionDigits: 0 });
-	const money2 = new Intl.NumberFormat(locale, { style: 'currency', currency: code, minimumFractionDigits: 2, maximumFractionDigits: 2 });
+	// Cents where the currency has them: ¥ and ₩ have no minor unit, so never "₩140,000.00".
+	const minor = new Intl.NumberFormat('en', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2;
+	const money2 = new Intl.NumberFormat(locale, { style: 'currency', currency: code, minimumFractionDigits: minor, maximumFractionDigits: minor });
 	const compact = new Intl.NumberFormat(locale, { style: 'currency', currency: code, notation: 'compact', maximumFractionDigits: 1 });
 	const symbol = money.formatToParts(0).find((p) => p.type === 'currency')?.value ?? code;
 	return {

@@ -441,6 +441,8 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 	const k = localCurrency ? amountScale(cfg.defaultCurrency, localCurrency) : 1;
 	const localTax = PRESETS.find((p) => p.id === userRegion(lang)?.toLowerCase());
 	const isUS = userRegion(lang) === 'US';
+	// Hong Kong has no VAT or sales tax.
+	const noTax = isUS || userRegion(lang) === 'HK';
 	const s = cfg.s;
 	const KEY = 'money-tools:invoice-draft:v1';
 	const toolRoot = root.closest<HTMLElement>('[data-tool-id]');
@@ -476,7 +478,7 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 				currency: localCurrency ?? cfg.defaultCurrency,
 				taxLabel: localTax?.tax ?? (isUS && lang === 'en' ? 'Sales tax' : s.sampleTaxLabel),
 				// US freelancers rarely charge sales tax on services
-				taxRate: localTax ? String(localTax.rate) : isUS ? '0' : s.sampleTaxRate,
+				taxRate: localTax ? String(localTax.rate) : noTax ? '0' : s.sampleTaxRate,
 				discount: '0',
 				notes: s.sampleNotes,
 			},

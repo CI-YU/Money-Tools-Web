@@ -47,6 +47,8 @@ Pour retirer la TVA, **divisez** par 1 + le taux. Ne soustrayez pas le pourcenta
 | Japon | Taxe à la consommation | 10 % |
 | Singapour | GST | 9 % |
 | Taïwan | Taxe sur les affaires | 5 % |
+| Corée du Sud | TVA | 10 % |
+| Chine | TVA | 13 % (taux normal) |
 | Inde | GST | 18 % (tranche standard) |
 | Mexique | IVA | 16 % |
 

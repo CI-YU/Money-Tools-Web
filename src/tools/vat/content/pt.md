@@ -47,6 +47,8 @@ Para retirar o IVA, **divida** por 1 + a taxa. Não subtraia a porcentagem: 20% 
 | Japão | Imposto sobre o consumo | 10% |
 | Singapura | GST | 9% |
 | Taiwan | Imposto comercial | 5% |
+| Coreia do Sul | IVA | 10% |
+| China | IVA | 13% (padrão) |
 | Índia | GST | 18% (faixa padrão) |
 | México | IVA | 16% |
 

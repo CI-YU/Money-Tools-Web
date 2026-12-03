@@ -39,6 +39,8 @@ export const PRESETS: { id: string; tax: string; rate: number }[] = [
 	{ id: 'jp', tax: '消費税', rate: 10 },
 	{ id: 'sg', tax: 'GST', rate: 9 },
 	{ id: 'tw', tax: '營業稅', rate: 5 },
+	{ id: 'kr', tax: '부가세', rate: 10 },
+	{ id: 'cn', tax: '增值税', rate: 13 },
 	{ id: 'in', tax: 'GST', rate: 18 },
 	{ id: 'mx', tax: 'IVA', rate: 16 },
 ];
