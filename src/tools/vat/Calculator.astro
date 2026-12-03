@@ -56,10 +56,17 @@ const country = PRESETS.find((p) => p.id === DEFAULT_COUNTRY[lang]) ?? PRESETS[0
 <script>
 	import { initCalculator, renderRows } from '../../lib/calc-ui';
 	import { countryName, PRESETS, vat, type Mode } from './calc';
+	import { userRegion } from '../../lib/region';
 	import type { VatStrings } from './i18n';
 
 	const country = document.getElementById('vt-country') as HTMLSelectElement;
 	const rate = document.getElementById('vt-rate') as HTMLInputElement;
+	// Start on the visitor's own country (en-AU → Australia GST 10%), before defaults are captured.
+	const local = PRESETS.find((p) => p.id === userRegion(document.documentElement.lang || 'en')?.toLowerCase());
+	if (local) {
+		country.value = local.id;
+		rate.value = String(local.rate);
+	}
 	// Picking a country fills in its rate (runs before the form's update listener).
 	country.addEventListener('input', () => {
 		const p = PRESETS.find((x) => x.id === country.value);

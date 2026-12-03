@@ -4,6 +4,7 @@
  * copy-link / reset buttons and GA4 events.
  */
 import { makeFormatter, type Fmt } from './currency';
+import { regionalCurrency } from './region';
 import { track, trackFirstUse } from './analytics';
 import type { CalcStrings } from '../i18n/calc';
 
@@ -49,6 +50,14 @@ export function initCalculator<K extends string, S = Record<string, string>>(opt
 	const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
 	const out = (name: string) => form.querySelector<HTMLElement>(`[data-out="${name}"]`)!;
 	const select = (name: string) => field(name).value;
+
+	// Start in the visitor's own currency (en-GB → GBP, es-MX → MXN). Done before the defaults
+	// are captured, so it counts as the default: not written to links, restored by Reset.
+	const currencySelect = form.elements.namedItem('currency');
+	if (currencySelect instanceof HTMLSelectElement) {
+		const local = regionalCurrency(document.documentElement.lang || 'en');
+		if (local && [...currencySelect.options].some((o) => o.value === local)) currencySelect.value = local;
+	}
 
 	// Defaults = initial values of every named control (dynamic rows use `extra`).
 	const DEFAULTS: Record<string, string> = {};

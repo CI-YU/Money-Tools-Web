@@ -425,6 +425,8 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 </style>
 
 <script>
+	import { regionalCurrency, userRegion } from '../../lib/region';
+	import { PRESETS } from '../vat/calc';
 	import { makeFormatter } from '../../lib/currency';
 	import { track, trackFirstUse } from '../../lib/analytics';
 	import { addDays, totals, type LineItem } from './calc';
@@ -433,6 +435,11 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 	const root = document.getElementById('inv-root')!;
 	const form = document.getElementById('inv-form') as HTMLFormElement;
 	const cfg = JSON.parse(root.querySelector('[data-inv-config]')!.textContent!) as { s: InvoiceStrings; defaultCurrency: string };
+	// The visitor's own currency and tax (en-AU → AUD, GST 10%) for a new invoice.
+	const lang = document.documentElement.lang || 'en';
+	const localCurrency = regionalCurrency(lang);
+	const localTax = PRESETS.find((p) => p.id === userRegion(lang)?.toLowerCase());
+	const isUS = userRegion(lang) === 'US';
 	const s = cfg.s;
 	const KEY = 'money-tools:invoice-draft:v1';
 	const toolRoot = root.closest<HTMLElement>('[data-tool-id]');
@@ -465,9 +472,10 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 				number: `INV-${issued.slice(0, 4)}-001`,
 				issued,
 				due: addDays(issued, 30),
-				currency: cfg.defaultCurrency,
-				taxLabel: s.sampleTaxLabel,
-				taxRate: s.sampleTaxRate,
+				currency: localCurrency ?? cfg.defaultCurrency,
+				taxLabel: localTax?.tax ?? (isUS && lang === 'en' ? 'Sales tax' : s.sampleTaxLabel),
+				// US freelancers rarely charge sales tax on services
+				taxRate: localTax ? String(localTax.rate) : isUS ? '0' : s.sampleTaxRate,
 				discount: '0',
 				notes: s.sampleNotes,
 			},

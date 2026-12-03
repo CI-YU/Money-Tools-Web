@@ -32,8 +32,21 @@ export interface Fmt {
 const PAGE_LOCALE: Record<string, string> = { de: 'de-DE', es: 'es-ES', fr: 'fr-FR', pt: 'pt-BR' };
 
 export function makeFormatter(code: string, lang?: string): Fmt {
+	const own = CURRENCIES.find((c) => c.code === code)?.locale ?? 'en-US';
 	const page = lang ? PAGE_LOCALE[lang] : undefined;
-	const locale = page ? (lang === 'pt' && code === 'EUR' ? 'pt-PT' : page) : (CURRENCIES.find((c) => c.code === code)?.locale ?? 'en-US');
+	// A currency whose home locale speaks the page's language keeps its local style
+	// (MXN on a Spanish page → $16.00, CHF on a German page → CHF 8.10).
+	const locale = !page
+		? own
+		: own.split('-')[0] === lang
+			? own
+			: lang === 'pt' && code === 'EUR'
+				? 'pt-PT'
+				: lang === 'fr' && code === 'CAD'
+					? 'fr-CA'
+					: lang === 'fr' && code === 'CHF'
+						? 'fr-CH'
+						: page;
 	const money = new Intl.NumberFormat(locale, { style: 'currency', currency: code, maximumFractionDigits: 0 });
 	const money2 = new Intl.NumberFormat(locale, { style: 'currency', currency: code, minimumFractionDigits: 2, maximumFractionDigits: 2 });
 	const compact = new Intl.NumberFormat(locale, { style: 'currency', currency: code, notation: 'compact', maximumFractionDigits: 1 });
