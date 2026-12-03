@@ -53,6 +53,7 @@ const jsonLd = [
 	alternates={enabledToolAlternates(tool)}
 	contentGroup={`tool:${tool.category}`}
 	jsonLd={jsonLd}
+	ogImage={`/og/${lang}/${tool.id}.png`}
 >
 	<div class="wrap tool-page" data-tool-id={tool.id} data-tool-category={tool.category}>
 		<Breadcrumbs items={crumbs} label={ui.breadcrumb} />
