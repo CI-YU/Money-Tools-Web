@@ -27,6 +27,10 @@ const config = { common, strings, lang };
 
 <form class="calc" id={id} novalidate>
 	<script type="application/json" data-calc-config set:html={JSON.stringify(config)} />
+	<p class="restore-note" data-restore-note hidden>
+		<span>{common.restored}</span>
+		<button type="button" class="link-btn" data-action="start-over">{common.startOver}</button>
+	</p>
 	<slot />
 	<div class="results" id={`${id}-results`} tabindex="-1">
 		<p class="stale-note" data-stale-note hidden>{common.staleNote}</p>

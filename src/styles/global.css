@@ -1044,3 +1044,35 @@ li {
 		flex: none;
 	}
 }
+
+/* ---------- Restored-from-browser note ---------- */
+.restore-note {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 12px;
+	margin: 0 0 16px;
+	padding: 8px 12px;
+	border: 1px solid var(--rule);
+	border-radius: 8px;
+	background: var(--surface-alt);
+	color: var(--ink-soft);
+	font-size: 0.875rem;
+}
+
+.restore-note[hidden] {
+	display: none;
+}
+
+.link-btn {
+	min-height: 44px;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--brand);
+	font: inherit;
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	cursor: pointer;
+}

@@ -6,6 +6,8 @@ export default {
 	reset: 'Reset',
 	invalid: 'Enter a number between {min} and {max}.',
 	staleNote: 'Fix the highlighted field to update these results.',
+	restored: 'Your last values were restored from this browser.',
+	startOver: 'Start over',
 	staleLabel: 'Out of date',
 	more: 'More options',
 	years: 'yrs',

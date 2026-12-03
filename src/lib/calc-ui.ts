@@ -190,8 +190,36 @@ export function initCalculator<K extends string, S = Record<string, string>>(opt
 		return `${location.pathname}${qs ? `?${qs}` : ''}`;
 	}
 
-	function loadFromUrl() {
-		const params = new URLSearchParams(location.search);
+	// Remember the last inputs in this browser so returning visitors don't retype them.
+	// A shared link (?…) always wins over what was saved.
+	const STORE_KEY = `money-tools:calc:${document.documentElement.lang || 'en'}:${toolId}`;
+	const MAX_AGE = 90 * 24 * 60 * 60 * 1000;
+	function storeRead(): string | null {
+		try {
+			const raw = localStorage.getItem(STORE_KEY);
+			if (!raw) return null;
+			const { q, t } = JSON.parse(raw) as { q?: unknown; t?: unknown };
+			if (typeof q !== 'string' || typeof t !== 'number' || Date.now() - t > MAX_AGE) {
+				localStorage.removeItem(STORE_KEY);
+				return null;
+			}
+			return q;
+		} catch {
+			return null;
+		}
+	}
+	function storeWrite(query: string) {
+		try {
+			if (query) localStorage.setItem(STORE_KEY, JSON.stringify({ q: query, t: Date.now() }));
+			else localStorage.removeItem(STORE_KEY);
+		} catch {
+			/* storage blocked: nothing to remember */
+		}
+	}
+	const restoreNote = form.querySelector<HTMLElement>('[data-restore-note]');
+
+	function applyParams(search: string) {
+		const params = new URLSearchParams(search);
 		for (const [k, val] of params) {
 			if (opts.extra && k === opts.extra.key) {
 				opts.extra.set(val);
@@ -212,7 +240,10 @@ export function initCalculator<K extends string, S = Record<string, string>>(opt
 		update();
 		clearTimeout(urlTimer);
 		urlTimer = window.setTimeout(() => {
-			if (valid) history.replaceState(null, '', urlWithState());
+			if (!valid) return;
+			const url = urlWithState();
+			history.replaceState(null, '', url);
+			storeWrite(url.split('?')[1] ?? '');
 		}, 400);
 	};
 	form.addEventListener('input', onChange);
@@ -235,11 +266,18 @@ export function initCalculator<K extends string, S = Record<string, string>>(opt
 		setTimeout(() => (label.textContent = cfg.common.copyLink), 1800);
 		track('tool_share', { tool_name: toolId, tool_category: category });
 	});
-	form.querySelector('[data-action="reset"]')?.addEventListener('click', () => {
+	function resetAll() {
 		for (const [k, def] of Object.entries(DEFAULTS)) field(k).value = def;
 		opts.extra?.reset();
 		history.replaceState(null, '', location.pathname);
+		storeWrite('');
+		if (restoreNote) restoreNote.hidden = true;
 		update();
+	}
+	form.querySelector('[data-action="reset"]')?.addEventListener('click', resetAll);
+	form.querySelector('[data-action="start-over"]')?.addEventListener('click', () => {
+		resetAll();
+		form.querySelector<HTMLElement>('input, select')?.focus();
 	});
 
 	let lastWidth = form.clientWidth;
@@ -254,7 +292,16 @@ export function initCalculator<K extends string, S = Record<string, string>>(opt
 		}, 150);
 	});
 
-	loadFromUrl();
+	if (location.search) {
+		applyParams(location.search);
+	} else {
+		const saved = storeRead();
+		if (saved) {
+			applyParams(saved);
+			history.replaceState(null, '', `${location.pathname}?${saved}`);
+			if (restoreNote) restoreNote.hidden = false;
+		}
+	}
 	update();
 
 	return { update: onChange, refresh: update };

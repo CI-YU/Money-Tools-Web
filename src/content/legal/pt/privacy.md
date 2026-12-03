@@ -12,7 +12,7 @@ Esta política explica quais informações o Money Tools ("nós", "o site") cole
 
 ## Dados digitados nas calculadoras
 
-Todos os cálculos rodam localmente com JavaScript no seu dispositivo. Algumas ferramentas colocam os seus dados no endereço da página (por exemplo `?rate=5&years=10`) para que você possa salvar ou compartilhar um resultado; esse endereço fica no seu dispositivo, a menos que você mesmo o compartilhe. Não armazenamos os dados das calculadoras em nenhum servidor. O gerador de fatura guarda o seu rascunho no armazenamento local do navegador, no seu próprio dispositivo, para que você não perca o trabalho; você pode apagá-lo a qualquer momento com o botão “Limpar formulário” ou limpando os dados do navegador.
+Todos os cálculos rodam localmente com JavaScript no seu dispositivo. Algumas ferramentas colocam os seus dados no endereço da página (por exemplo `?rate=5&years=10`) para que você possa salvar ou compartilhar um resultado; esse endereço fica no seu dispositivo, a menos que você mesmo o compartilhe. Não armazenamos os dados das calculadoras em nenhum servidor. Para você não precisar digitar tudo de novo, as calculadoras lembram os seus últimos valores e o gerador de fatura guarda o seu rascunho **no seu próprio navegador**. Essas informações nunca são enviadas para nós nem para mais ninguém. Os valores salvos das calculadoras são esquecidos após 90 dias sem uso. Você pode apagá-los a qualquer momento com “Começar de novo” ou “Redefinir” (“Limpar formulário” no gerador de fatura), ou limpando os dados do navegador.
 
 ## Análise de uso
 

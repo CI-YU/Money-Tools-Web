@@ -7,6 +7,8 @@ const pt: CalcStrings = {
 	reset: 'Redefinir',
 	invalid: 'Digite um número entre {min} e {max}.',
 	staleNote: 'Corrija o campo destacado para atualizar estes resultados.',
+	restored: 'Seus últimos valores foram recuperados deste navegador.',
+	startOver: 'Começar de novo',
 	staleLabel: 'Desatualizado',
 	more: 'Mais opções',
 	years: 'anos',

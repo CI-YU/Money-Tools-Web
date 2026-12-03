@@ -12,7 +12,7 @@ Diese Erklärung beschreibt, welche Informationen Money Tools („wir“, „die
 
 ## Eingaben in den Rechnern
 
-Alle Berechnungen laufen lokal per JavaScript auf deinem Gerät. Manche Tools schreiben deine Eingaben in die Seitenadresse (zum Beispiel `?rate=5&years=10`), damit du ein Ergebnis als Lesezeichen speichern oder teilen kannst; diese Adresse bleibt auf deinem Gerät, solange du sie nicht selbst teilst. Wir speichern keine Rechnereingaben auf einem Server. Der Rechnungsgenerator legt deinen Entwurf im lokalen Speicher deines Browsers auf deinem eigenen Gerät ab, damit deine Arbeit nicht verloren geht; du kannst ihn jederzeit mit der Schaltfläche „Formular leeren“ oder durch Löschen deiner Browserdaten entfernen.
+Alle Berechnungen laufen lokal per JavaScript auf deinem Gerät. Manche Tools schreiben deine Eingaben in die Seitenadresse (zum Beispiel `?rate=5&years=10`), damit du ein Ergebnis als Lesezeichen speichern oder teilen kannst; diese Adresse bleibt auf deinem Gerät, solange du sie nicht selbst teilst. Wir speichern keine Rechnereingaben auf einem Server. Damit du nicht alles neu eingeben musst, merken sich die Rechner deine letzten Werte und der Rechnungsgenerator deinen Entwurf **in deinem eigenen Browser**. Diese Daten werden nie an uns oder Dritte gesendet. Gespeicherte Rechnerwerte werden nach 90 Tagen ohne Nutzung vergessen. Du kannst sie jederzeit mit „Neu beginnen“ oder „Zurücksetzen“ (im Rechnungsgenerator „Formular leeren“) oder durch Löschen deiner Browserdaten entfernen.
 
 ## Analyse
 

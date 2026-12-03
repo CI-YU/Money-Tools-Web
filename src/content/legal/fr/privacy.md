@@ -12,7 +12,7 @@ Cette politique explique quelles informations Money Tools (« nous », « le sit
 
 ## Données saisies dans les calculateurs
 
-Tous les calculs sont effectués localement en JavaScript sur votre appareil. Certains outils placent vos données dans l’adresse de la page (par exemple `?rate=5&years=10`) pour que vous puissiez ajouter un résultat à vos favoris ou le partager ; cette adresse reste sur votre appareil, sauf si vous la partagez vous-même. Nous ne stockons les données des calculateurs sur aucun serveur. Le générateur de factures conserve votre brouillon dans le stockage local de votre navigateur, sur votre propre appareil, pour que vous ne perdiez pas votre travail ; vous pouvez le supprimer à tout moment avec le bouton « Effacer le formulaire » ou en effaçant les données de votre navigateur.
+Tous les calculs sont effectués localement en JavaScript sur votre appareil. Certains outils placent vos données dans l’adresse de la page (par exemple `?rate=5&years=10`) pour que vous puissiez ajouter un résultat à vos favoris ou le partager ; cette adresse reste sur votre appareil, sauf si vous la partagez vous-même. Nous ne stockons les données des calculateurs sur aucun serveur. Pour vous éviter de tout ressaisir, les calculateurs retiennent vos dernières valeurs et le générateur de factures conserve votre brouillon **dans votre propre navigateur**. Ces informations ne nous sont jamais envoyées, ni à personne d’autre. Les valeurs enregistrées des calculateurs sont oubliées après 90 jours sans utilisation. Vous pouvez les supprimer à tout moment avec « Recommencer » ou « Réinitialiser » (« Effacer le formulaire » dans le générateur de factures), ou en effaçant les données de votre navigateur.
 
 ## Mesure d’audience
 

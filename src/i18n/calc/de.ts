@@ -8,6 +8,8 @@ const de: CalcStrings = {
 	reset: 'Zurücksetzen',
 	invalid: 'Gib eine Zahl zwischen {min} und {max} ein.',
 	staleNote: 'Korrigiere das markierte Feld, um die Ergebnisse zu aktualisieren.',
+	restored: 'Deine letzten Werte wurden aus diesem Browser wiederhergestellt.',
+	startOver: 'Neu beginnen',
 	staleLabel: 'Veraltet',
 	more: 'Weitere Optionen',
 	years: 'J.',

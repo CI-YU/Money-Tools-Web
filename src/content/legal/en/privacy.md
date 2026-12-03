@@ -12,7 +12,7 @@ This policy explains what information Money Tools ("we", "the site") collects an
 
 ## Calculator inputs
 
-All calculations run locally with JavaScript on your device. Some tools put your inputs in the page address (for example `?rate=5&years=10`) so you can bookmark or share a result; that address stays on your device unless you share it yourself. We do not store calculator inputs on any server. The invoice generator keeps your draft in your browser’s local storage on your own device so you don’t lose your work; you can remove it at any time with the “Clear form” button or by clearing your browser data.
+All calculations run locally with JavaScript on your device. Some tools put your inputs in the page address (for example `?rate=5&years=10`) so you can bookmark or share a result; that address stays on your device unless you share it yourself. We do not store calculator inputs on any server. So you don’t have to type everything again, the calculators remember your last values and the invoice generator keeps your draft **in your own browser**. This information is never sent to us or anyone else. Saved calculator values are forgotten after 90 days without use. You can remove them at any time with the “Start over” or “Reset” button (or “Clear form” in the invoice generator), or by clearing your browser data.
 
 ## Analytics
 
