@@ -120,7 +120,7 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 	}
 	.inv-two {
 		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+		grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
 		gap: 16px;
 	}
 	.inv-label {
@@ -157,6 +157,18 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 	}
 	.inv-meta {
 		margin-bottom: 8px;
+	}
+	/* iOS Safari gives date inputs an intrinsic width that ignores width:100% and overflows the card */
+	.inv-label input[type='date'] {
+		-webkit-appearance: none;
+		appearance: none;
+		min-width: 0;
+		max-width: 100%;
+		min-height: 44px;
+		line-height: 1.4;
+	}
+	.inv-label input[type='date']::-webkit-date-and-time-value {
+		text-align: left;
 	}
 	.inv-item-head,
 	.inv-item {
@@ -263,6 +275,7 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 	.sheet-title dt,
 	.sheet-totals dt {
 		color: var(--paper-soft);
+		white-space: nowrap;
 	}
 	.sheet-title dd,
 	.sheet-totals dd {
@@ -302,6 +315,69 @@ const config = { s, lang, defaultCurrency: DEFAULT_CURRENCY[lang] ?? 'USD' };
 	.sheet-items td:not(:first-child) {
 		text-align: right;
 		white-space: nowrap;
+	}
+	/* Small phones: stack each line (description, then qty · unit price · amount) so the
+	   paper preview fits 320px without sideways scrolling. Print keeps the table. */
+	@media screen and (max-width: 480px) {
+		.sheet-items thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip: rect(0 0 0 0);
+		}
+		.sheet-items,
+		.sheet-items tbody {
+			display: block;
+		}
+		.sheet-items tr {
+			display: grid;
+			grid-template-columns: auto 1fr auto;
+			gap: 2px 12px;
+			padding: 10px 0;
+			border-bottom: 1px solid var(--paper-rule);
+		}
+		.sheet-items td {
+			border: 0;
+			padding: 0;
+		}
+		.sheet-items td:first-child {
+			grid-column: 1 / -1;
+			font-weight: 600;
+			overflow-wrap: anywhere;
+		}
+		.sheet-items td:nth-child(2)::after {
+			content: ' ×';
+			color: var(--paper-soft);
+		}
+		.sheet-items td:nth-child(3) {
+			text-align: left;
+			color: var(--paper-soft);
+		}
+		.invoice-sheet {
+			padding: 18px 14px;
+			font-size: 0.875rem;
+		}
+		.sheet-title {
+			text-align: left;
+			margin-left: 0;
+		}
+		.sheet-title dl {
+			grid-template-columns: auto 1fr;
+			column-gap: 12px;
+		}
+		.sheet-title dd {
+			text-align: left;
+		}
+		.sheet-totals {
+			column-gap: 10px;
+		}
+		.sheet-totals dd {
+			white-space: nowrap;
+		}
+		.sheet-totals .grand {
+			font-size: 1rem;
+		}
 	}
 	.sheet-totals {
 		margin: 16px 0 0 auto;
