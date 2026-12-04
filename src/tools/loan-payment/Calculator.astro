@@ -62,6 +62,22 @@ const c = calcStrings(lang);
 	import { calculate } from './calc';
 	import type { LoanStrings } from './i18n';
 
+	// Keep the "60 months = 5 years" hint in step with what is typed, even while the value is
+	// out of range (results then go stale and wait); fall back to the example when it can't be read.
+	const monthsInput = document.getElementById('lp-months') as HTMLInputElement;
+	const monthsHint = document.getElementById('lp-months-hint');
+	const exampleHint = monthsHint?.textContent ?? '';
+	const unit = monthsInput.closest('.input-wrap')?.querySelector('.affix')?.textContent ?? '';
+	function syncMonthsHint() {
+		if (!monthsHint) return;
+		const raw = monthsInput.value.trim();
+		const m = Math.round(Number(raw));
+		const ok = raw !== '' && Number.isFinite(m) && m >= Number(monthsInput.min) && m <= Number(monthsInput.max);
+		monthsHint.textContent = !ok ? exampleHint : m >= 12 ? `${m} ${unit} = ${formatDuration(m)}` : formatDuration(m);
+	}
+	monthsInput.form?.addEventListener('input', syncMonthsHint);
+	monthsInput.form?.addEventListener('click', () => setTimeout(syncMonthsHint)); // Reset / Start over
+
 	initCalculator<'amount' | 'rate' | 'months', LoanStrings>({
 		formId: 'lp-form',
 		numeric: ['amount', 'rate', 'months'],
@@ -96,4 +112,5 @@ const c = calcStrings(lang);
 			renderRows(out('rows'), r.rows.map((y) => [y.year, fmt.money(y.principal), fmt.money(y.interest), fmt.money(y.balance)]));
 		},
 	});
+	syncMonthsHint(); // after a shared link or saved inputs were applied
 </script>
